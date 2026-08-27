@@ -46,6 +46,31 @@ export async function POST(req: NextRequest) {
       )
     }
 
+    // canPublishAs only checks the practitioner-slug being signed as — it does not (and
+    // cannot) know whether `userId` is actually this practitioner's client. Verify that
+    // relationship here (except for admins, who legitimately manage any client) so a
+    // named practitioner can't write clinical notes against an arbitrary user.
+    const role = session.user.role
+    const isElevated = role === 'admin' || role === 'super_admin'
+    if (!isElevated) {
+      const isRelatedClient = await prisma.user.findFirst({
+        where: {
+          id: userId,
+          OR: [
+            { bookings: { some: { practitioner: publishAs } } },
+            { therapySessions: { some: { practitioner: publishAs } } },
+          ],
+        },
+        select: { id: true },
+      })
+      if (!isRelatedClient) {
+        return NextResponse.json(
+          { error: 'This user has no booking or session history with that practitioner.' },
+          { status: 403 }
+        )
+      }
+    }
+
     const sessionNote = await prisma.therapySession.create({
       data: {
         userId,

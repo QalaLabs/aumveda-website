@@ -27,8 +27,15 @@ export function isR2Configured(): boolean {
   )
 }
 
-/** Public URL for an R2 object key. */
+/**
+ * Public URL for an R2 object key. Some callers (e.g. product images seeded from an
+ * external catalog) may already hold a full absolute URL rather than a bare R2 key —
+ * pass those through unchanged instead of mangling them into a broken R2 URL.
+ */
 export function r2PublicUrl(key: string): string {
+  if (/^https?:\/\//i.test(key)) {
+    return key
+  }
   const base =
     process.env.CLOUDFLARE_R2_PUBLIC_URL ||
     `https://${process.env.CLOUDFLARE_R2_BUCKET_NAME}.r2.cloudflarestorage.com`

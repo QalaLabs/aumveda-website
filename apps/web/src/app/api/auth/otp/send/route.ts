@@ -22,7 +22,8 @@ export async function POST(req: NextRequest) {
     const otpCode = crypto.randomInt(100000, 1000000).toString()
     const otpExpires = new Date(Date.now() + 10 * 60 * 1000) // 10 minutes
 
-    // Upsert User (creates client profile if it doesn't exist)
+    // Upsert User (creates client profile if it doesn't exist). Issuing a fresh code
+    // also resets the attempt counter/lockout from any previous verification attempts.
     const user = await prisma.user.upsert({
       where: { email },
       create: {
@@ -38,6 +39,8 @@ export async function POST(req: NextRequest) {
       update: {
         otpCode,
         otpExpires,
+        otpAttempts: 0,
+        otpLockedUntil: null,
       },
     })
 

@@ -70,6 +70,8 @@ model User {
   // Auth Extensions
   otpCode                  String?
   otpExpires               DateTime?
+  otpAttempts              Int       @default(0)
+  otpLockedUntil           DateTime?
   resetToken               String?
   resetTokenExpires        DateTime?
   verificationToken        String?

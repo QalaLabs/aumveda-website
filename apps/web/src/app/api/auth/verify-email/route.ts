@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@aumveda/db'
 import { z } from 'zod'
+import crypto from 'crypto'
 
 const schema = z.object({
   email: z.string().email(),
@@ -35,7 +36,11 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Verification link has expired' }, { status: 400 })
     }
 
-    if (user.verificationToken !== token) {
+    const submitted = Buffer.from(token)
+    const expected = Buffer.from(user.verificationToken)
+    const tokenMatches =
+      submitted.length === expected.length && crypto.timingSafeEqual(submitted, expected)
+    if (!tokenMatches) {
       return NextResponse.json({ error: 'Verification link is invalid' }, { status: 400 })
     }
 

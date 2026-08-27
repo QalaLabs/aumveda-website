@@ -66,37 +66,22 @@ export async function GET() {
       .filter((c) => c.completionRate < THRESHOLD)
       .sort((a, b) => a.completionRate - b.completionRate)
 
-    if (alerts.length > 0) {
-      return NextResponse.json({
-        ok: true,
-        data: { windowDays: WINDOW_DAYS, expectedDoses: dosesInWindow, threshold: THRESHOLD, alerts },
-      })
-    }
+    // A genuinely empty result (real query succeeded, nobody is below threshold) is a
+    // legitimate "all clear" — return it as-is rather than falling through to demo data,
+    // which would misrepresent a real result as fake and vice versa.
+    return NextResponse.json({
+      ok: true,
+      data: { windowDays: WINDOW_DAYS, expectedDoses: dosesInWindow, threshold: THRESHOLD, alerts },
+    })
   } catch (e) {
-    console.warn('Prisma distress alerts query skipped/failed, serving demo alerts:', e)
+    // This endpoint flags clients who may be in psychological distress — a query failure
+    // must never be silently presented as a normal (or fake) result. Fail loudly with a
+    // non-200 status so the practitioner UI can surface the outage instead of trusting
+    // fabricated data.
+    console.error('PRACTITIONER DISTRESS ALERTS ERROR:', e)
+    return NextResponse.json(
+      { ok: false, error: 'Unable to load distress alerts right now. Please retry or contact support.' },
+      { status: 500 }
+    )
   }
-
-  const demoAlerts = [
-    {
-      id: 'client_ananya',
-      name: 'Ananya Patel',
-      email: 'ananya.p@example.com',
-      completedCount: 1,
-      expectedCount: 5,
-      completionRate: 0.2,
-    },
-    {
-      id: 'client_vikram',
-      name: 'Vikram Singhania',
-      email: 'vikram.s@example.com',
-      completedCount: 1,
-      expectedCount: 5,
-      completionRate: 0.2,
-    },
-  ]
-
-  return NextResponse.json({
-    ok: true,
-    data: { windowDays: 5, expectedDoses: 5, threshold: 0.3, alerts: demoAlerts },
-  })
 }
