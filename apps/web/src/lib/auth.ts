@@ -82,6 +82,8 @@ export const authOptions: NextAuthOptions = {
                   role: true,
                   otpCode: true,
                   otpExpires: true,
+                  otpAttempts: true,
+                  otpLockedUntil: true,
                 },
               })
             } catch (dbErr) {
@@ -125,22 +127,47 @@ export const authOptions: NextAuthOptions = {
               throw new Error('OTP has expired')
             }
 
-            const submittedOtp = Buffer.from(credentials.otpCode.trim())
-            const storedOtp = Buffer.from(user.otpCode)
-            const otpValid =
-              submittedOtp.length === storedOtp.length &&
-              crypto.timingSafeEqual(submittedOtp, storedOtp)
-            if (!otpValid) {
-              throw new Error('Invalid OTP code')
+            const MAX_OTP_ATTEMPTS = 5
+            const LOCKOUT_MINUTES = 15
+            if (user.otpLockedUntil && new Date() < user.otpLockedUntil) {
+              throw new Error('Too many incorrect attempts. Please request a new code shortly.')
             }
 
-            // Clear OTP to prevent reuse and ensure emailVerified is set
+            const submitted = Buffer.from(credentials.otpCode.trim())
+            const expected = Buffer.from(user.otpCode)
+            const otpMatches =
+              submitted.length === expected.length &&
+              crypto.timingSafeEqual(submitted, expected)
+
+            if (!otpMatches) {
+              const attempts = user.otpAttempts + 1
+              const lockedOut = attempts >= MAX_OTP_ATTEMPTS
+              await prisma.user.update({
+                where: { id: user.id },
+                data: {
+                  otpAttempts: attempts,
+                  ...(lockedOut && {
+                    otpLockedUntil: new Date(Date.now() + LOCKOUT_MINUTES * 60_000),
+                  }),
+                },
+              })
+              throw new Error(
+                lockedOut
+                  ? 'Too many incorrect attempts. Please request a new code shortly.'
+                  : 'Invalid OTP code'
+              )
+            }
+
+            // Clear OTP to prevent reuse, reset the attempt counter, and ensure
+            // emailVerified is set.
             try {
               await prisma.user.update({
                 where: { id: user.id },
                 data: {
                   otpCode: null,
                   otpExpires: null,
+                  otpAttempts: 0,
+                  otpLockedUntil: null,
                   emailVerified: new Date(),
                 },
               })

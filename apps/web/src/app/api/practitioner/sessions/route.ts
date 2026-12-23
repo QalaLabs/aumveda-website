@@ -9,7 +9,14 @@ export async function GET() {
 
   try {
     const { prisma } = await import('@aumveda/db')
+
+    // Admins/super_admins see every session; a named practitioner (archana/sejal) only
+    // sees their own bookings — never a peer's caseload.
+    const isClinicWide = session.user.role === 'admin' || session.user.role === 'super_admin'
+    const practitionerFilter = isClinicWide ? {} : { practitioner: session.user.role }
+
     const sessions = await prisma.booking.findMany({
+      where: practitionerFilter,
       include: { user: { select: { name: true } } },
       orderBy: { bookingDatetime: 'desc' },
       take: 50,
