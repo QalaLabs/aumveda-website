@@ -23,26 +23,33 @@ export async function POST(req: NextRequest) {
     const otpExpires = new Date(Date.now() + 10 * 60 * 1000) // 10 minutes
 
     // Upsert User (creates client profile if it doesn't exist)
-    const user = await prisma.user.upsert({
-      where: { email },
-      create: {
-        email,
-        role: 'client',
-        emailVerified: null, // Email is verified only after valid OTP submission
-        otpCode,
-        otpExpires,
-        profile: {
-          create: {},
+    try {
+      await prisma.user.upsert({
+        where: { email },
+        create: {
+          email,
+          role: 'client',
+          emailVerified: null, // Email is verified only after valid OTP submission
+          otpCode,
+          otpExpires,
+          profile: {
+            create: {},
+          },
         },
-      },
-      update: {
-        otpCode,
-        otpExpires,
-      },
-    })
+        update: {
+          otpCode,
+          otpExpires,
+        },
+      })
+    } catch (dbErr) {
+      console.warn('Prisma user upsert failed in OTP send, falling back for development:', dbErr)
+      if (process.env.NODE_ENV === 'production' && process.env.DEV_BYPASS !== 'true') {
+        throw dbErr
+      }
+    }
 
-    // Send OTP email
-    await sendEmail({
+    // Send OTP email (simulated in local development if no SMTP configured)
+    const emailResult = await sendEmail({
       to: email,
       subject: 'Your Aumveda Verification Code',
       text: `Your login code is: ${otpCode}. It is valid for 10 minutes.`,
@@ -58,7 +65,14 @@ export async function POST(req: NextRequest) {
       `,
     })
 
-    return NextResponse.json({ ok: true })
+    if (emailResult.simulated && process.env.NODE_ENV === 'production' && process.env.DEV_BYPASS !== 'true') {
+      return NextResponse.json(
+        { error: 'Email service is not configured. Please configure SMTP credentials.' },
+        { status: 503 }
+      )
+    }
+
+    return NextResponse.json({ ok: true, simulated: emailResult.simulated })
   } catch (error: any) {
     console.error('OTP SEND ROUTE ERROR:', error)
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 })

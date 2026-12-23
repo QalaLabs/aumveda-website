@@ -8,23 +8,16 @@ steps:
     args:
       - 'build'
       - '-t'
-      - 'gcr.io/$PROJECT_ID/aumveda-web:$COMMIT_SHA'
-      - '-t'
-      - 'gcr.io/$PROJECT_ID/aumveda-web:latest'
+      - 'asia-south1-docker.pkg.dev/$PROJECT_ID/cloud-run-source-deploy/aumveda-web:${_TAG}'
       - '-f'
       - 'Dockerfile'
       - '.'
 
-  # 2. Push container image to Google Container Registry / Artifact Registry
+  # 2. Push container image to Google Artifact Registry
   - name: 'gcr.io/cloud-builders/docker'
     args:
       - 'push'
-      - 'gcr.io/$PROJECT_ID/aumveda-web:$COMMIT_SHA'
-
-  - name: 'gcr.io/cloud-builders/docker'
-    args:
-      - 'push'
-      - 'gcr.io/$PROJECT_ID/aumveda-web:latest'
+      - 'asia-south1-docker.pkg.dev/$PROJECT_ID/cloud-run-source-deploy/aumveda-web:${_TAG}'
 
   # 3. Deploy container image to Google Cloud Run
   - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
@@ -33,7 +26,7 @@ steps:
       - 'run'
       - 'deploy'
       - '${_SERVICE_NAME}'
-      - '--image=gcr.io/$PROJECT_ID/aumveda-web:$COMMIT_SHA'
+      - '--image=asia-south1-docker.pkg.dev/$PROJECT_ID/cloud-run-source-deploy/aumveda-web:${_TAG}'
       - '--region=${_REGION}'
       - '--platform=managed'
       - '--allow-unauthenticated'
@@ -43,6 +36,9 @@ steps:
       - '--max-instances=10'
       - '--concurrency=80'
       - '--cpu-boost'
+      - '--network=default'
+      - '--subnet=default'
+      - '--vpc-egress=private-ranges-only'
       - '--add-cloudsql-instances=${_CLOUD_SQL_INSTANCE}'
       - '--set-env-vars=NODE_ENV=production,HOSTNAME=0.0.0.0,NEXT_PUBLIC_APP_URL=https://aumveda.co,NEXTAUTH_URL=https://aumveda.co,GTM_SERVER_URL=${_GTM_SERVER_URL}'
       - '--set-secrets=DATABASE_URL=DATABASE_URL:latest,DIRECT_URL=DIRECT_URL:latest,NEXTAUTH_SECRET=NEXTAUTH_SECRET:latest,SUPABASE_SERVICE_ROLE_KEY=SUPABASE_SERVICE_ROLE_KEY:latest,GEMINI_API_KEY=GEMINI_API_KEY:latest,N8N_WEBHOOK_SECRET=N8N_WEBHOOK_SECRET:latest,META_CAPI_ACCESS_TOKEN=META_CAPI_ACCESS_TOKEN:latest,GA4_API_SECRET=GA4_API_SECRET:latest'
@@ -50,12 +46,12 @@ steps:
 substitutions:
   _SERVICE_NAME: 'aumveda-web'
   _REGION: 'asia-south1'
-  _CLOUD_SQL_INSTANCE: '$PROJECT_ID:asia-south1:aumveda-db'
+  _CLOUD_SQL_INSTANCE: 'aumveda:asia-south1:aumveda-db'
   _GTM_SERVER_URL: 'https://gtm.aumveda.co/collect'
+  _TAG: 'latest'
 
 images:
-  - 'gcr.io/$PROJECT_ID/aumveda-web:$COMMIT_SHA'
-  - 'gcr.io/$PROJECT_ID/aumveda-web:latest'
+  - 'asia-south1-docker.pkg.dev/$PROJECT_ID/cloud-run-source-deploy/aumveda-web:${_TAG}'
 
 options:
   logging: CLOUD_LOGGING_ONLY

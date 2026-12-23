@@ -1,18 +1,20 @@
 import nodemailer from 'nodemailer'
 
-const host = process.env.EMAIL_SERVER_HOST
-const port = Number(process.env.EMAIL_SERVER_PORT || 587)
-const user = process.env.EMAIL_SERVER_USER
-const pass = process.env.EMAIL_SERVER_PASSWORD
-const from = process.env.EMAIL_FROM || 'noreply@aumveda.com'
+function getTransporter() {
+  const host = process.env.EMAIL_SERVER_HOST
+  const port = Number(process.env.EMAIL_SERVER_PORT || 587)
+  const user = process.env.EMAIL_SERVER_USER
+  const pass = process.env.EMAIL_SERVER_PASSWORD
 
-const transporter = host && user
-  ? nodemailer.createTransport({
-      host,
-      port,
-      auth: { user, pass },
-    })
-  : null
+  if (!host || !user || !pass) return null
+
+  return nodemailer.createTransport({
+    host,
+    port,
+    secure: port === 465,
+    auth: { user, pass },
+  })
+}
 
 export type EmailAttachment = {
   filename: string
@@ -33,6 +35,9 @@ export async function sendEmail({
   text?: string
   attachments?: EmailAttachment[]
 }): Promise<{ ok: true; simulated: boolean }> {
+  const transporter = getTransporter()
+  const from = process.env.EMAIL_FROM || 'noreply@aumveda.com'
+
   if (!transporter) {
     console.log('\n┌────────────────────────────────────────────────────────┐')
     console.log(`│ [SMTP SIMULATOR] Email sent to: ${to.padEnd(25)} │`)

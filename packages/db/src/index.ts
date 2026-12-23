@@ -9,6 +9,7 @@ function shouldUseSsl(connectionString: string | undefined): boolean {
   if (!connectionString) return false
   if (/sslmode=disable/i.test(connectionString)) return false
   if (/localhost|127\.0\.0\.1/i.test(connectionString)) return false
+  if (/\/cloudsql/i.test(connectionString)) return false
   // Supabase / cloud poolers typically need TLS
   return true
 }
@@ -18,7 +19,7 @@ function createPrismaClient() {
   // DIRECT_URL (port 5432, unpooled) is for `prisma migrate` only — using it here would
   // open one raw Postgres connection per serverless/Cloud Run instance and exhaust the
   // database's connection limit under concurrent load.
-  const connectionString = process.env.DATABASE_URL ?? process.env.DIRECT_URL
+  const connectionString = (process.env.DATABASE_URL ?? process.env.DIRECT_URL)?.trim()
   const pool = new Pool({
     connectionString,
     ...(shouldUseSsl(connectionString)
@@ -40,5 +41,21 @@ function createPrismaClient() {
 export const prisma = globalForPrisma.prisma ?? createPrismaClient()
 
 if (process.env.NODE_ENV !== 'production') globalForPrisma.prisma = prisma
+
+export async function executeRawSql(sql: string): Promise<void> {
+  const connectionString = (process.env.DATABASE_URL ?? process.env.DIRECT_URL)?.trim()
+  const pool = new Pool({
+    connectionString,
+    ...(shouldUseSsl(connectionString) ? { ssl: { rejectUnauthorized: false } } : {}),
+    connectionTimeoutMillis: 30000,
+  })
+  const client = await pool.connect()
+  try {
+    await client.query(sql)
+  } finally {
+    client.release()
+    await pool.end()
+  }
+}
 
 export * from '@prisma/client'

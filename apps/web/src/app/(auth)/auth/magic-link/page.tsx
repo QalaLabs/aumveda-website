@@ -7,14 +7,25 @@ import Link from 'next/link'
 export default function MagicLinkPage() {
   const [email, setEmail] = useState('')
   const [sent, setSent] = useState(false)
+  const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
+    setError('')
     setLoading(true)
-    await signIn('email', { email, redirect: false, callbackUrl: '/dashboard' })
-    setLoading(false)
-    setSent(true)
+    try {
+      const result = await signIn('email', { email: email.toLowerCase().trim(), redirect: false, callbackUrl: '/dashboard' })
+      if (result?.error) {
+        setError('Unable to send magic link. Please check your email address or try OTP sign-in.')
+      } else {
+        setSent(true)
+      }
+    } catch {
+      setError('An unexpected error occurred while sending the magic link.')
+    } finally {
+      setLoading(false)
+    }
   }
 
   if (sent) {
@@ -39,6 +50,12 @@ export default function MagicLinkPage() {
       <p className="text-sm text-stone-500 mb-6">
         We&apos;ll send a magic link to your inbox — no password needed.
       </p>
+
+      {error && (
+        <p role="alert" className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2 mb-4">
+          {error}
+        </p>
+      )}
 
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>

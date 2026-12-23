@@ -5,30 +5,24 @@
 param (
     [string]$ServiceName = "aumveda-web",
     [string]$Region = "asia-south1",
-    [string]$CloudSqlInstance = "",
-    [string]$GtmServerUrl = "https://gtm.aumveda.com/collect"
+    [string]$CloudSqlInstance = "aumveda:asia-south1:aumveda-db",
+    [string]$GtmServerUrl = "https://gtm.aumveda.co/collect"
 )
 
 $ErrorActionPreference = "Stop"
 
 $ProjectId = (gcloud config get-value project 2>$null)
 if (-not $ProjectId) {
-    Write-Host "❌ Error: Google Cloud Project ID not set in gcloud config." -ForegroundColor Red
-    Write-Host "👉 Run: gcloud config set project YOUR_PROJECT_ID" -ForegroundColor Yellow
+    Write-Host "Error: Google Cloud Project ID not set in gcloud config." -ForegroundColor Red
+    Write-Host "Run: gcloud config set project YOUR_PROJECT_ID" -ForegroundColor Yellow
     exit 1
 }
 
-Write-Host "🚀 Starting Google Cloud Run deployment for $ServiceName in $Region (Project: $ProjectId)..." -ForegroundColor Cyan
+Write-Host "Starting Google Cloud Run deployment for $ServiceName in $Region (Project: $ProjectId)..." -ForegroundColor Cyan
 
 # 1. Enable required GCP APIs
-Write-Host "🔌 Ensuring required GCP APIs are enabled..." -ForegroundColor Yellow
-gcloud services enable `
-    run.googleapis.com `
-    cloudbuild.googleapis.com `
-    containerregistry.googleapis.com `
-    secretmanager.googleapis.com `
-    sqladmin.googleapis.com `
-    --quiet
+Write-Host "Ensuring required GCP APIs are enabled..." -ForegroundColor Yellow
+gcloud services enable run.googleapis.com cloudbuild.googleapis.com artifactregistry.googleapis.com secretmanager.googleapis.com sqladmin.googleapis.com compute.googleapis.com --quiet
 
 # 2. Prepare Cloud SQL arguments if provided
 $SqlArgs = @()
@@ -36,8 +30,40 @@ if ($CloudSqlInstance) {
     $SqlArgs += "--add-cloudsql-instances=$CloudSqlInstance"
 }
 
-# 3. Deploy directly from source to Cloud Run
-Write-Host "🏗️ Building container image and deploying to Cloud Run..." -ForegroundColor Yellow
+# 3. Dynamically discover active secrets in Secret Manager
+$CandidateSecrets = @(
+    "DATABASE_URL",
+    "DIRECT_URL",
+    "NEXTAUTH_SECRET",
+    "SUPABASE_SERVICE_ROLE_KEY",
+    "GEMINI_API_KEY",
+    "N8N_WEBHOOK_SECRET",
+    "META_CAPI_ACCESS_TOKEN",
+    "GA4_API_SECRET"
+)
+
+$ActiveSecrets = @()
+foreach ($sec in $CandidateSecrets) {
+    $secName = (gcloud secrets describe $sec --project=$ProjectId --format="value(name)" 2>$null)
+    if ($secName) {
+        $versions = (gcloud secrets versions list $sec --project=$ProjectId --filter="state=ENABLED" --format="value(name)" 2>$null)
+        if ($versions) {
+            $ActiveSecrets += "$sec=$sec:latest"
+        }
+    }
+}
+
+$SecretArgs = @()
+if ($ActiveSecrets.Count -gt 0) {
+    $SecretString = ($ActiveSecrets -join ",")
+    $SecretArgs += "--set-secrets=$SecretString"
+    Write-Host "Bound active secrets: $($ActiveSecrets.Count)" -ForegroundColor Cyan
+} else {
+    Write-Host "Warning: No active secrets found in Secret Manager. Deploying without secret bindings." -ForegroundColor Yellow
+}
+
+# 4. Deploy directly from source to Cloud Run
+Write-Host "Building container image and deploying to Cloud Run..." -ForegroundColor Yellow
 gcloud run deploy $ServiceName `
     --source . `
     --region $Region `
@@ -49,11 +75,15 @@ gcloud run deploy $ServiceName `
     --max-instances 10 `
     --concurrency 80 `
     --cpu-boost `
+    --network default `
+    --subnet default `
+    --vpc-egress private-ranges-only `
+    --quiet `
     @SqlArgs `
-    --set-env-vars "NODE_ENV=production,HOSTNAME=0.0.0.0,NEXT_PUBLIC_APP_URL=https://aumveda.co,NEXTAUTH_URL=https://aumveda.co,GTM_SERVER_URL=$GtmServerUrl" `
-    --set-secrets "DATABASE_URL=DATABASE_URL:latest,DIRECT_URL=DIRECT_URL:latest,NEXTAUTH_SECRET=NEXTAUTH_SECRET:latest,SUPABASE_SERVICE_ROLE_KEY=SUPABASE_SERVICE_ROLE_KEY:latest,GEMINI_API_KEY=GEMINI_API_KEY:latest,N8N_WEBHOOK_SECRET=N8N_WEBHOOK_SECRET:latest,META_CAPI_ACCESS_TOKEN=META_CAPI_ACCESS_TOKEN:latest,GA4_API_SECRET=GA4_API_SECRET:latest"
+    --set-secrets "$SecretString" `
+    --set-env-vars "NODE_ENV=production,HOSTNAME=0.0.0.0,NEXT_PUBLIC_APP_URL=https://aumveda.co,NEXTAUTH_URL=https://aumveda.co,GTM_SERVER_URL=$GtmServerUrl"
 
-# 4. Retrieve service URL
+# 5. Retrieve service URL
 $ServiceUrl = (gcloud run services describe $ServiceName --region $Region --format='value(status.url)')
-Write-Host "✨ Deployment successful!" -ForegroundColor Green
-Write-Host "🌐 Aumveda Service URL: $ServiceUrl" -ForegroundColor Cyan
+Write-Host "Deployment successful!" -ForegroundColor Green
+Write-Host "Aumveda Service URL: $ServiceUrl" -ForegroundColor Cyan

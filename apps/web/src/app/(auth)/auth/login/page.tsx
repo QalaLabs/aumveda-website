@@ -207,6 +207,7 @@ function LoginForm() {
             onClick={() => handlePortalSwitch('client')}
             type="button"
             role="tab"
+            disabled={loading}
             aria-selected={portal === 'client'}
             className={`flex-1 flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl font-body text-xs font-semibold tracking-wide transition-all ${
               portal === 'client'
@@ -215,12 +216,14 @@ function LoginForm() {
             }`}
           >
             <Sparkles className="w-3.5 h-3.5" />
-            Client Sanctuary
+            <span>Client Sanctuary</span>
+            {loading && portal === 'client' && <span className="text-[10px] animate-pulse">Opening…</span>}
           </button>
           <button
             onClick={() => handlePortalSwitch('coach')}
             type="button"
             role="tab"
+            disabled={loading}
             aria-selected={portal === 'coach'}
             className={`flex-1 flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl font-body text-xs font-semibold tracking-wide transition-all ${
               portal === 'coach'
@@ -229,7 +232,8 @@ function LoginForm() {
             }`}
           >
             <Stethoscope className="w-3.5 h-3.5" />
-            Coach Workspace
+            <span>Coach Workspace</span>
+            {loading && portal === 'coach' && <span className="text-[10px] animate-pulse">Opening…</span>}
           </button>
         </div>
       </div>

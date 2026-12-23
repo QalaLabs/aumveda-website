@@ -34,7 +34,38 @@ if [ -n "$CLOUD_SQL_INSTANCE" ]; then
   SQL_FLAG="--add-cloudsql-instances=${CLOUD_SQL_INSTANCE}"
 fi
 
-# 3. Deploy directly from source to Cloud Run
+# 3. Dynamically discover active secrets in Secret Manager
+CANDIDATE_SECRETS=(
+  "DATABASE_URL"
+  "DIRECT_URL"
+  "NEXTAUTH_SECRET"
+  "SUPABASE_SERVICE_ROLE_KEY"
+  "GEMINI_API_KEY"
+  "N8N_WEBHOOK_SECRET"
+  "META_CAPI_ACCESS_TOKEN"
+  "GA4_API_SECRET"
+)
+ACTIVE_SECRETS=()
+for sec in "${CANDIDATE_SECRETS[@]}"; do
+  if gcloud secrets describe "$sec" --project="${PROJECT_ID}" >/dev/null 2>&1; then
+    if gcloud secrets versions list "$sec" --project="${PROJECT_ID}" --filter="state=ENABLED" --format="value(name)" 2>/dev/null | grep -q .; then
+      ACTIVE_SECRETS+=("$sec=$sec:latest")
+    fi
+  fi
+done
+
+SECRETS_FLAG=""
+if [ ${#ACTIVE_SECRETS[@]} -gt 0 ]; then
+  IFS=','
+  SECRETS_STRING="${ACTIVE_SECRETS[*]}"
+  unset IFS
+  SECRETS_FLAG="--set-secrets=${SECRETS_STRING}"
+  echo "🔐 Bound active secrets: ${#ACTIVE_SECRETS[@]}"
+else
+  echo "⚠️ Warning: No active secrets found in Secret Manager. Deploying without secret bindings."
+fi
+
+# 4. Deploy directly from source to Cloud Run
 echo "🏗️ Building container image and deploying to Cloud Run..."
 gcloud run deploy "${SERVICE_NAME}" \
   --source . \
@@ -48,10 +79,10 @@ gcloud run deploy "${SERVICE_NAME}" \
   --concurrency 80 \
   --cpu-boost \
   ${SQL_FLAG} \
-  --set-env-vars "NODE_ENV=production,HOSTNAME=0.0.0.0,NEXT_PUBLIC_APP_URL=https://aumveda.co,NEXTAUTH_URL=https://aumveda.co,GTM_SERVER_URL=${GTM_SERVER_URL}" \
-  --set-secrets "DATABASE_URL=DATABASE_URL:latest,DIRECT_URL=DIRECT_URL:latest,NEXTAUTH_SECRET=NEXTAUTH_SECRET:latest,SUPABASE_SERVICE_ROLE_KEY=SUPABASE_SERVICE_ROLE_KEY:latest,GEMINI_API_KEY=GEMINI_API_KEY:latest,N8N_WEBHOOK_SECRET=N8N_WEBHOOK_SECRET:latest,META_CAPI_ACCESS_TOKEN=META_CAPI_ACCESS_TOKEN:latest,GA4_API_SECRET=GA4_API_SECRET:latest"
+  ${SECRETS_FLAG} \
+  --set-env-vars "NODE_ENV=production,HOSTNAME=0.0.0.0,NEXT_PUBLIC_APP_URL=https://aumveda.co,NEXTAUTH_URL=https://aumveda.co,GTM_SERVER_URL=${GTM_SERVER_URL}"
 
-# 4. Retrieve service URL
+# 5. Retrieve service URL
 SERVICE_URL=$(gcloud run services describe "${SERVICE_NAME}" --region "${REGION}" --format='value(status.url)')
 echo "✨ Deployment successful!"
 echo "🌐 Aumveda Service URL: ${SERVICE_URL}"
