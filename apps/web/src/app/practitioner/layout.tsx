@@ -4,6 +4,7 @@ import { Users, Calendar, FileText, Sliders, Home, IndianRupee, AlertTriangle, S
 
 const SIDEBAR = [
   { href: '/practitioner', icon: Users, label: 'Clients' },
+  { href: '/practitioner/sanctuary', icon: Sparkles, label: 'Sanctuary Studio' },
   { href: '/practitioner/sessions', icon: Calendar, label: 'Sessions' },
   { href: '/practitioner/notes', icon: FileText, label: 'Session Notes' },
   { href: '/practitioner/overrides', icon: Sliders, label: 'Overrides' },

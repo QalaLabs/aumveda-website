@@ -53,10 +53,18 @@ export default async function DashboardPage() {
   let packages = [] as { packageType: string; sessionsTotal: number; sessionsUsed: number; expiresAt: Date | null }[]
   let completedSessionsCount = 0
 
+  let activeOverride = null as {
+    practiceType: string
+    instructionText: string
+    startsAt: Date
+    durationDays: number
+  } | null
+
   try {
     ;[
       profile,
       todayDose,
+      activeOverride,
       user,
       nextAppointment,
       recentJournals,
@@ -73,6 +81,11 @@ export default async function DashboardPage() {
         where: { isActive: true, publishDate: { lte: new Date() } },
         orderBy: { publishDate: 'desc' },
         select: { id: true, title: true, durationSec: true, promptText: true },
+      }),
+      prisma.dailyDoseOverride.findFirst({
+        where: { userId, startsAt: { lte: new Date() } },
+        orderBy: { createdAt: 'desc' },
+        select: { practiceType: true, instructionText: true, startsAt: true, durationDays: true },
       }),
       prisma.user.findUnique({
         where: { id: userId },
@@ -108,6 +121,21 @@ export default async function DashboardPage() {
       }),
       prisma.therapySession.count({ where: { userId } }),
     ])
+
+    // Apply active Coach DailyDoseOverride if within its duration window
+    if (activeOverride) {
+      const expiresAt = new Date(
+        activeOverride.startsAt.getTime() + activeOverride.durationDays * 86400000
+      )
+      if (expiresAt >= new Date()) {
+        todayDose = {
+          id: todayDose?.id ?? 1,
+          title: `Coach Prescription: ${activeOverride.practiceType.replace(/_/g, ' ')}`,
+          durationSec: todayDose?.durationSec ?? 300,
+          promptText: activeOverride.instructionText,
+        }
+      }
+    }
   } catch {
     // In dev / preview mode, provide rich demo data
     profile = {

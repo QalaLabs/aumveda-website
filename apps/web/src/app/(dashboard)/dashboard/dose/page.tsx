@@ -20,17 +20,39 @@ export default async function DosePage() {
   let alreadyComplete = false
 
   try {
-    todayDose = await prisma.dailyDose.findFirst({
-      where: { isActive: true, publishDate: { lte: new Date() } },
-      orderBy: { publishDate: 'desc' },
-      select: { id: true, title: true, promptText: true, durationSec: true },
-    })
-    completions = await prisma.dailyDoseCompletion.findMany({
-      where: { userId },
-      orderBy: { completedAt: 'desc' },
-      take: 5,
-      select: { id: true, completedAt: true, doseId: true },
-    })
+    const [baseDose, activeOverride, recentCompletions] = await Promise.all([
+      prisma.dailyDose.findFirst({
+        where: { isActive: true, publishDate: { lte: new Date() } },
+        orderBy: { publishDate: 'desc' },
+        select: { id: true, title: true, promptText: true, durationSec: true },
+      }),
+      prisma.dailyDoseOverride.findFirst({
+        where: { userId, startsAt: { lte: new Date() } },
+        orderBy: { createdAt: 'desc' },
+        select: { practiceType: true, instructionText: true, startsAt: true, durationDays: true },
+      }),
+      prisma.dailyDoseCompletion.findMany({
+        where: { userId },
+        orderBy: { completedAt: 'desc' },
+        take: 5,
+        select: { id: true, completedAt: true, doseId: true },
+      }),
+    ])
+    todayDose = baseDose
+    completions = recentCompletions
+    if (activeOverride) {
+      const expiresAt = new Date(
+        activeOverride.startsAt.getTime() + activeOverride.durationDays * 86400000
+      )
+      if (expiresAt >= new Date()) {
+        todayDose = {
+          id: baseDose?.id ?? 1,
+          title: `Coach Prescription: ${activeOverride.practiceType.replace(/_/g, ' ')}`,
+          promptText: activeOverride.instructionText,
+          durationSec: baseDose?.durationSec ?? 300,
+        }
+      }
+    }
     if (todayDose) {
       alreadyComplete = completions.some((c) => c.doseId === todayDose!.id)
     }

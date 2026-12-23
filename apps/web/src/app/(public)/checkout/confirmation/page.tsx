@@ -23,6 +23,7 @@ function ConfirmationContent() {
   const searchParams = useSearchParams()
   const orderId = searchParams?.get('orderId')
   const simulated = searchParams?.get('simulated') === 'true'
+  const isCod = searchParams?.get('method') === 'cod'
 
   return (
     <div className="min-h-screen bg-stone-50/40 pt-32 pb-24">
@@ -35,7 +36,7 @@ function ConfirmationContent() {
 
           <div className="space-y-2">
             <Badge className="bg-emerald-100 text-emerald-900 border-emerald-300 font-bold uppercase tracking-widest text-[10px]">
-              Payment Confirmed & Verified
+              {isCod ? 'Pay on Delivery Order Confirmed' : 'Payment Confirmed & Verified'}
             </Badge>
             <h1 className="text-3xl sm:text-4xl font-serif font-bold text-slate-900">
               Your Sacred Order is Confirmed
@@ -56,7 +57,7 @@ function ConfirmationContent() {
               </div>
 
               <Badge className="bg-slate-900 text-amber-300 border-none font-bold text-xs">
-                Easebuzz HMAC-SHA256 Verified
+                {isCod ? 'Pay on Delivery (Cash / UPI)' : 'Easebuzz HMAC-SHA256 Verified'}
               </Badge>
             </div>
 

@@ -115,8 +115,13 @@ export default function ShopPage() {
   const [loading, setLoading] = useState(true)
   const [selectedChakra, setSelectedChakra] = useState('All')
   const [selectedIntention, setSelectedIntention] = useState('All Intentions')
+  const [sortBy, setSortBy] = useState<'featured' | 'price-asc' | 'price-desc' | 'discount'>('featured')
   const [search, setSearch] = useState('')
   const [active3DProduct, setActive3DProduct] = useState<ProductView | null>(null)
+  const [notifyProduct, setNotifyProduct] = useState<ProductView | null>(null)
+  const [notifyEmail, setNotifyEmail] = useState('')
+  const [notifyPhone, setNotifyPhone] = useState('')
+  const [notifySubmitting, setNotifySubmitting] = useState(false)
 
   const { addItem, totalItems } = useCart()
   const { openCart } = useCartDrawer()
@@ -190,33 +195,47 @@ export default function ShopPage() {
       )
     : products.slice(0, 3)
 
-  const filtered = products.filter(p => {
-    // Chakra filter
-    if (selectedChakra !== 'All') {
-      const matchChakra =
-        (p.chakraAffinity && p.chakraAffinity.toLowerCase().includes(selectedChakra.toLowerCase())) ||
-        (p.chakraAssociation && p.chakraAssociation.toLowerCase().includes(selectedChakra.toLowerCase())) ||
-        p.tags?.some(t => t.toLowerCase().includes(selectedChakra.toLowerCase()))
-      if (!matchChakra) return false
-    }
+  const filtered = products
+    .filter(p => {
+      // Chakra filter
+      if (selectedChakra !== 'All') {
+        const matchChakra =
+          (p.chakraAffinity && p.chakraAffinity.toLowerCase().includes(selectedChakra.toLowerCase())) ||
+          (p.chakraAssociation && p.chakraAssociation.toLowerCase().includes(selectedChakra.toLowerCase())) ||
+          p.tags?.some(t => t.toLowerCase().includes(selectedChakra.toLowerCase()))
+        if (!matchChakra) return false
+      }
 
-    // Search query
-    if (search) {
-      const s = search.toLowerCase()
-      const matchSearch =
-        p.title.toLowerCase().includes(s) ||
-        p.description.toLowerCase().includes(s) ||
-        (p.shortDescription && p.shortDescription.toLowerCase().includes(s)) ||
-        (p.mineralType && p.mineralType.toLowerCase().includes(s))
-      if (!matchSearch) return false
-    }
+      // Intention filter
+      if (selectedIntention !== 'All Intentions') {
+        const keyword = selectedIntention.split(' ')[0].toLowerCase()
+        const haystack = `${p.title} ${p.description} ${p.shortDescription ?? ''} ${(p.tags ?? []).join(' ')}`.toLowerCase()
+        if (!haystack.includes(keyword)) return false
+      }
 
-    return true
-  })
+      // Search query
+      if (search) {
+        const s = search.toLowerCase()
+        const matchSearch =
+          p.title.toLowerCase().includes(s) ||
+          p.description.toLowerCase().includes(s) ||
+          (p.shortDescription && p.shortDescription.toLowerCase().includes(s)) ||
+          (p.mineralType && p.mineralType.toLowerCase().includes(s))
+        if (!matchSearch) return false
+      }
+
+      return true
+    })
+    .sort((a, b) => {
+      if (sortBy === 'price-asc') return a.priceCents - b.priceCents
+      if (sortBy === 'price-desc') return b.priceCents - a.priceCents
+      if (sortBy === 'discount') return (b.discountPercent ?? 0) - (a.discountPercent ?? 0)
+      return 0
+    })
 
   const handleAddToCart = (product: ProductView) => {
     if (product.inventoryCount === 0) {
-      showError(`${product.title} is out of stock`)
+      setNotifyProduct(product)
       return
     }
     addItem({
@@ -234,8 +253,106 @@ export default function ShopPage() {
     openCart()
   }
 
+  const handleBuyNow = (product: ProductView) => {
+    if (product.inventoryCount === 0) {
+      setNotifyProduct(product)
+      return
+    }
+    addItem({
+      productId: product.id,
+      slug: product.slug,
+      title: product.title,
+      priceCents: product.priceCents,
+      compareAtPriceCents: product.compareAtPriceCents,
+      imageUrl: product.imageUrl,
+      inventoryCount: product.inventoryCount,
+      productType: product.productType,
+      bundle: getBundleInfo(product.metadata),
+    })
+    router.push('/checkout')
+  }
+
+  const handleNotifySubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!notifyProduct) return
+    setNotifySubmitting(true)
+    try {
+      const res = await fetch('/api/leads', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: notifyPhone || notifyEmail.split('@')[0] || 'Restock Seeker',
+          email: notifyEmail,
+          phone: notifyPhone,
+          tool: 'restock_alert',
+          result: notifyProduct.title,
+          source: 'shop_sold_out_notify',
+          metadata: { productId: notifyProduct.id, slug: notifyProduct.slug },
+        }),
+      })
+      if (!res.ok) throw new Error('Failed')
+      showSuccess(`You're on the restock list for ${notifyProduct.title}!`)
+      setNotifyProduct(null)
+      setNotifyEmail('')
+      setNotifyPhone('')
+    } catch {
+      showError('Could not save restock alert. Please try again.')
+    } finally {
+      setNotifySubmitting(false)
+    }
+  }
+
   return (
     <div className="min-h-screen bg-stone-50/50 pt-32 pb-24">
+      {/* Sold-Out Restock "Notify Me" Modal (StreetplayR pattern) */}
+      {notifyProduct && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+          <div className="relative w-full max-w-md bg-white rounded-3xl p-6 sm:p-8 shadow-2xl border border-stone-200 space-y-5">
+            <button
+              onClick={() => setNotifyProduct(null)}
+              className="absolute top-4 right-4 w-9 h-9 rounded-full bg-stone-100 text-slate-600 flex items-center justify-center hover:bg-stone-200 transition-colors"
+            >
+              <X className="w-4 h-4" />
+            </button>
+            <div className="space-y-1.5">
+              <Badge className="bg-amber-100 text-amber-900 border-amber-300 text-[10px] font-black uppercase tracking-widest">
+                Jaipur Altar Restock Alert
+              </Badge>
+              <h3 className="font-serif text-xl font-bold text-slate-900">
+                Notify Me When Available
+              </h3>
+              <p className="text-xs text-slate-600 leading-relaxed">
+                <strong>{notifyProduct.title}</strong> is currently consecrated & sold out. Drop your details for priority WhatsApp & email access when the next Jaipur batch arrives.
+              </p>
+            </div>
+            <form onSubmit={handleNotifySubmit} className="space-y-3">
+              <Input
+                type="email"
+                required
+                value={notifyEmail}
+                onChange={e => setNotifyEmail(e.target.value)}
+                placeholder="Email address *"
+                className="h-11 rounded-xl"
+              />
+              <Input
+                type="tel"
+                value={notifyPhone}
+                onChange={e => setNotifyPhone(e.target.value)}
+                placeholder="WhatsApp number (optional, for instant drop alert)"
+                className="h-11 rounded-xl"
+              />
+              <Button
+                type="submit"
+                disabled={notifySubmitting}
+                className="w-full h-11 rounded-xl bg-slate-900 hover:bg-black text-amber-400 font-bold text-xs uppercase tracking-wider"
+              >
+                {notifySubmitting ? 'Saving...' : 'Notify Me on Restock'}
+              </Button>
+            </form>
+          </div>
+        </div>
+      )}
+
       {/* 3D Quick View Modal */}
       {active3DProduct && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
@@ -454,10 +571,26 @@ export default function ShopPage() {
           </div>
         </div>
 
-        {/* Chakra Filter Pills */}
-        <div className="space-y-3">
-          <p className="text-xs font-black uppercase tracking-wider text-slate-500">Filter by Resonant Chakra:</p>
-          <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-none">
+        {/* Chakra & Intention Filter Pills + Sort */}
+        <div className="space-y-4 bg-white rounded-3xl p-5 border border-stone-200/80 shadow-xs">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <p className="text-xs font-black uppercase tracking-wider text-slate-500">Filter by Resonant Chakra:</p>
+            <div className="flex items-center gap-2">
+              <span className="text-[11px] font-semibold text-slate-500">Sort:</span>
+              <select
+                value={sortBy}
+                onChange={e => setSortBy(e.target.value as typeof sortBy)}
+                className="h-9 rounded-xl border border-slate-200 bg-stone-50 px-3 text-xs font-bold text-slate-800 outline-none focus:border-amber-500"
+              >
+                <option value="featured">Featured Drops</option>
+                <option value="price-asc">Price: Low to High</option>
+                <option value="price-desc">Price: High to Low</option>
+                <option value="discount">Highest Savings</option>
+              </select>
+            </div>
+          </div>
+
+          <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-none">
             {CHAKRA_FILTERS.map(c => (
               <button
                 key={c}
@@ -465,10 +598,26 @@ export default function ShopPage() {
                 className={`px-4 py-2 rounded-2xl text-xs font-bold whitespace-nowrap transition-all ${
                   selectedChakra === c
                     ? 'bg-slate-900 text-amber-400 shadow-md ring-2 ring-slate-900/20'
-                    : 'bg-white border border-slate-200 text-slate-600 hover:border-slate-300 hover:text-slate-900'
+                    : 'bg-stone-50 border border-slate-200 text-slate-600 hover:border-slate-300 hover:text-slate-900'
                 }`}
               >
                 {c === 'All' ? '✨ All Sacred Minerals' : `${c} Chakra`}
+              </button>
+            ))}
+          </div>
+
+          <div className="flex gap-2 overflow-x-auto pt-1 border-t border-stone-100 scrollbar-none">
+            {INTENTION_FILTERS.map(intent => (
+              <button
+                key={intent}
+                onClick={() => setSelectedIntention(intent)}
+                className={`px-3.5 py-1.5 rounded-full text-[11px] font-semibold whitespace-nowrap transition-all ${
+                  selectedIntention === intent
+                    ? 'bg-amber-600 text-white shadow-xs'
+                    : 'bg-white border border-stone-200 text-slate-600 hover:border-amber-400 hover:text-amber-800'
+                }`}
+              >
+                {intent}
               </button>
             ))}
           </div>
@@ -487,6 +636,7 @@ export default function ShopPage() {
             <Button
               onClick={() => {
                 setSelectedChakra('All')
+                setSelectedIntention('All Intentions')
                 setSearch('')
               }}
               variant="outline"
@@ -524,18 +674,29 @@ export default function ShopPage() {
                     <Eye className="w-3.5 h-3.5" /> 3D Preview
                   </button>
 
-                  {/* Frequency & Chakra Tag */}
-                  <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
-                    {product.frequencyHz && (
-                      <Badge className="bg-slate-900/80 text-amber-300 border-amber-500/30 text-[10px] font-bold backdrop-blur-md">
-                        {product.frequencyHz} Hz
+                  {/* Frequency, Chakra & Stock Urgency Tag */}
+                  <div className="absolute top-3 left-3 right-3 flex flex-wrap items-center justify-between gap-1.5">
+                    <div className="flex flex-wrap gap-1.5">
+                      {product.frequencyHz && (
+                        <Badge className="bg-slate-900/80 text-amber-300 border-amber-500/30 text-[10px] font-bold backdrop-blur-md">
+                          {product.frequencyHz} Hz
+                        </Badge>
+                      )}
+                      {product.chakraAffinity && (
+                        <Badge className="bg-white/90 text-slate-900 border-none text-[10px] font-bold backdrop-blur-md">
+                          {product.chakraAffinity}
+                        </Badge>
+                      )}
+                    </div>
+                    {product.inventoryCount === 0 ? (
+                      <Badge className="bg-rose-600 text-white border-none text-[10px] font-black uppercase">
+                        Sold Out
                       </Badge>
-                    )}
-                    {product.chakraAffinity && (
-                      <Badge className="bg-white/90 text-slate-900 border-none text-[10px] font-bold backdrop-blur-md">
-                        {product.chakraAffinity}
+                    ) : product.inventoryCount <= 5 ? (
+                      <Badge className="bg-amber-500 text-slate-950 border-none text-[10px] font-black">
+                        Only {product.inventoryCount} Left
                       </Badge>
-                    )}
+                    ) : null}
                   </div>
                 </div>
 
@@ -584,24 +745,41 @@ export default function ShopPage() {
                       )}
                     </div>
 
-                    <div className="grid grid-cols-2 gap-2">
-                      <Button
-                        onClick={() => handleAddToCart(product)}
-                        className="w-full bg-slate-900 hover:bg-black text-white rounded-xl font-bold text-xs h-10 shadow-sm"
-                      >
-                        <ShoppingBag className="w-3.5 h-3.5 mr-1.5 text-amber-400" /> Add to Cart
-                      </Button>
-
-                      <Button
-                        asChild
-                        variant="outline"
-                        className="w-full rounded-xl border-slate-200 hover:border-slate-300 font-bold text-xs h-10"
-                      >
-                        <Link href={`/shop/${product.slug}`}>
-                          Ritual & Specs
-                        </Link>
-                      </Button>
-                    </div>
+                    {product.inventoryCount === 0 ? (
+                      <div className="grid grid-cols-2 gap-2">
+                        <Button
+                          onClick={() => setNotifyProduct(product)}
+                          className="w-full bg-amber-600 hover:bg-amber-700 text-white rounded-xl font-bold text-xs h-10 shadow-sm"
+                        >
+                          Notify Me
+                        </Button>
+                        <Button
+                          asChild
+                          variant="outline"
+                          className="w-full rounded-xl border-slate-200 hover:border-slate-300 font-bold text-xs h-10"
+                        >
+                          <Link href={`/shop/${product.slug}`}>
+                            Ritual & Specs
+                          </Link>
+                        </Button>
+                      </div>
+                    ) : (
+                      <div className="grid grid-cols-2 gap-2">
+                        <Button
+                          onClick={() => handleAddToCart(product)}
+                          variant="outline"
+                          className="w-full rounded-xl border-slate-300 hover:border-slate-900 font-bold text-xs h-10"
+                        >
+                          <ShoppingBag className="w-3.5 h-3.5 mr-1.5 text-amber-600" /> Add to Cart
+                        </Button>
+                        <Button
+                          onClick={() => handleBuyNow(product)}
+                          className="w-full bg-slate-900 hover:bg-black text-amber-400 rounded-xl font-bold text-xs h-10 shadow-sm"
+                        >
+                          <Zap className="w-3.5 h-3.5 mr-1" /> Buy Now
+                        </Button>
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>

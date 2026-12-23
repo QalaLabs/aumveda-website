@@ -1,5 +1,6 @@
-import { NextResponse } from 'next/server'
+import { NextRequest, NextResponse } from 'next/server'
 import { getApiPractitionerSession } from '@/lib/session'
+import { z } from 'zod'
 
 export async function GET() {
   const session = await getApiPractitionerSession()
@@ -82,4 +83,34 @@ export async function GET() {
   ]
 
   return NextResponse.json({ ok: true, data: demoSessions })
+}
+
+const patchSessionSchema = z.object({
+  id: z.string().min(1),
+  status: z.enum(['pending', 'confirmed', 'completed', 'cancelled']).optional(),
+  zoomLink: z.string().url().optional().or(z.literal('')).nullable(),
+})
+
+export async function PATCH(req: NextRequest) {
+  const session = await getApiPractitionerSession()
+  if (!session) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  }
+
+  const body = await req.json()
+  const parsed = patchSessionSchema.safeParse(body)
+  if (!parsed.success) {
+    return NextResponse.json({ error: parsed.error.issues[0]?.message ?? 'Invalid input' }, { status: 400 })
+  }
+
+  const { prisma } = await import('@aumveda/db')
+  const updated = await prisma.booking.update({
+    where: { id: parsed.data.id },
+    data: {
+      ...(parsed.data.status !== undefined ? { status: parsed.data.status } : {}),
+      ...(parsed.data.zoomLink !== undefined ? { zoomLink: parsed.data.zoomLink || null } : {}),
+    },
+  })
+
+  return NextResponse.json({ ok: true, data: updated })
 }

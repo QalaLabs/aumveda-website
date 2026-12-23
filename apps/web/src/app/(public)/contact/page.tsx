@@ -1,14 +1,15 @@
 "use client";
 
 import React, { useState, useEffect, Suspense } from 'react';
+import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Mail, Phone, MapPin, Send, Sparkles } from "lucide-react";
-import { showSuccess } from "@/utils/toast";
+import { Mail, Phone, MapPin, Send, Sparkles, CheckCircle2, ArrowRight, Loader2 } from "lucide-react";
+import { showSuccess, showError } from "@/utils/toast";
 
 const SERVICES = [
   { value: "", label: "Select a service…" },
@@ -92,11 +93,40 @@ function ServiceSelector({ service, setService }: { service: string; setService:
 }
 
 const Contact = () => {
+  const [name, setName] = useState("")
+  const [email, setEmail] = useState("")
+  const [phone, setPhone] = useState("")
   const [service, setService] = useState("")
+  const [message, setMessage] = useState("")
+  const [submitting, setSubmitting] = useState(false)
+  const [submitted, setSubmitted] = useState(false)
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    showSuccess("Your message has been sent to our sanctuary.")
+    setSubmitting(true)
+    try {
+      const res = await fetch('/api/leads', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name,
+          email,
+          phone,
+          goal: service || 'general_inquiry',
+          message,
+          tool: 'contact_form',
+          result: service || 'discovery',
+          source: 'contact_page',
+        }),
+      })
+      if (!res.ok) throw new Error('Failed to send')
+      setSubmitted(true)
+      showSuccess("Your message has been sent to our sanctuary.")
+    } catch {
+      showError("Could not send your message. Please try again.")
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   return (
@@ -172,39 +202,102 @@ const Contact = () => {
 
             <div className="lg:col-span-7">
               <Card className="border-none shadow-2xl rounded-[48px] bg-white p-8 md:p-12">
-                <form onSubmit={handleSubmit} className="space-y-8">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div className="space-y-2">
-                      <Label htmlFor="name">Full Name</Label>
-                      <Input id="name" placeholder="Your name" className="rounded-xl h-12 border-slate-200" required />
+                {submitted ? (
+                  <div className="py-10 text-center space-y-6">
+                    <div className="w-16 h-16 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto border border-emerald-200">
+                      <CheckCircle2 className="w-8 h-8" />
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="email">Email Address</Label>
-                      <Input id="email" type="email" placeholder="name@example.com" className="rounded-xl h-12 border-slate-200" required />
+                      <h2 className="text-2xl sm:text-3xl font-serif font-bold text-slate-900">
+                        We&apos;ve Received Your Request, {name}
+                      </h2>
+                      <p className="text-sm text-slate-600 max-w-md mx-auto leading-relaxed">
+                        A wellness coordinator from Archana &amp; Sejal&apos;s team will reach out to <strong>{email}</strong>{phone ? ` (and WhatsApp ${phone})` : ''} within 24 hours.
+                      </p>
+                    </div>
+                    <div className="flex flex-col sm:flex-row gap-3 justify-center pt-2">
+                      <Button asChild className="h-12 rounded-2xl bg-slate-900 hover:bg-black text-amber-400 font-bold text-xs px-6">
+                        <Link href="/assess">
+                          Take 2-Min Assessment Now <ArrowRight className="w-4 h-4 ml-1.5" />
+                        </Link>
+                      </Button>
+                      <Button asChild variant="outline" className="h-12 rounded-2xl border-slate-200 font-bold text-xs px-6">
+                        <Link href="/shop">Explore Crystal Sanctuary</Link>
+                      </Button>
                     </div>
                   </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="phone">Phone (optional)</Label>
-                    <Input id="phone" type="tel" placeholder="+91 98765 43210" className="rounded-xl h-12 border-slate-200" />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="service">Interested Service</Label>
-                    <Suspense fallback={
-                      <select className="w-full h-12 rounded-xl border border-slate-200 px-4 text-sm bg-white">
-                        <option>Select a service…</option>
-                      </select>
-                    }>
-                      <ServiceSelector service={service} setService={setService} />
-                    </Suspense>
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="message">Your Message</Label>
-                    <Textarea id="message" placeholder="How can we guide you?" className="min-h-[150px] rounded-2xl border-slate-200" required />
-                  </div>
-                  <Button type="submit" className="w-full h-14 bg-slate-900 hover:bg-black rounded-2xl font-bold text-lg shadow-xl shadow-slate-200">
-                    <Send className="w-5 h-5 mr-2" /> Send Message
-                  </Button>
-                </form>
+                ) : (
+                  <form onSubmit={handleSubmit} className="space-y-8">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      <div className="space-y-2">
+                        <Label htmlFor="name">Full Name</Label>
+                        <Input
+                          id="name"
+                          value={name}
+                          onChange={e => setName(e.target.value)}
+                          placeholder="Your name"
+                          className="rounded-xl h-12 border-slate-200"
+                          required
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="email">Email Address</Label>
+                        <Input
+                          id="email"
+                          type="email"
+                          value={email}
+                          onChange={e => setEmail(e.target.value)}
+                          placeholder="name@example.com"
+                          className="rounded-xl h-12 border-slate-200"
+                          required
+                        />
+                      </div>
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="phone">WhatsApp / Phone (for faster response)</Label>
+                      <Input
+                        id="phone"
+                        type="tel"
+                        value={phone}
+                        onChange={e => setPhone(e.target.value)}
+                        placeholder="+91 98765 43210"
+                        className="rounded-xl h-12 border-slate-200"
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="service">Interested Service</Label>
+                      <Suspense fallback={
+                        <select className="w-full h-12 rounded-xl border border-slate-200 px-4 text-sm bg-white">
+                          <option>Select a service…</option>
+                        </select>
+                      }>
+                        <ServiceSelector service={service} setService={setService} />
+                      </Suspense>
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="message">Your Message</Label>
+                      <Textarea
+                        id="message"
+                        value={message}
+                        onChange={e => setMessage(e.target.value)}
+                        placeholder="How can we guide you?"
+                        className="min-h-[150px] rounded-2xl border-slate-200"
+                        required
+                      />
+                    </div>
+                    <Button
+                      type="submit"
+                      disabled={submitting}
+                      className="w-full h-14 bg-slate-900 hover:bg-black text-amber-400 rounded-2xl font-bold text-lg shadow-xl shadow-slate-200"
+                    >
+                      {submitting ? (
+                        <><Loader2 className="w-5 h-5 mr-2 animate-spin" /> Sending...</>
+                      ) : (
+                        <><Send className="w-5 h-5 mr-2" /> Send Message</>
+                      )}
+                    </Button>
+                  </form>
+                )}
               </Card>
             </div>
           </div>

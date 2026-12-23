@@ -26,6 +26,10 @@ const checkoutSchema = z.object({
   customerName: z.string().optional(),
   customerPhone: z.string().optional(),
   gatewayPreference: z.enum(['PRIMARY', 'SECONDARY', 'AUTO']).default('AUTO'),
+  paymentMethod: z.enum(['PREPAID', 'COD']).default('PREPAID'),
+  promoCode: z.string().max(40).optional(),
+  whatsappOptIn: z.boolean().optional(),
+  orderNote: z.string().max(500).optional(),
   shippingAddress: z.object({
     fullName: z.string(),
     phone: z.string(),
@@ -37,6 +41,15 @@ const checkoutSchema = z.object({
     country: z.string().default('India'),
   }).optional(),
 })
+
+function computePromoDiscountCents(promoCode: string | undefined, subtotalCents: number): number {
+  const code = (promoCode ?? '').trim().toUpperCase()
+  if (!code) return 0
+  if (code === 'SANCTUARY10') return Math.round(subtotalCents * 0.1)
+  if (code === 'AUMVEDA15') return Math.round(subtotalCents * 0.15)
+  if (code === 'FIRSTDOSE' && subtotalCents >= 99900) return 25000
+  return 0
+}
 
 export async function POST(request: NextRequest) {
   try {
@@ -57,7 +70,26 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    const { items, customerEmail, customerName, customerPhone, shippingAddress, gatewayPreference } = parsed.data
+    const {
+      items,
+      customerEmail,
+      customerName,
+      customerPhone,
+      shippingAddress,
+      gatewayPreference,
+      paymentMethod,
+      promoCode,
+      whatsappOptIn,
+      orderNote,
+    } = parsed.data
+
+    const hasNonPhysical = items.some(i => i.productType === 'service' || i.productType === 'course' || i.productType === 'bundle' || i.productType === 'digital')
+    if (paymentMethod === 'COD' && hasNonPhysical) {
+      return NextResponse.json(
+        { error: 'Pay on Delivery is only available for physical crystal orders.' },
+        { status: 422 }
+      )
+    }
 
     let subtotalCents = 0
     let taxCents = 0
@@ -88,9 +120,12 @@ export async function POST(request: NextRequest) {
       }
     })
 
+    const discountCents = computePromoDiscountCents(promoCode, subtotalCents)
+    const discountedSubtotalCents = Math.max(0, subtotalCents - discountCents)
+
     // Shipping: Free for orders above ₹1,499 (149900 paise) or if no physical items
-    const shippingCents = (physicalItemsCount > 0 && subtotalCents < 149900) ? 9900 : 0
-    const totalCents = subtotalCents + taxCents + shippingCents
+    const shippingCents = (physicalItemsCount > 0 && discountedSubtotalCents < 149900) ? 9900 : 0
+    const totalCents = Math.max(0, discountedSubtotalCents + taxCents + shippingCents)
     const orderNumber = `AUM-${Date.now().toString().slice(-6)}-${Math.floor(Math.random() * 900 + 100)}`
 
     // Create DB Order Record
@@ -107,17 +142,22 @@ export async function POST(request: NextRequest) {
           taxAmountINR: taxCents / 100,
           totalCents,
           currency: 'INR',
-          paymentGateway: gatewayPreference === 'SECONDARY' ? 'EASEBUZZ_SECONDARY' : 'EASEBUZZ_PRIMARY',
-          gateway: gatewayPreference === 'SECONDARY' ? 'EASEBUZZ_SECONDARY' : 'EASEBUZZ_PRIMARY',
+          paymentGateway: paymentMethod === 'COD' ? 'PAY_ON_DELIVERY' : (gatewayPreference === 'SECONDARY' ? 'EASEBUZZ_SECONDARY' : 'EASEBUZZ_PRIMARY'),
+          gateway: paymentMethod === 'COD' ? 'PAY_ON_DELIVERY' : (gatewayPreference === 'SECONDARY' ? 'EASEBUZZ_SECONDARY' : 'EASEBUZZ_PRIMARY'),
           customerEmail,
           customerName: customerName || shippingAddress?.fullName || null,
           customerPhone: customerPhone || shippingAddress?.phone || null,
           shippingAddress: shippingAddress ? JSON.parse(JSON.stringify(shippingAddress)) : undefined,
           gstBreakdown: {
             subtotalInr: subtotalCents / 100,
+            discountInr: discountCents / 100,
+            promoCode: discountCents > 0 ? promoCode?.trim().toUpperCase() : null,
             taxInr: taxCents / 100,
             shippingInr: shippingCents / 100,
             totalInr: totalCents / 100,
+            whatsappOptIn: whatsappOptIn ?? true,
+            orderNote: orderNote || null,
+            paymentMethod,
             itemBreakdown,
           },
           items: {
@@ -145,6 +185,21 @@ export async function POST(request: NextRequest) {
         totalAmountINR: totalCents / 100,
         totalCents,
       }
+    }
+
+    // If Pay on Delivery (COD), skip Easebuzz redirect and confirm directly
+    if (paymentMethod === 'COD') {
+      return NextResponse.json({
+        success: true,
+        orderId: order.id || order.orderNumber,
+        orderNumber: order.orderNumber,
+        paymentMethod: 'COD',
+        subtotalInr: subtotalCents / 100,
+        discountInr: discountCents / 100,
+        taxInr: taxCents / 100,
+        shippingInr: shippingCents / 100,
+        totalInr: totalCents / 100,
+      })
     }
 
     // Initiate Easebuzz Payment Link

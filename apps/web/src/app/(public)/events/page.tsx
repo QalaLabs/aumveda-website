@@ -163,6 +163,15 @@ const Events = () => {
             <p className="text-slate-500 leading-relaxed">
               High-intensity, multi-dimensional journeys designed for profound systemic evolution.
             </p>
+            <div className="pt-2">
+              <Link
+                href="/retreat"
+                className="inline-flex items-center gap-2 rounded-full bg-[#2a1f1d] px-6 py-3 text-sm font-semibold text-[#fff6ef] hover:bg-[#4b3b57] transition-colors"
+              >
+                Explore Zindagi Achhi Hai — Mussoorie Retreat (23–26 Jan 2027)
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+            </div>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">

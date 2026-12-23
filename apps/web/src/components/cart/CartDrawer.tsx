@@ -53,6 +53,21 @@ export function CartDrawerProvider({ children }: { children: React.ReactNode }) 
 function CartDrawer({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
   const router = useRouter()
   const { items, totalCents, totalItems, updateQuantity, removeItem, addItem } = useCart()
+  const [orderNote, setOrderNote] = useState('')
+
+  React.useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const saved = localStorage.getItem('aumveda_order_note')
+      if (saved) setOrderNote(saved)
+    }
+  }, [isOpen])
+
+  const handleOrderNoteChange = (val: string) => {
+    setOrderNote(val)
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('aumveda_order_note', val)
+    }
+  }
 
   if (!isOpen) return null
 
@@ -245,6 +260,21 @@ function CartDrawer({ isOpen, onClose }: { isOpen: boolean; onClose: () => void 
           {/* Footer & Checkout CTA */}
           {items.length > 0 && (
             <div className="p-6 border-t border-stone bg-card space-y-4">
+              {/* Sankalpa / Order Note */}
+              <div className="space-y-1.5">
+                <label htmlFor="cart-sankalpa" className="text-[10px] font-body uppercase tracking-[0.18em] text-mute block">
+                  Sankalpa / Consecration Intention (Optional)
+                </label>
+                <input
+                  id="cart-sankalpa"
+                  type="text"
+                  value={orderNote}
+                  onChange={e => handleOrderNoteChange(e.target.value)}
+                  placeholder="e.g., Energize for clarity & restful sleep, or gift note..."
+                  className="w-full h-9 px-3 rounded-lg bg-parchment border border-stone text-xs text-night placeholder:text-mute/70 outline-none focus:border-gold"
+                />
+              </div>
+
               <div className="space-y-1.5 text-xs text-mute font-body">
                 <div className="flex justify-between">
                   <span>Subtotal:</span>
@@ -278,10 +308,10 @@ function CartDrawer({ isOpen, onClose }: { isOpen: boolean; onClose: () => void 
 
               <div className="flex items-center justify-center gap-3 text-[10px] text-mute font-body pt-1">
                 <span className="flex items-center gap-1">
-                  <ShieldCheck className="w-3.5 h-3.5 text-sage" /> 256-Bit Encrypted
+                  <ShieldCheck className="w-3.5 h-3.5 text-sage" /> WhatsApp & Email Updates
                 </span>
                 <span>&bull;</span>
-                <span>100% Certified Consecrated Crystals</span>
+                <span>Pay on Delivery Available</span>
               </div>
             </div>
           )}

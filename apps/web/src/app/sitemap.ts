@@ -8,6 +8,7 @@ const PUBLIC_ROUTES: { path: string; changeFrequency: MetadataRoute.Sitemap['0']
   { path: '/contact', changeFrequency: 'monthly', priority: 0.7 },
   { path: '/services', changeFrequency: 'monthly', priority: 0.8 },
   { path: '/programs', changeFrequency: 'monthly', priority: 0.8 },
+  { path: '/retreat', changeFrequency: 'weekly', priority: 0.9 },
   { path: '/events', changeFrequency: 'weekly', priority: 0.7 },
   { path: '/shop', changeFrequency: 'weekly', priority: 0.9 },
   { path: '/insights', changeFrequency: 'weekly', priority: 0.7 },

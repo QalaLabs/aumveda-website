@@ -46,6 +46,7 @@ enum PaymentGateway {
   EASEBUZZ
   EASEBUZZ_PRIMARY
   EASEBUZZ_SECONDARY
+  PAY_ON_DELIVERY
 }
 
 enum ServiceType {
@@ -1300,4 +1301,83 @@ model BucketItem {
   @@index([chakra, archetype, nervousState])
   @@map("bucket_items")
 }
+
+// ─────────────────────────────────────────────────────────────
+// CLIENT SANCTUARY CMS (Controlled via Coach / Practitioner Dashboard)
+// ─────────────────────────────────────────────────────────────
+
+model SanctuaryRoutineItem {
+  id          String   @id @default(cuid())
+  userId      String?  // null = global default Dinacharya; set = client-specific override
+  period      String   // "morning" | "afternoon" | "evening"
+  title       String
+  timeLabel   String
+  description String   @db.Text
+  sortOrder   Int      @default(0)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  completions SanctuaryRoutineCompletion[]
+
+  @@index([userId, isActive])
+  @@index([period, sortOrder])
+  @@map("sanctuary_routine_items")
+}
+
+model SanctuaryRoutineCompletion {
+  id            String   @id @default(cuid())
+  userId        String
+  routineItemId String
+  dateKey       String   // YYYY-MM-DD
+  completedAt   DateTime @default(now())
+
+  routineItem   SanctuaryRoutineItem @relation(fields: [routineItemId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, routineItemId, dateKey])
+  @@index([userId, dateKey])
+  @@map("sanctuary_routine_completions")
+}
+
+model SanctuaryFoodGuide {
+  id         String   @id @default(cuid())
+  userId     String?  // null = global dosha/universal guide; set = client-specific Ahara plan
+  dosha      String   // "Vata" | "Pitta" | "Kapha" | "Universal"
+  title      String
+  subtitle   String?  @db.Text
+  favorItems Json?    // string[]
+  avoidItems Json?    // string[]
+  guidelines Json?    // string[]
+  sortOrder  Int      @default(0)
+  isActive   Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([userId, isActive])
+  @@index([dosha, sortOrder])
+  @@map("sanctuary_food_guides")
+}
+
+model SanctuaryResource {
+  id            String   @id @default(cuid())
+  userId        String?  // null = global/chakra-targeted; set = client-specific
+  type          String   // "article" | "audio"
+  title         String
+  category      String
+  description   String   @db.Text
+  durationLabel String
+  chakraTag     String?
+  mediaUrl      String?
+  contentBody   String?  @db.Text
+  isPublished   Boolean  @default(true)
+  sortOrder     Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([isPublished, type])
+  @@index([userId])
+  @@index([chakraTag])
+  @@map("sanctuary_resources")
+}
+
 

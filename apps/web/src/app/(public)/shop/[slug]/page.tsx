@@ -19,8 +19,14 @@ import {
   Layers,
   HeartHandshake,
   CheckCircle2,
-  Calendar
+  Calendar,
+  Minus,
+  Plus,
+  Zap,
+  MapPin,
+  Bell
 } from 'lucide-react'
+import { Input } from '@/components/ui/input'
 import { showSuccess, showError } from '@/utils/toast'
 import { useCart } from '@/lib/cart'
 import { useCartDrawer } from '@/components/cart/CartDrawer'
@@ -43,6 +49,13 @@ export default function ProductDetailPage() {
     dominantChakra?: string | null
   }>({})
   const [includeBundleSession, setIncludeBundleSession] = useState(false)
+  const [quantity, setQuantity] = useState(1)
+  const [edition, setEdition] = useState<'standard' | 'sankalpa' | 'gift'>('standard')
+  const [pincode, setPincode] = useState('')
+  const [pincodeStatus, setPincodeStatus] = useState<string | null>(null)
+  const [notifyEmail, setNotifyEmail] = useState('')
+  const [notifyDone, setNotifyDone] = useState(false)
+  const [notifyLoading, setNotifyLoading] = useState(false)
 
   const { addItem, totalItems } = useCart()
   const { openCart } = useCartDrawer()
@@ -90,32 +103,94 @@ export default function ProductDetailPage() {
     ((product.chakraAffinity && product.chakraAffinity.toLowerCase().includes(userChakra.toLowerCase())) ||
      (product.chakraAssociation && product.chakraAssociation.toLowerCase().includes(userChakra.toLowerCase())))
 
-  const handleAddToCart = () => {
+  const addSelectedToCart = () => {
     if (product.inventoryCount === 0) {
       showError('This sacred piece is currently out of stock.')
-      return
+      return false
     }
+
+    const editionSuffix =
+      edition === 'sankalpa'
+        ? ' (Custom Sankalpa)'
+        : edition === 'gift'
+          ? ' (Sacred Gift Box)'
+          : ''
 
     const priceCents = (includeBundleSession && bundle)
       ? product.priceCents + bundle.bundlePriceCents
       : product.priceCents
 
-    addItem({
-      productId: product.id,
-      slug: product.slug,
-      title: includeBundleSession && bundle
-        ? `${product.title} + ${bundle.sessionLabel}`
-        : product.title,
-      priceCents,
-      compareAtPriceCents: product.compareAtPriceCents,
-      imageUrl: product.imageUrl,
-      inventoryCount: product.inventoryCount,
-      productType: includeBundleSession ? 'bundle' : product.productType,
-      bundle: includeBundleSession ? bundle : null,
-    })
+    const title = includeBundleSession && bundle
+      ? `${product.title}${editionSuffix} + ${bundle.sessionLabel}`
+      : `${product.title}${editionSuffix}`
 
-    showSuccess(`${product.title} added to cart!`)
+    for (let i = 0; i < quantity; i++) {
+      addItem({
+        productId: product.id,
+        slug: product.slug,
+        title,
+        priceCents,
+        compareAtPriceCents: product.compareAtPriceCents,
+        imageUrl: product.imageUrl,
+        inventoryCount: product.inventoryCount,
+        productType: includeBundleSession ? 'bundle' : product.productType,
+        bundle: includeBundleSession ? bundle : null,
+      })
+    }
+    return true
+  }
+
+  const handleAddToCart = () => {
+    if (!addSelectedToCart()) return
+    showSuccess(`${quantity}× ${product.title} added to cart!`)
     openCart()
+  }
+
+  const handleBuyNow = () => {
+    if (!addSelectedToCart()) return
+    router.push('/checkout')
+  }
+
+  const handleCheckPincode = (e: React.FormEvent) => {
+    e.preventDefault()
+    const clean = pincode.replace(/\D/g, '')
+    if (clean.length !== 6) {
+      setPincodeStatus('Please enter a valid 6-digit Indian PIN code.')
+      return
+    }
+    const metroPrefixes = ['11', '40', '56', '60', '70', '50', '30']
+    const isMetro = metroPrefixes.some(p => clean.startsWith(p))
+    setPincodeStatus(
+      isMetro
+        ? `Express Jaipur Dispatch: Delivers to ${clean} in 2–3 business days • Pay on Delivery available`
+        : `Standard Sanctuary Courier: Delivers to ${clean} in 4–6 business days • Pay on Delivery available`
+    )
+  }
+
+  const handleNotifySubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setNotifyLoading(true)
+    try {
+      const res = await fetch('/api/leads', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: notifyEmail.split('@')[0] || 'Restock Seeker',
+          email: notifyEmail,
+          tool: 'restock_alert',
+          result: product.title,
+          source: 'pdp_sold_out_notify',
+          metadata: { productId: product.id, slug: product.slug },
+        }),
+      })
+      if (!res.ok) throw new Error('Failed')
+      setNotifyDone(true)
+      showSuccess('Restock alert saved!')
+    } catch {
+      showError('Could not save restock alert.')
+    } finally {
+      setNotifyLoading(false)
+    }
   }
 
   const allImages = product.images.length > 0 ? product.images : []
@@ -324,17 +399,138 @@ export default function ProductDetailPage() {
               </div>
             )}
 
-            {/* Purchase CTA */}
+            {/* Consecration Edition & Quantity Selector */}
+            {product.inventoryCount > 0 && (
+              <div className="space-y-4 bg-white p-5 rounded-3xl border border-slate-200 shadow-xs">
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[11px] font-black uppercase tracking-widest text-slate-500">
+                      Consecration & Packaging
+                    </span>
+                    {product.inventoryCount <= 5 && (
+                      <span className="text-[11px] font-bold text-amber-700">
+                        Only {product.inventoryCount} left in Jaipur altar
+                      </span>
+                    )}
+                  </div>
+                  <div className="grid grid-cols-3 gap-2">
+                    {[
+                      { id: 'standard', label: 'Altar Energized' },
+                      { id: 'sankalpa', label: 'Custom Sankalpa' },
+                      { id: 'gift', label: 'Sacred Gift Box' },
+                    ].map(opt => (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => setEdition(opt.id as typeof edition)}
+                        className={`px-3 py-2.5 rounded-xl text-xs font-bold border transition-all ${
+                          edition === opt.id
+                            ? 'bg-slate-900 text-amber-300 border-slate-900 shadow-xs'
+                            : 'bg-stone-50 text-slate-700 border-slate-200 hover:border-amber-400'
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between pt-2 border-t border-slate-100">
+                  <span className="text-xs font-bold text-slate-700">Quantity</span>
+                  <div className="flex items-center gap-3 bg-stone-50 px-3 py-1.5 rounded-xl border border-slate-200">
+                    <button
+                      type="button"
+                      onClick={() => setQuantity(q => Math.max(1, q - 1))}
+                      className="text-slate-600 hover:text-slate-900"
+                    >
+                      <Minus className="w-3.5 h-3.5" />
+                    </button>
+                    <span className="font-mono text-sm font-bold text-slate-900 w-5 text-center">{quantity}</span>
+                    <button
+                      type="button"
+                      onClick={() => setQuantity(q => Math.min(product.inventoryCount || 10, q + 1))}
+                      className="text-slate-600 hover:text-slate-900"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Purchase CTA or Sold Out Notify Me */}
             <div className="space-y-3 pt-2">
-              <Button
-                onClick={handleAddToCart}
-                className="w-full h-14 rounded-2xl bg-slate-900 hover:bg-black text-amber-400 font-black text-base shadow-xl"
-              >
-                <ShoppingBag className="w-5 h-5 mr-2" /> Add to Sacred Cart &bull; ₹
-                {((includeBundleSession && bundle
-                  ? product.priceCents + bundle.bundlePriceCents
-                  : product.priceCents) / 100).toLocaleString('en-IN')}
-              </Button>
+              {product.inventoryCount === 0 ? (
+                <div className="p-5 rounded-3xl bg-amber-50 border border-amber-200 space-y-3">
+                  <div className="flex items-center gap-2 text-amber-900 font-bold text-xs uppercase tracking-wider">
+                    <Bell className="w-4 h-4 text-amber-700" /> Currently Sold Out — Priority Restock Alert
+                  </div>
+                  {notifyDone ? (
+                    <p className="text-xs text-emerald-800 font-semibold">
+                      You&apos;re on the priority list! We&apos;ll notify you when the next Jaipur batch is consecrated.
+                    </p>
+                  ) : (
+                    <form onSubmit={handleNotifySubmit} className="flex gap-2">
+                      <Input
+                        type="email"
+                        required
+                        value={notifyEmail}
+                        onChange={e => setNotifyEmail(e.target.value)}
+                        placeholder="Enter email for restock alert"
+                        className="h-11 rounded-xl bg-white"
+                      />
+                      <Button
+                        type="submit"
+                        disabled={notifyLoading}
+                        className="h-11 px-5 rounded-xl bg-slate-900 hover:bg-black text-amber-400 font-bold text-xs shrink-0"
+                      >
+                        {notifyLoading ? 'Saving...' : 'Notify Me'}
+                      </Button>
+                    </form>
+                  )}
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <Button
+                    onClick={handleAddToCart}
+                    variant="outline"
+                    className="w-full h-14 rounded-2xl border-slate-300 hover:border-slate-900 text-slate-900 font-black text-sm"
+                  >
+                    <ShoppingBag className="w-4 h-4 mr-2 text-amber-600" /> Add to Cart
+                  </Button>
+                  <Button
+                    onClick={handleBuyNow}
+                    className="w-full h-14 rounded-2xl bg-slate-900 hover:bg-black text-amber-400 font-black text-sm shadow-xl"
+                  >
+                    <Zap className="w-4 h-4 mr-2" /> Buy Now &bull; ₹
+                    {(((includeBundleSession && bundle
+                      ? product.priceCents + bundle.bundlePriceCents
+                      : product.priceCents) * quantity) / 100).toLocaleString('en-IN')}
+                  </Button>
+                </div>
+              )}
+
+              {/* Pincode Delivery Estimator (StreetplayR pattern) */}
+              <form onSubmit={handleCheckPincode} className="bg-white p-4 rounded-2xl border border-slate-200 space-y-2">
+                <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                  <MapPin className="w-3.5 h-3.5 text-amber-600" /> Check Delivery & Serviceability
+                </div>
+                <div className="flex gap-2">
+                  <Input
+                    value={pincode}
+                    onChange={e => setPincode(e.target.value)}
+                    placeholder="Enter 6-digit PIN code (e.g. 400001)"
+                    maxLength={6}
+                    className="h-10 rounded-xl text-xs"
+                  />
+                  <Button type="submit" variant="outline" className="h-10 rounded-xl text-xs font-bold px-4 shrink-0">
+                    Check
+                  </Button>
+                </div>
+                {pincodeStatus && (
+                  <p className="text-[11px] font-medium text-emerald-700">{pincodeStatus}</p>
+                )}
+              </form>
 
               <div className="grid grid-cols-3 gap-2 text-center text-[10px] text-slate-500 font-medium pt-2">
                 <div className="flex flex-col items-center gap-1">
@@ -359,6 +555,37 @@ export default function ProductDetailPage() {
           <ActivationRitualGuide product={product} userProfile={userProfile} />
         </div>
       </div>
+
+      {/* Sticky Mobile Bottom Purchase Bar */}
+      {product.inventoryCount > 0 && (
+        <div className="fixed bottom-0 inset-x-0 z-40 lg:hidden bg-white/95 backdrop-blur-md border-t border-slate-200 px-4 py-3 flex items-center justify-between gap-3 shadow-2xl">
+          <div>
+            <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Total ({quantity}×)</p>
+            <p className="text-lg font-black text-slate-900">
+              ₹{(((includeBundleSession && bundle
+                ? product.priceCents + bundle.bundlePriceCents
+                : product.priceCents) * quantity) / 100).toLocaleString('en-IN')}
+            </p>
+          </div>
+          <div className="flex items-center gap-2">
+            <Button
+              onClick={handleAddToCart}
+              variant="outline"
+              size="sm"
+              className="h-11 rounded-xl border-slate-300 font-bold text-xs px-4"
+            >
+              Add to Cart
+            </Button>
+            <Button
+              onClick={handleBuyNow}
+              size="sm"
+              className="h-11 rounded-xl bg-slate-900 text-amber-400 font-black text-xs px-5"
+            >
+              Buy Now
+            </Button>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

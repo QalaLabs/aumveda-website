@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
@@ -22,7 +22,11 @@ import {
   CreditCard,
   Lock,
   Sparkles,
-  CalendarCheck
+  CalendarCheck,
+  Tag,
+  Banknote,
+  CheckCircle2,
+  MessageCircle
 } from 'lucide-react'
 import { showError, showSuccess } from '@/utils/toast'
 import { useCart } from '@/lib/cart'
@@ -32,6 +36,18 @@ export default function CheckoutPage() {
   const { items, totalCents, totalItems, updateQuantity, removeItem, clearCart } = useCart()
   const [submitting, setSubmitting] = useState(false)
   const [gatewayPreference, setGatewayPreference] = useState<'AUTO' | 'PRIMARY' | 'SECONDARY'>('AUTO')
+  const [paymentMethod, setPaymentMethod] = useState<'PREPAID' | 'COD'>('PREPAID')
+  const [whatsappOptIn, setWhatsappOptIn] = useState(true)
+  const [promoInput, setPromoInput] = useState('')
+  const [appliedPromo, setAppliedPromo] = useState<string | null>(null)
+  const [orderNote, setOrderNote] = useState('')
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const saved = localStorage.getItem('aumveda_order_note')
+      if (saved) setOrderNote(saved)
+    }
+  }, [])
 
   const [form, setForm] = useState({
     customerEmail: '',
@@ -51,7 +67,17 @@ export default function CheckoutPage() {
   // Calculate pricing breakdown
   const subtotalInr = totalCents / 100
   const hasPhysical = items.some(i => i.productType !== 'service' && i.productType !== 'course')
-  const shippingInr = (hasPhysical && subtotalInr < 1499) ? 99 : 0
+  const hasNonPhysical = items.some(i => i.productType === 'service' || i.productType === 'course' || i.productType === 'bundle' || i.productType === 'digital')
+
+  const discountInr = (() => {
+    if (appliedPromo === 'SANCTUARY10') return Math.round(subtotalInr * 0.1)
+    if (appliedPromo === 'AUMVEDA15') return Math.round(subtotalInr * 0.15)
+    if (appliedPromo === 'FIRSTDOSE' && subtotalInr >= 999) return 250
+    return 0
+  })()
+
+  const discountedSubtotalInr = Math.max(0, subtotalInr - discountInr)
+  const shippingInr = (hasPhysical && discountedSubtotalInr < 1499) ? 99 : 0
 
   // Estimated GST (3% on crystals, 18% on consultations/courses)
   const estimatedTaxInr = items.reduce((sum, i) => {
@@ -59,7 +85,25 @@ export default function CheckoutPage() {
     return sum + (i.priceCents * i.quantity / 100) * rate
   }, 0)
 
-  const totalPayableInr = subtotalInr + shippingInr + Math.round(estimatedTaxInr)
+  const totalPayableInr = Math.max(0, discountedSubtotalInr + shippingInr + Math.round(estimatedTaxInr))
+
+  const handleApplyPromo = () => {
+    const code = promoInput.trim().toUpperCase()
+    if (!code) return
+    if (code === 'SANCTUARY10' || code === 'AUMVEDA15') {
+      setAppliedPromo(code)
+      showSuccess(`Code ${code} applied!`)
+    } else if (code === 'FIRSTDOSE') {
+      if (subtotalInr < 999) {
+        showError('FIRSTDOSE requires a minimum order of ₹999')
+        return
+      }
+      setAppliedPromo(code)
+      showSuccess('Code FIRSTDOSE applied (₹250 off)!')
+    } else {
+      showError('Invalid promo code. Try SANCTUARY10 or FIRSTDOSE.')
+    }
+  }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -96,6 +140,10 @@ export default function CheckoutPage() {
           customerName: form.customerName || form.fullName,
           customerPhone: form.customerPhone || form.phone,
           gatewayPreference,
+          paymentMethod: hasNonPhysical ? 'PREPAID' : paymentMethod,
+          promoCode: appliedPromo || undefined,
+          whatsappOptIn,
+          orderNote: orderNote || undefined,
           shippingAddress: hasPhysical ? {
             fullName: form.fullName || form.customerName,
             phone: form.phone || form.customerPhone,
@@ -114,12 +162,14 @@ export default function CheckoutPage() {
 
       if (data.paymentUrl) {
         clearCart()
+        if (typeof window !== 'undefined') localStorage.removeItem('aumveda_order_note')
         window.location.href = data.paymentUrl
         return
       }
 
       clearCart()
-      router.push(`/checkout/confirmation?orderId=${data.orderId || data.orderNumber}`)
+      if (typeof window !== 'undefined') localStorage.removeItem('aumveda_order_note')
+      router.push(`/checkout/confirmation?orderId=${data.orderId || data.orderNumber}${data.paymentMethod === 'COD' ? '&method=cod' : ''}`)
     } catch (err: any) {
       showError(err.message ?? 'Something went wrong. Please try again.')
     } finally {
@@ -147,13 +197,23 @@ export default function CheckoutPage() {
   return (
     <div className="min-h-screen bg-stone-50/40 pt-28 pb-24">
       <div className="max-w-6xl mx-auto px-6">
-        <div className="flex items-center gap-4 mb-8">
-          <Button variant="ghost" size="sm" asChild className="rounded-xl">
-            <Link href="/shop"><ArrowLeft className="w-4 h-4 mr-2" /> Back to Shop</Link>
-          </Button>
-          <h1 className="text-2xl sm:text-3xl font-serif font-bold text-slate-900">
-            Unified Sacred Checkout
-          </h1>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+          <div className="flex items-center gap-4">
+            <Button variant="ghost" size="sm" asChild className="rounded-xl">
+              <Link href="/shop"><ArrowLeft className="w-4 h-4 mr-2" /> Back to Shop</Link>
+            </Button>
+            <h1 className="text-2xl sm:text-3xl font-serif font-bold text-slate-900">
+              Unified Sacred Checkout
+            </h1>
+          </div>
+
+          <div className="flex items-center gap-2 text-[11px] font-bold text-slate-600 bg-white px-4 py-2 rounded-2xl border border-slate-200 shadow-xs">
+            <span className="text-amber-700">1. Contact</span>
+            <span className="text-slate-300">&rarr;</span>
+            <span className={hasPhysical ? 'text-amber-700' : 'text-slate-400'}>2. Delivery</span>
+            <span className="text-slate-300">&rarr;</span>
+            <span className="text-emerald-700">3. Payment</span>
+          </div>
         </div>
 
         <form onSubmit={handleSubmit}>
@@ -193,7 +253,7 @@ export default function CheckoutPage() {
                       />
                     </div>
                   </div>
-                  <div className="space-y-1.5">
+                  <div className="space-y-2">
                     <Label htmlFor="customerPhone" className="text-xs font-bold uppercase tracking-wider text-slate-600">WhatsApp / Phone Number *</Label>
                     <Input
                       id="customerPhone"
@@ -203,7 +263,18 @@ export default function CheckoutPage() {
                       placeholder="+91 98765 43210"
                       className="rounded-xl"
                     />
-                    <p className="text-[11px] text-slate-400">Used for courier tracking updates and Google Meet link SMS/WhatsApp alerts.</p>
+                    <label className="flex items-center gap-2 pt-1 cursor-pointer select-none">
+                      <input
+                        type="checkbox"
+                        checked={whatsappOptIn}
+                        onChange={e => setWhatsappOptIn(e.target.checked)}
+                        className="w-4 h-4 rounded text-amber-600 focus:ring-amber-500"
+                      />
+                      <span className="text-[11px] text-slate-600 flex items-center gap-1.5">
+                        <MessageCircle className="w-3.5 h-3.5 text-emerald-600" />
+                        Send instant courier tracking &amp; Google Meet links via WhatsApp
+                      </span>
+                    </label>
                   </div>
                 </CardContent>
               </Card>
@@ -282,6 +353,7 @@ export default function CheckoutPage() {
                         <Input
                           id="pincode"
                           required={hasPhysical}
+                          maxLength={6}
                           value={form.pincode}
                           onChange={e => update('pincode', e.target.value)}
                           placeholder="400001"
@@ -289,28 +361,65 @@ export default function CheckoutPage() {
                         />
                       </div>
                     </div>
+                    {form.pincode.replace(/\D/g, '').length === 6 && (
+                      <div className="flex items-center gap-2 text-xs text-emerald-700 bg-emerald-50 px-3.5 py-2 rounded-xl border border-emerald-200">
+                        <CheckCircle2 className="w-4 h-4 shrink-0" />
+                        <span>Serviceable PIN ({form.pincode}) &bull; Estimated Jaipur dispatch in 2–5 business days</span>
+                      </div>
+                    )}
                   </CardContent>
                 </Card>
               )}
 
-              {/* Payment Gateway Routing */}
+              {/* Payment Method Selection (Prepaid Easebuzz vs Pay on Delivery) */}
               <Card className="rounded-3xl border-slate-200 overflow-hidden shadow-xs">
                 <CardHeader className="bg-slate-50/50 border-b border-slate-100">
                   <CardTitle className="text-base font-bold text-slate-900 flex items-center gap-2">
-                    <ShieldCheck className="w-4 h-4 text-emerald-600" /> 3. Payment Gateway Routing
+                    <ShieldCheck className="w-4 h-4 text-emerald-600" /> 3. Payment Method
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="p-6 space-y-3">
-                  <div className="flex items-center gap-3 p-3.5 rounded-2xl bg-amber-50/60 border border-amber-200">
+                  <button
+                    type="button"
+                    onClick={() => setPaymentMethod('PREPAID')}
+                    className={`w-full text-left flex items-center gap-3 p-4 rounded-2xl border-2 transition-all ${
+                      paymentMethod === 'PREPAID' || hasNonPhysical
+                        ? 'bg-amber-50/60 border-amber-500 shadow-xs'
+                        : 'bg-white border-slate-200 hover:border-slate-300'
+                    }`}
+                  >
                     <CreditCard className="w-5 h-5 text-amber-700 shrink-0" />
                     <div className="flex-1 min-w-0">
-                      <p className="text-xs font-bold text-slate-900">Easebuzz Dual Payment Gateway</p>
-                      <p className="text-[11px] text-slate-500">Supports UPI (GPay, PhonePe, Paytm), Credit/Debit Cards, NetBanking with HMAC-SHA256 verification.</p>
+                      <p className="text-xs font-bold text-slate-900">UPI / Cards / NetBanking (Easebuzz)</p>
+                      <p className="text-[11px] text-slate-500">GPay, PhonePe, Paytm, Visa/Mastercard, NetBanking &bull; Instant confirmation.</p>
                     </div>
                     <Badge className="bg-emerald-600 text-white border-none text-[9px] font-black shrink-0">
-                      Active
+                      Recommended
                     </Badge>
-                  </div>
+                  </button>
+
+                  <button
+                    type="button"
+                    disabled={hasNonPhysical}
+                    onClick={() => setPaymentMethod('COD')}
+                    className={`w-full text-left flex items-center gap-3 p-4 rounded-2xl border-2 transition-all ${
+                      hasNonPhysical
+                        ? 'opacity-50 cursor-not-allowed bg-slate-50 border-slate-200'
+                        : paymentMethod === 'COD'
+                          ? 'bg-amber-50/60 border-amber-500 shadow-xs'
+                          : 'bg-white border-slate-200 hover:border-slate-300'
+                    }`}
+                  >
+                    <Banknote className="w-5 h-5 text-slate-700 shrink-0" />
+                    <div className="flex-1 min-w-0">
+                      <p className="text-xs font-bold text-slate-900">Pay on Delivery (Cash or UPI upon arrival)</p>
+                      <p className="text-[11px] text-slate-500">
+                        {hasNonPhysical
+                          ? 'Available for physical crystal orders only (digital/1:1 sessions require online payment).'
+                          : 'Pay via Cash or UPI QR directly to the courier partner at your doorstep.'}
+                      </p>
+                    </div>
+                  </button>
                 </CardContent>
               </Card>
             </div>
@@ -342,12 +451,50 @@ export default function CheckoutPage() {
 
                   <Separator />
 
+                  {/* Promo Code & Sankalpa Note */}
+                  <div className="space-y-3">
+                    <div className="flex gap-2">
+                      <div className="relative flex-1">
+                        <Tag className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                        <Input
+                          value={promoInput}
+                          onChange={e => setPromoInput(e.target.value)}
+                          placeholder="Promo code (try SANCTUARY10)"
+                          className="h-9 pl-8 rounded-xl text-xs"
+                        />
+                      </div>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={handleApplyPromo}
+                        className="h-9 rounded-xl text-xs font-bold px-3"
+                      >
+                        Apply
+                      </Button>
+                    </div>
+
+                    {orderNote && (
+                      <div className="text-[11px] text-amber-900 bg-amber-50 px-3 py-2 rounded-xl border border-amber-200">
+                        <strong>Sankalpa Note:</strong> {orderNote}
+                      </div>
+                    )}
+                  </div>
+
+                  <Separator />
+
                   {/* Calculations */}
                   <div className="space-y-2 text-xs text-slate-600">
                     <div className="flex justify-between">
                       <span>Subtotal:</span>
                       <span className="font-bold text-slate-900">₹{subtotalInr.toLocaleString('en-IN')}</span>
                     </div>
+
+                    {discountInr > 0 && (
+                      <div className="flex justify-between text-emerald-700 font-semibold">
+                        <span>Promo Discount ({appliedPromo}):</span>
+                        <span>-₹{discountInr.toLocaleString('en-IN')}</span>
+                      </div>
+                    )}
 
                     <div className="flex justify-between">
                       <span>GST (3% Crystals / 18% Consultations):</span>
@@ -378,7 +525,11 @@ export default function CheckoutPage() {
                   >
                     {submitting ? (
                       <>
-                        <Loader2 className="w-5 h-5 animate-spin" /> Routing to Easebuzz...
+                        <Loader2 className="w-5 h-5 animate-spin" /> Confirming Order...
+                      </>
+                    ) : paymentMethod === 'COD' && !hasNonPhysical ? (
+                      <>
+                        <CheckCircle2 className="w-4 h-4 text-amber-400" /> Place Pay-on-Delivery Order (₹{totalPayableInr.toLocaleString('en-IN')})
                       </>
                     ) : (
                       <>
