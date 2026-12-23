@@ -37,14 +37,14 @@ export async function GET(request: NextRequest) {
     }
 
     if (query.practitioner) {
-      where.practitioner = { contains: query.practitioner, mode: 'insensitive' }
+      where.practitioner = { contains: query.practitioner }
     }
 
     if (query.search) {
       where.OR = [
-        { user: { name: { contains: query.search, mode: 'insensitive' } } },
-        { user: { email: { contains: query.search, mode: 'insensitive' } } },
-        { practitioner: { contains: query.search, mode: 'insensitive' } },
+        { user: { name: { contains: query.search } } },
+        { user: { email: { contains: query.search } } },
+        { practitioner: { contains: query.search } },
       ]
     }
 

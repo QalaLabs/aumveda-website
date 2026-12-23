@@ -32,8 +32,8 @@ export default async function CommunityPage() {
     id: string
     title: string
     durationDays: number
-    profileTargets: string[]
-    chakraTargets: string[]
+    profileTargets: unknown
+    chakraTargets: unknown
     participations: { daysCompleted: number; completedAt: Date | null }[]
   }[]
   let todayDose = null as { title: string; promptText: string; durationSec: number } | null
@@ -233,8 +233,8 @@ export default async function CommunityPage() {
                     id={challenge.id}
                     title={challenge.title}
                     durationDays={challenge.durationDays}
-                    profileTargets={challenge.profileTargets}
-                    chakraTargets={challenge.chakraTargets}
+                    profileTargets={Array.isArray(challenge.profileTargets) ? (challenge.profileTargets as string[]) : []}
+                    chakraTargets={Array.isArray(challenge.chakraTargets) ? (challenge.chakraTargets as string[]) : []}
                     participation={
                       challenge.participations[0]
                         ? {

@@ -1,5 +1,5 @@
 // Aumveda — Canonical Prisma Schema
-// DB: PostgreSQL (Supabase / Neon.tech)
+// DB: MySQL / MariaDB (Hostinger)
 
 generator client {
   provider        = "prisma-client-js"
@@ -7,9 +7,8 @@ generator client {
 }
 
 datasource db {
-  provider  = "postgresql"
-  url       = env("DATABASE_URL") // pooler (port 6543)
-  directUrl = env("DIRECT_URL")   // direct (port 5432)
+  provider = "mysql"
+  url      = env("DATABASE_URL")
 }
 
 /// ─────────────────────────────────────────────────────────────
@@ -431,7 +430,7 @@ model Product {
   priceCents           Int      // stored in paise
   compareAtPriceCents  Int?     // MRP in paise
   currency             String   @default("INR")
-  images               String[] // R2 keys or URLs
+  images               Json? // R2 keys or URLs
   stockQuantity        Int      @default(100)
   inventoryCount       Int      @default(100)
   weightGrams          Int?
@@ -441,7 +440,7 @@ model Product {
   isPublished          Boolean  @default(true)
   productType          String   @default("physical")
   referenceId          Int?
-  tags                 String[]
+  tags                 Json?
   metadata             Json?
   healingProperties    Json?
   createdAt            DateTime @default(now())
@@ -529,8 +528,8 @@ model PractitionerProfile {
   title           String   // "Vedic Astrologer & Vastu Master", "Somatic & Energy Healer"
   bio             String   @db.Text
   avatarUrl       String?
-  specialties     String[] // ["Vedic Astrology", "Vastu Shastra", "Somatic Experiencing"]
-  languages       String[] @default(["English", "Hindi"])
+  specialties     Json? // ["Vedic Astrology", "Vastu Shastra", "Somatic Experiencing"]
+  languages       Json?
   experienceYears Int      @default(10)
   hourlyRateINR   Decimal  @default(3500.00) @db.Decimal(10, 2)
   calBookingUrl   String?
@@ -646,12 +645,12 @@ model Journal {
   user                User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   title               String?
   body                String   @db.Text
-  images              String[]
+  images              Json?
   voiceNoteUrl        String?
   aiReflection        String?  @db.Text
   practitionerVisible Boolean  @default(true)
   mood                Int?     // 1–5
-  tags                String[]
+  tags                Json?
   isDeleted           Boolean  @default(false)
   createdAt           DateTime @default(now())
   updatedAt           DateTime @updatedAt
@@ -864,8 +863,8 @@ model TherapySession {
   user                      User      @relation(fields: [userId], references: [id])
   practitioner              String
   sessionDate               DateTime
-  keyThemes                 String[]
-  practicesAssigned         String[]
+  keyThemes                 Json?
+  practicesAssigned         Json?
   nextSessionRecommendation String?   @db.Text
   distressFlag              Boolean   @default(false)
   recordingUrl              String?
@@ -948,8 +947,8 @@ model Challenge {
   id             String                   @id @default(cuid())
   title          String
   durationDays   Int
-  profileTargets String[]
-  chakraTargets  String[]
+  profileTargets Json?
+  chakraTargets  Json?
   startDate      DateTime
   createdAt      DateTime                 @default(now())
   participations ChallengeParticipation[]
@@ -998,7 +997,7 @@ model TarotTheme {
   id        String   @id @default(cuid())
   themeName String   @unique
   message   String   @db.Text
-  cardNames String[]
+  cardNames Json?
 
   @@map("tarot_themes")
 }
@@ -1052,7 +1051,7 @@ model Reel {
   creatorHandle   String?
   muxAssetId      String
   healingModality String
-  profileTags     String[]
+  profileTags     Json?
   chakraTag       String?
   durationSeconds Int
   isPublished     Boolean   @default(false)
@@ -1100,7 +1099,7 @@ model DailyCheckIn {
   habitNote         String?   @db.Text
   beliefNote        String?   @db.Text
   journalNote       String?   @db.Text
-  emotions          String[]
+  emotions          Json?
   oneChange         String?   @db.Text
   appreciation      String?   @db.Text
   completedAt       DateTime?
@@ -1171,7 +1170,7 @@ model CirclePost {
   userId     String
   title      String?
   content    String   @db.Text
-  mediaUrls  String[]
+  mediaUrls  Json?
   likesCount Int      @default(0)
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
@@ -1230,8 +1229,8 @@ model PreSessionBrief {
   astrologicalSummary   Json      // Placements, Dasha, Transit insights, Elemental balance, Gemstone remedies
   somaticSummary        Json      // Nervous system tier, Trauma indicators, Polyvagal state, Breath prescription
   clientIntakeSummary   Json      // Intentions, answers, goals
-  sessionFocusThemes    String[]
-  recommendedRemedies   String[]
+  sessionFocusThemes    Json?
+  recommendedRemedies   Json?
   googleCalendarEventId String?
   isDelivered           Boolean   @default(false)
   deliveredAt           DateTime?

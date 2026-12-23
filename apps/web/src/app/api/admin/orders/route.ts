@@ -43,8 +43,8 @@ export async function GET(request: NextRequest) {
     if (query.search) {
       const searchInt = parseInt(query.search, 10)
       const orConditions: Record<string, unknown>[] = [
-        { customerEmail: { contains: query.search, mode: 'insensitive' } },
-        { customerName: { contains: query.search, mode: 'insensitive' } },
+        { customerEmail: { contains: query.search } },
+        { customerName: { contains: query.search } },
       ]
       if (!isNaN(searchInt)) {
         orConditions.push({ id: searchInt })

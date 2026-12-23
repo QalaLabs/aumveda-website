@@ -43,7 +43,7 @@ export async function getPublishedReelsWithStats(): Promise<ReelWithStats[]> {
     creatorHandle: reel.creatorHandle,
     muxAssetId: reel.muxAssetId,
     healingModality: reel.healingModality,
-    profileTags: reel.profileTags,
+    profileTags: Array.isArray(reel.profileTags) ? (reel.profileTags as string[]) : [],
     chakraTag: reel.chakraTag,
     durationSeconds: reel.durationSeconds,
     publishedAt: reel.publishedAt,

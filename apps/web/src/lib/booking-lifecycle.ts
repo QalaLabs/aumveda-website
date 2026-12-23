@@ -25,7 +25,7 @@ export async function hasLifecycleEvent(
   const row = await prisma.event.findFirst({
     where: {
       eventName,
-      payload: { path: ['bookingId'], equals: bookingId },
+      payload: { path: '$.bookingId', equals: bookingId },
     },
     select: { id: true },
   })
@@ -61,7 +61,7 @@ export async function nextIcsSequence(bookingId: string): Promise<number> {
       eventName: {
         in: [BookingLifecycleEvent.RESCHEDULED, BookingLifecycleEvent.CANCELLED],
       },
-      payload: { path: ['bookingId'], equals: bookingId },
+      payload: { path: '$.bookingId', equals: bookingId },
     },
   })
   return updates

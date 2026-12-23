@@ -37,9 +37,9 @@ export async function GET(req: NextRequest) {
       isDeleted: false,
       ...(search && {
         OR: [
-          { title: { contains: search, mode: 'insensitive' } },
-          { body: { contains: search, mode: 'insensitive' } },
-          { tags: { has: search.toLowerCase().replace(/\s+/g, '-') } }
+          { title: { contains: search } },
+          { body: { contains: search } },
+          { tags: { array_contains: search.toLowerCase().replace(/\s+/g, '-') } }
         ]
       })
     },

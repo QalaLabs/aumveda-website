@@ -669,9 +669,9 @@ export async function listProducts(query: ProductListQuery) {
     }
     if (query.search) {
       where.OR = [
-        { title: { contains: query.search, mode: 'insensitive' } },
-        { description: { contains: query.search, mode: 'insensitive' } },
-        { shortDescription: { contains: query.search, mode: 'insensitive' } },
+        { title: { contains: query.search } },
+        { description: { contains: query.search } },
+        { shortDescription: { contains: query.search } },
       ]
     }
 
@@ -760,9 +760,9 @@ export async function getActiveProductsByChakra(chakra: string, limit = 4) {
       where: {
         isActive: true,
         OR: [
-          { chakraAffinity: { contains: chakra, mode: 'insensitive' } },
-          { chakraAssociation: { contains: chakra, mode: 'insensitive' } },
-          { tags: { has: chakra } },
+          { chakraAffinity: { contains: chakra } },
+          { chakraAssociation: { contains: chakra } },
+          { tags: { array_contains: chakra } },
         ],
       },
       orderBy: { createdAt: 'desc' },

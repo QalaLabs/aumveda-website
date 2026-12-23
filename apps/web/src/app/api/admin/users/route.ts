@@ -36,8 +36,8 @@ export async function GET(request: NextRequest) {
 
     if (query.search) {
       where.OR = [
-        { name: { contains: query.search, mode: 'insensitive' } },
-        { email: { contains: query.search, mode: 'insensitive' } },
+        { name: { contains: query.search } },
+        { email: { contains: query.search } },
       ]
     }
 

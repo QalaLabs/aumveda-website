@@ -22,7 +22,7 @@ export default async function JournalListPage({
   const session = await requireSession()
   const search = searchParams.search || ''
 
-  let journals: { id: number; title: string | null; mood: number | null; body: string | null; tags: string[]; createdAt: Date }[] = []
+  let journals: { id: number; title: string | null; mood: number | null; body: string | null; tags: unknown; createdAt: Date }[] = []
   try {
     journals = await prisma.journal.findMany({
       where: {
@@ -30,9 +30,9 @@ export default async function JournalListPage({
         isDeleted: false,
         ...(search && {
           OR: [
-            { title: { contains: search, mode: 'insensitive' } },
-            { body: { contains: search, mode: 'insensitive' } },
-            { tags: { has: search.toLowerCase().replace(/\s+/g, '-') } },
+            { title: { contains: search } },
+            { body: { contains: search } },
+            { tags: { array_contains: search.toLowerCase().replace(/\s+/g, '-') } },
           ],
         }),
       },
