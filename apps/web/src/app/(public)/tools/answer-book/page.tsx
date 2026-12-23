@@ -72,8 +72,10 @@ export default function AnswerBookPage() {
         {!answer && !isOpening && (
           <div className="space-y-6">
             <div className="space-y-3">
-              <label className="text-xs font-bold uppercase tracking-[0.3em] text-amber-400/60">Your Question</label>
+              <label htmlFor="answer-book-question" className="text-xs font-bold uppercase tracking-[0.3em] text-amber-400/60">Your Question</label>
               <textarea
+                id="answer-book-question"
+                name="question"
                 value={question}
                 onChange={e => setQuestion(e.target.value)}
                 placeholder="Ask your question with an open heart..."

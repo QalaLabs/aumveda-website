@@ -71,8 +71,10 @@ export default function TarotPage() {
         {!drawn ? (
           <div className="space-y-8">
             <div className="space-y-3">
-              <label className="text-xs font-bold uppercase tracking-widest text-slate-400">Your Question (optional)</label>
+              <label htmlFor="tarot-question" className="text-xs font-bold uppercase tracking-widest text-slate-400">Your Question (optional)</label>
               <textarea
+                id="tarot-question"
+                name="question"
                 value={question}
                 onChange={e => setQuestion(e.target.value)}
                 placeholder="What guidance do you seek from the cards today?"

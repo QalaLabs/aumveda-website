@@ -80,20 +80,20 @@ export default function KundliPage() {
         <div className="p-8 bg-slate-50 rounded-[40px] space-y-6 mb-10">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-2">
-              <label className="text-xs font-bold uppercase tracking-widest text-slate-500">Full Name</label>
-              <Input value={form.name} onChange={set('name')} placeholder="Your name" className="h-12 rounded-xl" />
+              <label htmlFor="kundli-name" className="text-xs font-bold uppercase tracking-widest text-slate-500">Full Name</label>
+              <Input id="kundli-name" name="name" value={form.name} onChange={set('name')} placeholder="Your name" className="h-12 rounded-xl" />
             </div>
             <div className="space-y-2">
-              <label className="text-xs font-bold uppercase tracking-widest text-slate-500">Date of Birth</label>
-              <Input type="date" value={form.dob} onChange={set('dob')} className="h-12 rounded-xl" />
+              <label htmlFor="kundli-dob" className="text-xs font-bold uppercase tracking-widest text-slate-500">Date of Birth</label>
+              <Input id="kundli-dob" name="dob" type="date" value={form.dob} onChange={set('dob')} className="h-12 rounded-xl" />
             </div>
             <div className="space-y-2">
-              <label className="text-xs font-bold uppercase tracking-widest text-slate-500">Time of Birth</label>
-              <Input type="time" value={form.tob} onChange={set('tob')} className="h-12 rounded-xl" />
+              <label htmlFor="kundli-tob" className="text-xs font-bold uppercase tracking-widest text-slate-500">Time of Birth</label>
+              <Input id="kundli-tob" name="tob" type="time" value={form.tob} onChange={set('tob')} className="h-12 rounded-xl" />
             </div>
             <div className="space-y-2">
-              <label className="text-xs font-bold uppercase tracking-widest text-slate-500">Birth City</label>
-              <Input value={form.city} onChange={set('city')} placeholder="e.g. Mumbai" className="h-12 rounded-xl" />
+              <label htmlFor="kundli-city" className="text-xs font-bold uppercase tracking-widest text-slate-500">Birth City</label>
+              <Input id="kundli-city" name="city" value={form.city} onChange={set('city')} placeholder="e.g. Mumbai" className="h-12 rounded-xl" />
             </div>
           </div>
           <Button onClick={generate} disabled={!form.dob || !form.tob || !form.city} className="w-full h-12 rounded-xl bg-slate-900 hover:bg-black font-bold">

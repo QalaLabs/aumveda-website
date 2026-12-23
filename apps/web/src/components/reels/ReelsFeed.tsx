@@ -79,9 +79,9 @@ function ReelCard({ reel }: { reel: ReelWithStats }) {
   }, [reportView]);
 
   useEffect(() => {
+    const video = videoRef.current;
     // Report whatever progress was made if the viewer scrolls away / unmounts.
     return () => {
-      const video = videoRef.current;
       if (!video || !video.duration || Number.isNaN(video.duration)) return;
       const pct = Math.min(100, Math.round((video.currentTime / video.duration) * 100));
       if (pct > 0 && !hasLoggedRef.current) {

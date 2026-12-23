@@ -40,12 +40,15 @@ export function RedirectGuard({ children }: { children: React.ReactNode }) {
   const pathname = usePathname() || ''
   const router = useRouter()
   const prevEngineStepRef = useRef(state.currentStep)
+  const wasHydratedRef = useRef(false)
 
   useEffect(() => {
     if (!state.isHydrated) return
 
     const currentRouteStep = getStepFromRoute(pathname)
-    const engineAdvanced = state.currentStep > prevEngineStepRef.current
+    // Only treat step changes after initial hydration as engine-driven forward transitions
+    const engineAdvanced = wasHydratedRef.current && state.currentStep > prevEngineStepRef.current
+    wasHydratedRef.current = true
     prevEngineStepRef.current = state.currentStep
 
     if (state.phase === 'completed') {
@@ -86,7 +89,14 @@ export function RedirectGuard({ children }: { children: React.ReactNode }) {
     }
   }, [state.currentStep, state.isHydrated, state.phase, pathname, router, isStepAccessible, goToStep])
 
-  if (!state.isHydrated) {
+  const currentRouteStep = getStepFromRoute(pathname)
+  const isRouteSynced =
+    state.isHydrated &&
+    (state.phase === 'completed'
+      ? pathname === '/step-8'
+      : currentRouteStep === state.currentStep)
+
+  if (!isRouteSynced) {
     return (
       <div className="flex items-center justify-center min-h-screen bg-[#1A0F3C]">
         <div className="w-8 h-8 border-2 border-[#C9A84C] border-t-transparent rounded-full animate-spin" />

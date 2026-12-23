@@ -100,7 +100,7 @@ export function FloatingNav() {
             type="button"
             onClick={openCart}
             aria-label={`Open Sacred Cart, ${totalItems} items`}
-            className="relative p-2 rounded-full text-[hsl(var(--av-parchment))] hover:text-[hsl(var(--av-gold-soft))] hover:bg-white/10 transition-all duration-200 cursor-pointer flex items-center justify-center"
+            className="relative min-h-[44px] min-w-[44px] p-2.5 rounded-full text-[hsl(var(--av-parchment))] hover:text-[hsl(var(--av-gold-soft))] hover:bg-white/10 transition-all duration-200 cursor-pointer flex items-center justify-center"
           >
             <ShoppingBag className="w-4 h-4" />
             {totalItems > 0 && (
@@ -112,13 +112,13 @@ export function FloatingNav() {
 
           <Link
             href="/auth/login?portal=client"
-            className="text-[11px] uppercase tracking-[0.22em] text-[hsl(var(--av-parchment)/0.6)] transition-colors hover:text-[hsl(var(--av-parchment))]"
+            className="inline-flex min-h-[44px] items-center px-2 text-[11px] uppercase tracking-[0.22em] text-[hsl(var(--av-parchment)/0.75)] transition-colors hover:text-[hsl(var(--av-parchment))]"
           >
             Sign In
           </Link>
           <Link
             href="/step-1"
-            className="inline-flex items-center gap-2 rounded-full border border-[hsl(var(--av-gold)/0.5)] bg-[hsl(var(--av-gold)/0.12)] px-4 py-2 text-[10px] uppercase tracking-[0.26em] text-[hsl(var(--av-gold-soft))] backdrop-blur-sm transition-all duration-300 hover:border-[hsl(var(--av-gold))] hover:bg-[hsl(var(--av-gold))] hover:text-[hsl(var(--av-ink))] shadow-sm"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[hsl(var(--av-gold)/0.5)] bg-[hsl(var(--av-gold)/0.12)] px-5 py-2.5 text-[10px] uppercase tracking-[0.26em] text-[hsl(var(--av-gold-soft))] backdrop-blur-sm transition-all duration-300 hover:border-[hsl(var(--av-gold))] hover:bg-[hsl(var(--av-gold))] hover:text-[hsl(var(--av-ink))] shadow-sm"
           >
             <span>Begin</span>
             <span aria-hidden="true">&rarr;</span>

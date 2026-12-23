@@ -752,7 +752,7 @@ function HomeFooter() {
           </div>
         </div>
 
-        <div className="mt-20 flex flex-col items-start justify-between gap-4 border-t border-[hsl(var(--av-parchment)/0.1)] pt-8 text-[10px] uppercase tracking-[0.28em] text-[hsl(var(--av-parchment)/0.35)] md:flex-row md:items-center">
+        <div className="mt-20 flex flex-col items-start justify-between gap-4 border-t border-[hsl(var(--av-parchment)/0.1)] pt-8 text-[10px] uppercase tracking-[0.28em] text-[hsl(var(--av-parchment)/0.7)] md:flex-row md:items-center">
           <div>© {new Date().getFullYear()} AUMVEDA · Delhi · Jaipur Artisans</div>
           <div className="flex gap-8">
             <Link href="/privacy-policy" className="transition-colors hover:text-[hsl(var(--av-parchment))]">

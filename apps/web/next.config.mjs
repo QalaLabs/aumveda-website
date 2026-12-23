@@ -72,7 +72,7 @@ const nextConfig = {
               "script-src 'self' 'unsafe-inline' 'unsafe-eval' *.googletagmanager.com *.google-analytics.com maps.googleapis.com *.gstatic.com assets.calendly.com",
               "style-src 'self' 'unsafe-inline' fonts.googleapis.com assets.calendly.com",
               "font-src 'self' fonts.gstatic.com assets.calendly.com",
-              "img-src 'self' data: blob: *.r2.cloudflarestorage.com assets.aumveda.co assets.aumveda.com lh3.googleusercontent.com images.unsplash.com *.unsplash.com *.googleusercontent.com maps.gstatic.com *.gstatic.com",
+              "img-src 'self' data: blob: *.r2.cloudflarestorage.com assets.aumveda.co assets.aumveda.com lh3.googleusercontent.com images.unsplash.com *.unsplash.com *.googleusercontent.com maps.gstatic.com *.gstatic.com astrotalk.store *.astrotalk.store",
               // blob: — the homepage's master film (MasterFilm.tsx) is fetched and
               // played from a same-origin-created object URL for reliable scroll-seeking.
               "media-src 'self' blob: *.r2.cloudflarestorage.com assets.aumveda.co assets.aumveda.com",

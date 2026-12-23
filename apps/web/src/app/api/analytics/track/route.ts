@@ -14,10 +14,6 @@ const schema = z.object({
 export async function POST(req: NextRequest) {
   try {
     const session = await getServerSession(authOptions)
-    if (!session?.user?.id) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-    }
-
     const body = await req.json()
     const parsed = schema.safeParse(body)
     if (!parsed.success) {
@@ -26,9 +22,14 @@ export async function POST(req: NextRequest) {
 
     const { eventName, payload, source } = parsed.data
 
+    // Allow anonymous events from the public diagnostic portal; require auth for other analytics events
+    if (!session?.user?.id && !eventName.startsWith('portal.')) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+    }
+
     const event = await prisma.event.create({
       data: {
-        userId: session.user.id,
+        userId: session?.user?.id ?? undefined,
         eventName,
         payload: payload || {},
         source,
@@ -62,8 +63,8 @@ export async function POST(req: NextRequest) {
       eventName,
       eventId: event.eventId,
       user: {
-        userId: session.user.id,
-        email: session.user.email,
+        userId: session?.user?.id ?? null,
+        email: session?.user?.email ?? payload?.email ?? null,
         clientIp: req.headers.get('x-forwarded-for')?.split(',')[0].trim() || null,
         userAgent: req.headers.get('user-agent') || null,
       },

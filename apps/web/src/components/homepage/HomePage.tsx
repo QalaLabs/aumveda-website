@@ -873,16 +873,16 @@ function HomeFooter() {
           </div>
         </div>
 
-        <div className="mt-16 flex flex-col items-start justify-between gap-4 border-t border-[hsl(var(--av-parchment)/0.1)] pt-8 text-[10px] uppercase tracking-[0.26em] text-[hsl(var(--av-parchment)/0.4)] md:flex-row md:items-center">
+        <div className="mt-16 flex flex-col items-start justify-between gap-4 border-t border-[hsl(var(--av-parchment)/0.1)] pt-8 text-[10px] uppercase tracking-[0.26em] text-[hsl(var(--av-parchment)/0.7)] md:flex-row md:items-center">
           <div>© {new Date().getFullYear()} AUMVEDA · Delhi · Jaipur Artisans</div>
           <div className="flex gap-8">
-            <Link href="/privacy-policy" className="transition-colors hover:text-[hsl(var(--av-parchment))]">
+            <Link href="/privacy-policy" className="inline-flex min-h-[44px] items-center transition-colors hover:text-[hsl(var(--av-parchment))]">
               Privacy
             </Link>
-            <Link href="/terms-of-service" className="transition-colors hover:text-[hsl(var(--av-parchment))]">
+            <Link href="/terms-of-service" className="inline-flex min-h-[44px] items-center transition-colors hover:text-[hsl(var(--av-parchment))]">
               Terms
             </Link>
-            <Link href="/auth/login?portal=client" className="transition-colors hover:text-[hsl(var(--av-parchment))]">
+            <Link href="/auth/login?portal=client" className="inline-flex min-h-[44px] items-center transition-colors hover:text-[hsl(var(--av-parchment))]">
               Client login
             </Link>
           </div>

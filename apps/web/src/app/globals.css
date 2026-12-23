@@ -238,7 +238,7 @@
     font-size: 11px;
     letter-spacing: 0.28em;
     text-transform: uppercase;
-    color: hsl(var(--av-parchment) / 0.45);
+    color: hsl(var(--av-parchment) / 0.72);
     font-weight: 500;
   }
   .av-grain {

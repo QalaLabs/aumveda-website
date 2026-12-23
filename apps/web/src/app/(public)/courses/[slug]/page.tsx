@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useCallback } from 'react'
 import Link from 'next/link'
 import { useParams, useRouter } from 'next/navigation'
 import {
@@ -35,7 +35,7 @@ export default function CourseSyllabusPage() {
   const [enrolling, setEnrolling] = useState(false)
   const [expandedModules, setExpandedModules] = useState<Record<string, boolean>>({})
 
-  const loadCourse = async () => {
+  const loadCourse = useCallback(async () => {
     try {
       const res = await fetch(`/api/v1/lms/courses/${slug}`)
       const data = await res.json()
@@ -51,11 +51,11 @@ export default function CourseSyllabusPage() {
     } finally {
       setLoading(false)
     }
-  }
+  }, [slug])
 
   useEffect(() => {
     if (slug) loadCourse()
-  }, [slug])
+  }, [slug, loadCourse])
 
   const toggleModule = (moduleId: string) => {
     setExpandedModules((prev) => ({
