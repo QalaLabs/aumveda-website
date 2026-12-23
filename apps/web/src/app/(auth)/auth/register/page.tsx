@@ -1,7 +1,8 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { signIn } from 'next-auth/react'
+import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 
 const fieldClass =
@@ -16,16 +17,27 @@ const secondaryBtn =
   'w-full inline-flex h-12 min-h-[44px] items-center justify-center gap-3 rounded-full border border-[hsl(var(--av-stone))] font-body text-sm font-medium text-[hsl(var(--av-night))] hover:bg-[hsl(var(--av-stone)/0.4)] transition-colors disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[hsl(var(--av-gold))]'
 
 export default function RegisterPage() {
+  const router = useRouter()
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [otpCode, setOtpCode] = useState('')
   const [error, setError] = useState('')
+  const [info, setInfo] = useState('')
   const [loading, setLoading] = useState(false)
   const [registered, setRegistered] = useState(false)
+  const [timer, setTimer] = useState(0)
+
+  useEffect(() => {
+    if (timer <= 0) return
+    const interval = setInterval(() => setTimer((prev) => prev - 1), 1000)
+    return () => clearInterval(interval)
+  }, [timer])
 
   async function handleRegister(e: React.FormEvent) {
     e.preventDefault()
     setError('')
+    setInfo('')
     setLoading(true)
 
     try {
@@ -41,8 +53,61 @@ export default function RegisterPage() {
       }
 
       setRegistered(true)
+      setTimer(60)
+      setInfo(`We sent a 6-digit verification code to ${email.toLowerCase().trim()}.`)
     } catch (err: any) {
       setError(err.message || 'Registration failed. Please try again.')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  async function handleVerifyOtp(e: React.FormEvent) {
+    e.preventDefault()
+    setError('')
+    setInfo('')
+    setLoading(true)
+
+    try {
+      const result = await signIn('credentials', {
+        email: email.toLowerCase().trim(),
+        otpCode: otpCode.trim(),
+        action: 'otp',
+        redirect: false,
+      })
+
+      if (result?.error) {
+        setError('Invalid or expired verification code.')
+      } else {
+        router.push('/onboarding/step-1')
+      }
+    } catch {
+      setError('An unexpected verification error occurred.')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  async function handleResendOtp() {
+    if (timer > 0) return
+    setError('')
+    setInfo('')
+    setLoading(true)
+
+    try {
+      const res = await fetch('/api/auth/otp/send', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: email.toLowerCase().trim() }),
+      })
+      const data = await res.json()
+      if (!res.ok) {
+        throw new Error(data.error || 'Failed to resend code.')
+      }
+      setTimer(60)
+      setInfo(`A new verification code was sent to ${email.toLowerCase().trim()}.`)
+    } catch (err: any) {
+      setError(err.message || 'Failed to resend verification code.')
     } finally {
       setLoading(false)
     }
@@ -55,22 +120,74 @@ export default function RegisterPage() {
 
   if (registered) {
     return (
-      <div className="text-center space-y-4">
-        <h1 className="font-serif text-2xl text-[hsl(var(--av-night))] text-balance">
-          Check your email
+      <>
+        <h1 className="font-serif text-2xl text-[hsl(var(--av-night))] mb-2 text-balance">
+          Verify your email
         </h1>
-        <p className="font-body text-sm text-[hsl(var(--av-mute))] leading-relaxed max-w-[40ch] mx-auto">
-          We sent a verification link to{' '}
-          <span className="text-[hsl(var(--av-ink-text))]">{email}</span>. Open it to activate your
-          account.
+        <p className="font-body text-sm text-[hsl(var(--av-mute))] mb-6 leading-relaxed">
+          Enter the 6-digit code sent to{' '}
+          <span className="text-[hsl(var(--av-ink-text))]">{email}</span> to activate your account.
         </p>
-        <Link
-          href="/auth/login"
-          className="inline-flex h-11 min-h-[44px] items-center font-body text-sm text-[hsl(var(--av-night))] underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[hsl(var(--av-gold))] rounded-sm"
-        >
-          Go to sign in
-        </Link>
-      </div>
+
+        {error && (
+          <p
+            role="alert"
+            className="font-body text-sm text-[hsl(var(--av-rose))] border border-[hsl(var(--av-rose)/0.35)] rounded-2xl px-4 py-3 mb-5"
+          >
+            {error}
+          </p>
+        )}
+
+        {info && (
+          <p
+            role="status"
+            className="font-body text-sm text-[hsl(var(--av-sage))] border border-[hsl(var(--av-sage)/0.35)] rounded-2xl px-4 py-3 mb-5"
+          >
+            {info}
+          </p>
+        )}
+
+        <form onSubmit={handleVerifyOtp} className="space-y-5">
+          <div>
+            <label className={labelClass} htmlFor="otpCode">
+              6-digit verification code
+            </label>
+            <input
+              id="otpCode"
+              type="text"
+              inputMode="numeric"
+              pattern="\d{6}"
+              maxLength={6}
+              required
+              autoComplete="one-time-code"
+              value={otpCode}
+              onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+              className={`${fieldClass} text-center tracking-[0.35em] font-medium`}
+              placeholder="000000"
+            />
+          </div>
+          <button type="submit" disabled={loading || otpCode.length !== 6} className={primaryBtn}>
+            {loading ? 'Verifying…' : 'Verify & Activate Account'}
+          </button>
+        </form>
+
+        <div className="flex items-center justify-between mt-6 font-body text-sm">
+          <button
+            type="button"
+            onClick={handleResendOtp}
+            disabled={loading || timer > 0}
+            className="text-[hsl(var(--av-night))] underline underline-offset-4 disabled:opacity-50"
+          >
+            {timer > 0 ? `Resend code (${timer}s)` : 'Resend code'}
+          </button>
+          <Link
+            href="/auth/login"
+            className="text-[hsl(var(--av-mute))] hover:text-[hsl(var(--av-night))] underline underline-offset-4"
+          >
+            Go to sign in
+          </Link>
+        </div>
+      </>
     )
   }
 
@@ -89,21 +206,25 @@ export default function RegisterPage() {
         </p>
       )}
 
-      <button type="button" onClick={handleGoogle} disabled={loading} className={`${secondaryBtn} mb-6`}>
-        <GoogleIcon />
-        Continue with Google
-      </button>
+      {process.env.NEXT_PUBLIC_ENABLE_GOOGLE_AUTH === 'true' && (
+        <>
+          <button type="button" onClick={handleGoogle} disabled={loading} className={`${secondaryBtn} mb-6`}>
+            <GoogleIcon />
+            Continue with Google
+          </button>
 
-      <div className="relative mb-6" role="separator" aria-orientation="horizontal">
-        <div className="absolute inset-0 flex items-center" aria-hidden>
-          <div className="w-full border-t border-[hsl(var(--av-stone))]" />
-        </div>
-        <div className="relative flex justify-center">
-          <span className="bg-[hsl(40_40%_97%)] px-3 font-body text-xs text-[hsl(var(--av-mute))]">
-            or
-          </span>
-        </div>
-      </div>
+          <div className="relative mb-6" role="separator" aria-orientation="horizontal">
+            <div className="absolute inset-0 flex items-center" aria-hidden>
+              <div className="w-full border-t border-[hsl(var(--av-stone))]" />
+            </div>
+            <div className="relative flex justify-center">
+              <span className="bg-[hsl(40_40%_97%)] px-3 font-body text-xs text-[hsl(var(--av-mute))]">
+                or
+              </span>
+            </div>
+          </div>
+        </>
+      )}
 
       <form onSubmit={handleRegister} className="space-y-5">
         <div>

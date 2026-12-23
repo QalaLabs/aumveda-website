@@ -41,7 +41,7 @@ export async function POST(req: NextRequest) {
       console.warn('DB check skipped in register (local dev fallback):', dbErr)
     }
 
-    if (existingUser) {
+    if (existingUser && existingUser.emailVerified) {
       return NextResponse.json(
         {
           error: 'An account with this email already exists.',
@@ -53,31 +53,52 @@ export async function POST(req: NextRequest) {
     // Hash password
     const passwordHash = await bcrypt.hash(password, 12)
 
-    // Generate email verification token
-    const verificationToken = crypto.randomBytes(32).toString('hex')
-    const verificationTokenExpires = new Date(Date.now() + 24 * 60 * 60 * 1000) // 24 hours
+    // Generate 6-digit email OTP
+    const otpCode = crypto.randomInt(100000, 1000000).toString()
+    const otpExpires = new Date(Date.now() + 10 * 60 * 1000) // 10 minutes
 
-    // Create user
+    // Create or update unverified user
     let user: any = null
     try {
-      user = await prisma.user.create({
-        data: {
-          name,
-          email: normalizedEmail,
-          passwordHash,
-          role: 'client', // Default role is client
-          verificationToken,
-          verificationTokenExpires,
-          profile: {
-            create: {},
+      if (existingUser && !existingUser.emailVerified) {
+        user = await prisma.user.update({
+          where: { id: existingUser.id },
+          data: {
+            name,
+            passwordHash,
+            otpCode,
+            otpExpires,
+            otpAttempts: 0,
+            otpLockedUntil: null,
           },
-        },
-        select: {
-          id: true,
-          email: true,
-          name: true,
-        },
-      })
+          select: {
+            id: true,
+            email: true,
+            name: true,
+          },
+        })
+      } else {
+        user = await prisma.user.create({
+          data: {
+            name,
+            email: normalizedEmail,
+            passwordHash,
+            role: 'client', // Default role is client
+            otpCode,
+            otpExpires,
+            otpAttempts: 0,
+            otpLockedUntil: null,
+            profile: {
+              create: {},
+            },
+          },
+          select: {
+            id: true,
+            email: true,
+            name: true,
+          },
+        })
+      }
     } catch (createErr) {
       console.warn('Prisma user.create failed in register:', createErr)
       if (process.env.NODE_ENV === 'production' && process.env.DEV_BYPASS !== 'true') {
@@ -90,33 +111,29 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    // Send verification email
-    try {
-      const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'
-      const verifyLink = `${appUrl}/auth/verify?token=${verificationToken}&email=${encodeURIComponent(normalizedEmail)}`
-
-      await sendEmail({
-        to: normalizedEmail,
-        subject: 'Verify your Aumveda Account',
-        text: `Welcome to Aumveda, ${name}! Please verify your email by clicking: ${verifyLink}`,
-        html: `
-          <div style="font-family: sans-serif; max-width: 500px; margin: 0 auto; padding: 20px; border: 1px solid #eee; border-radius: 12px;">
-            <h2 style="color: #1A0F3C; text-align: center;">Welcome to Aumveda!</h2>
-            <p>Hello ${name},</p>
-            <p>Thank you for starting your healing journey. Please verify your email address to activate your account:</p>
-            <div style="text-align: center; margin: 30px 0;">
-              <a href="${verifyLink}" style="background-color: #1A0F3C; color: #fff; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: bold; border: 1px solid #C9A84C;">
-                Verify Email Address
-              </a>
-            </div>
-            <p style="font-size: 12px; color: #666;">This link is valid for 24 hours. If you did not sign up for an account, please ignore this email.</p>
-            <hr style="border: 0; border-top: 1px solid #eee; margin: 20px 0;" />
-            <p style="font-size: 11px; color: #999; word-break: break-all;">Link: ${verifyLink}</p>
+    // Send 6-digit OTP verification email
+    const emailResult = await sendEmail({
+      to: normalizedEmail,
+      subject: 'Your Aumveda Account Verification Code',
+      text: `Welcome to Aumveda, ${name}! Your verification code is: ${otpCode}. It is valid for 10 minutes.`,
+      html: `
+        <div style="font-family: sans-serif; max-width: 500px; margin: 0 auto; padding: 20px; border: 1px solid #eee; border-radius: 12px;">
+          <h2 style="color: #1A0F3C; text-align: center;">Welcome to Aumveda!</h2>
+          <p>Hello ${name},</p>
+          <p>Thank you for starting your healing journey. Please use the verification code below to activate your account:</p>
+          <div style="background-color: #f7f5fa; padding: 15px; text-align: center; font-size: 24px; font-weight: bold; letter-spacing: 4px; color: #C9A84C; margin: 20px 0; border-radius: 8px;">
+            ${otpCode}
           </div>
-        `,
-      })
-    } catch (emailError) {
-      console.error('FAILED TO SEND VERIFICATION EMAIL:', emailError)
+          <p style="font-size: 12px; color: #666;">This code is valid for 10 minutes. If you did not sign up for an account, please ignore this email.</p>
+        </div>
+      `,
+    })
+
+    if (emailResult.simulated && process.env.NODE_ENV === 'production' && process.env.DEV_BYPASS !== 'true') {
+      return NextResponse.json(
+        { error: 'Email service is not configured. Please configure SMTP credentials.' },
+        { status: 503 }
+      )
     }
 
     // Create signup event safely

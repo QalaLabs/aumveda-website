@@ -1,10 +1,13 @@
 import nodemailer from 'nodemailer'
 
 function getTransporter() {
-  const host = process.env.EMAIL_SERVER_HOST
-  const port = Number(process.env.EMAIL_SERVER_PORT || 587)
-  const user = process.env.EMAIL_SERVER_USER
-  const pass = process.env.EMAIL_SERVER_PASSWORD
+  const host = process.env.EMAIL_SERVER_HOST || process.env.SMTP_HOST
+  const port = Number(process.env.EMAIL_SERVER_PORT || process.env.SMTP_PORT || 465)
+  const user = process.env.EMAIL_SERVER_USER || process.env.SMTP_USER
+  const pass =
+    process.env.EMAIL_SERVER_PASSWORD ||
+    process.env.SMTP_PASSWORD ||
+    process.env.SMTP_PASS
 
   if (!host || !user || !pass) return null
 
@@ -36,7 +39,11 @@ export async function sendEmail({
   attachments?: EmailAttachment[]
 }): Promise<{ ok: true; simulated: boolean }> {
   const transporter = getTransporter()
-  const from = process.env.EMAIL_FROM || 'noreply@aumveda.com'
+  const from =
+    process.env.EMAIL_FROM ||
+    process.env.SMTP_FROM ||
+    process.env.EMAIL_SERVER_USER ||
+    'noreply@aumveda.co'
 
   if (!transporter) {
     console.log('\n┌────────────────────────────────────────────────────────┐')

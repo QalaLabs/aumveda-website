@@ -159,9 +159,15 @@ Ensure the following variables are defined in `.env` or hPanel Environment Setti
 | `DATABASE_URL` | `postgresql://postgres.[REF]:[PASS]@aws-0-ap-south-1.pooler.supabase.com:6543/postgres?schema=public&pgbouncer=true` |
 | `DIRECT_URL` | `postgresql://postgres:[PASS]@db.[REF].supabase.co:5432/postgres?schema=public` |
 | `NEXTAUTH_SECRET` | 32-character random string (`openssl rand -base64 32`) |
-| `NEXTAUTH_URL` | `https://yourdomain.com` |
-| `NEXT_PUBLIC_APP_URL` | `https://yourdomain.com` |
-| `NEXT_PUBLIC_BASE_URL` | `https://yourdomain.com` |
+| `NEXTAUTH_URL` | `https://aumveda.co` |
+| `NEXT_PUBLIC_APP_URL` | `https://aumveda.co` |
+| `NEXT_PUBLIC_BASE_URL` | `https://aumveda.co` |
+| `NEXT_PUBLIC_ENABLE_GOOGLE_AUTH` | `false` (set `true` once Google OAuth redirect URI is whitelisted) |
+| `EMAIL_SERVER_HOST` | `smtp.hostinger.com` |
+| `EMAIL_SERVER_PORT` | `465` |
+| `EMAIL_SERVER_USER` | `noreply@aumveda.co` (your Hostinger email mailbox) |
+| `EMAIL_SERVER_PASSWORD` | Your Hostinger email mailbox password |
+| `EMAIL_FROM` | `Aumveda <noreply@aumveda.co>` |
 | `NEXT_PUBLIC_SUPABASE_URL` | `https://[REF].supabase.co` |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase Anon Key |
 | `SUPABASE_SERVICE_ROLE_KEY` | Supabase Service Role Key |

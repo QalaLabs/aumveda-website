@@ -334,21 +334,25 @@ function LoginForm() {
         </p>
       )}
 
-      <button type="button" onClick={handleGoogle} disabled={loading} className={`${secondaryBtn} mb-6`}>
-        <GoogleIcon />
-        Continue with Google
-      </button>
+      {process.env.NEXT_PUBLIC_ENABLE_GOOGLE_AUTH === 'true' && (
+        <>
+          <button type="button" onClick={handleGoogle} disabled={loading} className={`${secondaryBtn} mb-6`}>
+            <GoogleIcon />
+            Continue with Google
+          </button>
 
-      <div className="relative mb-6" role="separator" aria-orientation="horizontal">
-        <div className="absolute inset-0 flex items-center" aria-hidden>
-          <div className="w-full border-t border-[hsl(var(--av-stone))]" />
-        </div>
-        <div className="relative flex justify-center">
-          <span className="bg-[hsl(40_40%_97%)] px-3 font-body text-xs text-[hsl(var(--av-mute))]">
-            or
-          </span>
-        </div>
-      </div>
+          <div className="relative mb-6" role="separator" aria-orientation="horizontal">
+            <div className="absolute inset-0 flex items-center" aria-hidden>
+              <div className="w-full border-t border-[hsl(var(--av-stone))]" />
+            </div>
+            <div className="relative flex justify-center">
+              <span className="bg-[hsl(40_40%_97%)] px-3 font-body text-xs text-[hsl(var(--av-mute))]">
+                or
+              </span>
+            </div>
+          </div>
+        </>
+      )}
 
       <div
         className="flex p-1 rounded-full border border-[hsl(var(--av-stone))] mb-6"
