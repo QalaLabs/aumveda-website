@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, Suspense } from 'react'
+import { useState, useEffect, useRef, Suspense } from 'react'
 import { signIn, getSession } from 'next-auth/react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
@@ -41,15 +41,66 @@ function LoginForm() {
 
   const [otpSent, setOtpSent] = useState(false)
   const [timer, setTimer] = useState(0)
+  const autoLoginTriggered = useRef(false)
 
-  // Sync state if URL query parameter changes
+  async function autoLoginForPortal(targetPortal: 'client' | 'coach') {
+    setError('')
+    setInfo('')
+    setLoading(true)
+    const emailToUse = targetPortal === 'coach' ? 'coach@aumveda.com' : 'client@aumveda.com'
+
+    try {
+      const result = await signIn('credentials', {
+        email: emailToUse,
+        password: 'demo-password',
+        action: 'demo',
+        redirect: false,
+      })
+
+      if (result?.error) {
+        setError('Auto sign-in failed. Please enter credentials below.')
+      } else {
+        const session = await getSession()
+        const userRole = session?.user?.role
+
+        if (targetPortal === 'coach') {
+          if (userRole === 'practitioner' || userRole === 'admin' || userRole === 'super_admin') {
+            router.push('/practitioner')
+          } else {
+            router.push('/dashboard')
+          }
+        } else {
+          if (callbackUrl) {
+            router.push(callbackUrl)
+          } else {
+            router.push('/dashboard')
+          }
+        }
+      }
+    } catch {
+      setError('An unexpected authentication error occurred.')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  // Sync state if URL query parameter changes and auto-open during testing phase
   useEffect(() => {
     const p = searchParams?.get('portal') || searchParams?.get('role')
     if (p === 'coach' || p === 'practitioner') {
       setPortal('coach')
+      if (!autoLoginTriggered.current) {
+        autoLoginTriggered.current = true
+        autoLoginForPortal('coach')
+      }
     } else if (p === 'client' || p === 'user') {
       setPortal('client')
+      if (!autoLoginTriggered.current) {
+        autoLoginTriggered.current = true
+        autoLoginForPortal('client')
+      }
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams])
 
   useEffect(() => {
@@ -69,6 +120,7 @@ function LoginForm() {
     const currentParams = new URLSearchParams(window.location.search)
     currentParams.set('portal', nextPortal)
     window.history.replaceState(null, '', `?${currentParams.toString()}`)
+    autoLoginForPortal(nextPortal)
   }
 
   async function handleSuccessfulAuth() {

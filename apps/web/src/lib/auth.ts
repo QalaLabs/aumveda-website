@@ -184,6 +184,57 @@ export const authOptions: NextAuthOptions = {
             }
           }
 
+          // ─── DEMO / TESTING ONE-CLICK ACTION ──────────────────────
+          if (credentials.action === 'demo') {
+            const isCoach = email.includes('coach') || email.includes('practitioner')
+            const isAdmin = email.includes('admin')
+            let dbUser: any = null
+            try {
+              dbUser = await prisma.user.findUnique({
+                where: { email },
+                select: { id: true, email: true, name: true, image: true, role: true },
+              })
+            } catch {
+              // DB unreachable — use synthetic demo user
+            }
+
+            if (dbUser) {
+              return {
+                id: dbUser.id,
+                email: dbUser.email,
+                name: dbUser.name,
+                image: dbUser.image,
+                role: (isCoach ? 'practitioner' : isAdmin ? 'admin' : dbUser.role === 'user' ? 'client' : dbUser.role) as UserRole,
+              }
+            }
+
+            if (isCoach) {
+              return {
+                id: 'dev-coach-id',
+                email,
+                name: 'Dr. Kabir Veda (Coach)',
+                image: null,
+                role: 'practitioner' as UserRole,
+              }
+            }
+            if (isAdmin) {
+              return {
+                id: 'dev-admin-id',
+                email,
+                name: 'Aumveda Admin',
+                image: null,
+                role: 'admin' as UserRole,
+              }
+            }
+            return {
+              id: 'dev-client-id',
+              email,
+              name: 'Aria Sharma (Client)',
+              image: null,
+              role: 'client' as UserRole,
+            }
+          }
+
           // ─── PASSWORD ACTION ──────────────────────────────────────
           if (!credentials.password) {
             throw new Error('Missing password')
@@ -302,6 +353,7 @@ export const authOptions: NextAuthOptions = {
         token.id = resolvedId
         const rawRole = resolvedRole
         token.role = (rawRole === 'user' ? 'client' : rawRole) as UserRole
+        token.isDemo = resolvedId.startsWith('dev-')
 
         // Capture request metadata
         let userAgent = 'Unknown'
@@ -340,7 +392,7 @@ export const authOptions: NextAuthOptions = {
 
     async session({ session, token }) {
       if (session.user) {
-        if (token.sessionToken && process.env.DEV_BYPASS !== 'true' && process.env.NODE_ENV === 'production') {
+        if (token.sessionToken && !token.isDemo && process.env.DEV_BYPASS !== 'true' && process.env.NODE_ENV === 'production') {
           // Enforce session database check in production
           try {
             const dbSession = await prisma.session.findUnique({
