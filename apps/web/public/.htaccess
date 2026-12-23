@@ -1,18 +1,9 @@
-# Hostinger Apache / LiteSpeed Reverse Proxy Configuration for Node.js Next.js
+# Hostinger HTTPS Enforcement
+# Note: Do NOT add mod_proxy [P] rules to 127.0.0.1:3000 here; Hostinger hPanel
+# Node.js Application Manager routes traffic to server.js automatically.
+# Using RewriteCond !-d + [P] causes 403 Forbidden on "/" and 302 redirects to 127.0.0.1:3000.
 RewriteEngine On
 
 # Enforce HTTPS
 RewriteCond %{HTTPS} off
 RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
-
-# Proxy WebSockets
-RewriteCond %{HTTP:Upgrade} =websocket [NC]
-RewriteRule /(.*) ws://127.0.0.1:3000/$1 [P,L]
-
-# Proxy HTTP / HTTPS traffic to Node.js server
-RewriteCond %{REQUEST_FILENAME} !-f
-RewriteCond %{REQUEST_FILENAME} !-d
-RewriteRule ^(.*)$ http://127.0.0.1:3000/$1 [P,L]
-
-# Header forwarding
-RequestHeader set X-Forwarded-Proto "https"
