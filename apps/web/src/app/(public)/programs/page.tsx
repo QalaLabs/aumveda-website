@@ -109,12 +109,20 @@ export default function ProgramsPage() {
           Discovery Call after your portal decode — so nothing is sold into the wrong
           nervous system.
         </p>
-        <Link
-          href="/services"
-          className="mt-8 inline-flex text-[11px] uppercase tracking-[0.28em] text-gold hover:text-night"
-        >
-          See the full journey →
-        </Link>
+        <div className="mt-8 flex flex-wrap items-center gap-6">
+          <Link
+            href="/assess"
+            className="inline-flex items-center gap-2 rounded-full bg-night px-6 py-3 text-[11px] uppercase tracking-[0.24em] text-gold-soft hover:bg-ink transition-colors"
+          >
+            Take the 2-Min Assessment →
+          </Link>
+          <Link
+            href="/services"
+            className="inline-flex text-[11px] uppercase tracking-[0.28em] text-gold hover:text-night"
+          >
+            See the full journey →
+          </Link>
+        </div>
       </EditorialSection>
 
       {PROGRAMMES.map((p, i) => (

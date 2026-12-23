@@ -53,7 +53,7 @@ export default function PractitionerPage() {
         {filtered.map(c => (
           <Link
             key={c.id}
-            href={`/practitioner/notes?userId=${c.id}`}
+            href={`/practitioner/clients/${c.id}`}
             className="block bg-white/5 hover:bg-white/10 rounded-2xl p-5 transition-all border border-white/5 hover:border-[#C9A84C]/30"
           >
             <div className="flex items-center justify-between">
