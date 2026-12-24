@@ -90,6 +90,36 @@ const nextConfig = {
   async redirects() {
     return [
       {
+        source: '/terms',
+        destination: '/terms-of-service',
+        permanent: true,
+      },
+      {
+        source: '/privacy',
+        destination: '/privacy-policy',
+        permanent: true,
+      },
+      {
+        source: '/events/list',
+        destination: '/events',
+        permanent: true,
+      },
+      {
+        source: '/events/list/',
+        destination: '/events',
+        permanent: true,
+      },
+      {
+        source: '/services/aromatherapy-massage',
+        destination: '/services',
+        permanent: true,
+      },
+      {
+        source: '/services/aromatherapy-massage/',
+        destination: '/services',
+        permanent: true,
+      },
+      {
         source: '/:path*',
         has: [{ type: 'host', value: 'www.aumveda.co' }],
         destination: 'https://aumveda.co/:path*',

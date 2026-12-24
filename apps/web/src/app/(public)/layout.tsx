@@ -228,8 +228,11 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
                 <Link href="/privacy-policy" className="hover:text-[hsl(var(--av-parchment)/0.6)]">
                   Privacy
                 </Link>
-                <Link href="/terms" className="hover:text-[hsl(var(--av-parchment)/0.6)]">
+                <Link href="/terms-of-service" className="hover:text-[hsl(var(--av-parchment)/0.6)]">
                   Terms
+                </Link>
+                <Link href="/sitemap" className="hover:text-[hsl(var(--av-parchment)/0.6)]">
+                  Sitemap
                 </Link>
               </div>
             </div>

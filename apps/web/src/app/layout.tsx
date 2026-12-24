@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { Fraunces, Source_Sans_3, JetBrains_Mono } from 'next/font/google'
 import './globals.css'
 import { Providers } from './providers'
+import { MetaPixel } from '@/components/analytics/MetaPixel'
 
 const fraunces = Fraunces({
   subsets: ['latin'],
@@ -48,6 +49,17 @@ export const metadata: Metadata = {
     'mother daughter healers',
   ],
   authors: [{ name: 'Archana Jain' }, { name: 'Sejal Jain' }],
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-image-preview': 'large',
+      'max-video-preview': -1,
+      'max-snippet': -1,
+    },
+  },
   openGraph: {
     type: 'website',
     siteName: 'AUMVEDA',
@@ -59,17 +71,28 @@ export const metadata: Metadata = {
     title: 'AUMVEDA',
     description: 'Your Daily Dose of Healing',
   },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: { index: true, follow: true },
-  },
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${fraunces.variable} ${sourceSans.variable} ${jetbrains.variable}`}>
+      <head>
+        <script
+          async
+          src="https://www.googletagmanager.com/gtm.js?id=GTM-WKCFZ6MT"
+        />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+`,
+          }}
+        />
+      </head>
       <body className="antialiased font-body">
+        <MetaPixel />
         <Providers>{children}</Providers>
       </body>
     </html>

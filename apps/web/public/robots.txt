@@ -1,12 +1,16 @@
 # https://www.robotstxt.org/robotstxt.html
 User-agent: *
 Allow: /
+Allow: /_next/static/
+Allow: /marketing/
+Allow: /story/
 Disallow: /dashboard/
 Disallow: /admin/
 Disallow: /practitioner/
 Disallow: /api/
 Disallow: /onboarding/
 Disallow: /auth/
+Disallow: /*?wc-ajax=
 
 # Explicitly welcome AI search & assistant crawlers
 User-agent: GPTBot
@@ -31,3 +35,8 @@ User-agent: Google-Extended
 Allow: /
 
 Sitemap: https://aumveda.co/sitemap.xml
+Sitemap: https://aumveda.co/sitemap-categories.xml
+Sitemap: https://aumveda.co/sitemap-media.xml
+Sitemap: https://aumveda.co/sitemap-healer/sejal-jain.xml
+Sitemap: https://aumveda.co/sitemap-healer/archana-jain.xml
+Sitemap: https://aumveda.co/sitemap-healer/archana-and-sejal-jain.xml

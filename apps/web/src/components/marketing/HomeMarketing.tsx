@@ -758,8 +758,11 @@ function HomeFooter() {
             <Link href="/privacy-policy" className="transition-colors hover:text-[hsl(var(--av-parchment))]">
               Privacy
             </Link>
-            <Link href="/terms" className="transition-colors hover:text-[hsl(var(--av-parchment))]">
+            <Link href="/terms-of-service" className="transition-colors hover:text-[hsl(var(--av-parchment))]">
               Terms
+            </Link>
+            <Link href="/sitemap" className="transition-colors hover:text-[hsl(var(--av-parchment))]">
+              Sitemap
             </Link>
             <Link href="/auth/login" className="transition-colors hover:text-[hsl(var(--av-parchment))]">
               Client login

@@ -882,6 +882,9 @@ function HomeFooter() {
             <Link href="/terms-of-service" className="inline-flex min-h-[44px] items-center transition-colors hover:text-[hsl(var(--av-parchment))]">
               Terms
             </Link>
+            <Link href="/sitemap" className="inline-flex min-h-[44px] items-center transition-colors hover:text-[hsl(var(--av-parchment))]">
+              Sitemap
+            </Link>
             <Link href="/auth/login?portal=client" className="inline-flex min-h-[44px] items-center transition-colors hover:text-[hsl(var(--av-parchment))]">
               Client login
             </Link>
