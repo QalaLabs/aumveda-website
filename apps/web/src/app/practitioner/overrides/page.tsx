@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { Plus } from 'lucide-react'
+import { trackPortalAction } from '@/lib/tracking/meta-pixel'
 
 interface ClientOption {
   id: string
@@ -44,6 +45,15 @@ export default function OverridesPage() {
         body: JSON.stringify({ userId, practiceType, instructionText: instruction, durationDays }),
       })
       if (resp.ok) {
+        trackPortalAction({
+          workspace: 'coach_portal',
+          action: 'daily_dose_override_created',
+          category: 'overrides',
+          label: practiceType,
+          value: durationDays,
+          customEventName: 'CoachOverrideCreated',
+          upgradeClarity: true,
+        })
         setUserId(''); setInstruction(''); setPracticeType('somatic'); setDurationDays(7)
         const updated = await fetch('/api/practitioner/overrides').then(r => r.json())
         setOverrides(updated.data ?? [])

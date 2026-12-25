@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getApiPractitionerSession } from '@/lib/session'
 import { canPublishContent } from '@/lib/content-publishing'
+import { canCoachAccessClient, getAccessibleClientIds } from '@/lib/practitioner-auth'
 import { z } from 'zod'
 
 export async function GET() {
@@ -11,11 +12,13 @@ export async function GET() {
 
   try {
     const { prisma } = await import('@aumveda/db')
+    const accessibleClientIds = await getAccessibleClientIds(session)
     const overrides = await prisma.dailyDoseOverride.findMany({
+      where: accessibleClientIds !== null ? { userId: { in: accessibleClientIds } } : undefined,
       orderBy: { createdAt: 'desc' },
       take: 50,
     })
-    if (overrides.length > 0) {
+    if (overrides.length > 0 || accessibleClientIds !== null) {
       return NextResponse.json({ ok: true, data: overrides })
     }
   } catch (e) {
@@ -86,6 +89,13 @@ export async function POST(req: NextRequest) {
     }
 
     const { userId, practiceType, instructionText, durationDays } = parsed.data
+
+    if (!(await canCoachAccessClient(session, userId))) {
+      return NextResponse.json(
+        { error: 'Forbidden: client not assigned to this coach' },
+        { status: 403 }
+      )
+    }
 
     const override = await prisma.dailyDoseOverride.create({
       data: {

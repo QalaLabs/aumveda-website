@@ -34,7 +34,7 @@ const ActivityItem: React.FC<ActivityItemProps> = ({ event, onInspect }) => {
           variant="outline"
           size="sm"
           className="h-8 rounded-lg text-[10px] font-bold uppercase tracking-widest border-gold/20 text-night hover:bg-gold/10"
-          onClick={(e) => { e.stopPropagation(); router.push('/journal'); }}
+          onClick={(e) => { e.stopPropagation(); router.push('/dashboard/journal'); }}
         >
           <Icons.BookOpen className="w-3 h-3 mr-1.5" /> View Journal
         </Button>
@@ -46,7 +46,7 @@ const ActivityItem: React.FC<ActivityItemProps> = ({ event, onInspect }) => {
           variant="outline"
           size="sm"
           className="h-8 rounded-lg text-[10px] font-bold uppercase tracking-widest border-amber-100 text-amber-600 hover:bg-amber-50"
-          onClick={(e) => { e.stopPropagation(); router.push('/profile'); }}
+          onClick={(e) => { e.stopPropagation(); router.push('/dashboard/profile'); }}
         >
           <Icons.Trophy className="w-3 h-3 mr-1.5" /> View Badges
         </Button>
@@ -61,6 +61,12 @@ const ActivityItem: React.FC<ActivityItemProps> = ({ event, onInspect }) => {
       tabIndex={0}
       className="relative flex items-start gap-6 group cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-gold/60 focus-visible:ring-offset-4 rounded-2xl"
       onClick={() => onInspect(event)}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          onInspect(event);
+        }
+      }}
     >
       <div className="absolute left-5 top-10 bottom-0 w-0.5 bg-slate-100 group-last:hidden" />
 

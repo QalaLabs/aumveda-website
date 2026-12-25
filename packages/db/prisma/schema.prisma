@@ -141,9 +141,19 @@ model User {
   placeOfBirth   String?
   timeOfBirth    String?
   risingSign     String?
-  sunSign        String?
-  moonSign       String?
-  dominantChakra String?
+  sunSign             String?
+  moonSign            String?
+  dominantChakra      String?
+  acquiredFromLeadId  String?
+  firstUtmSource      String?
+  firstUtmMedium      String?
+  firstUtmCampaign    String?
+  firstLandingPath    String?
+  firstReferrer       String?  @db.Text
+  firstTrafficChannel String?
+  lastUtmSource       String?
+  lastUtmMedium       String?
+  lastUtmCampaign     String?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -154,7 +164,15 @@ model User {
 
   // Core profile & health
   profile              Profile?
+  clientProfile        ClientProfile?
   practitionerProfile  PractitionerProfile?
+  coachAssignments     ClientCoachAssignment[]
+  sanctuaryRoutines    SanctuaryRoutineItem[]
+  sanctuaryCompletions SanctuaryRoutineCompletion[]
+  sanctuaryFoodGuides  SanctuaryFoodGuide[]
+  sanctuaryResources   SanctuaryResource[]
+  convertedLeads       Lead[]                   @relation("ConvertedLeadUser")
+  crmMessages          CrmMessageLog[]
   journals             Journal[]
   orders               Order[]
   achievements         Achievement[]
@@ -193,6 +211,12 @@ model User {
   circlePosts             CirclePost[]
   circleComments          CircleComment[]
   interactionTelemetries  InteractionTelemetry[]
+  lifecycleSummary        UserLifecycleSummary?
+  activeEpisodes          UserActiveEpisode[]
+  revenueLedger           UserRevenueLedger[]
+  userSessions            UserSession[]
+  pageViews               PageView[]
+  devices                 UserDevice[]
 
   @@map("users")
 }
@@ -480,6 +504,9 @@ model Order {
   billingAddress      Json?
   trackingNumber      String?
   shippingCarrier     String?
+  shippedAt           DateTime?
+  deliveredAt         DateTime?
+  fulfilledBy         String?
   customerEmail       String?
   customerName        String?
   customerPhone       String?
@@ -489,8 +516,9 @@ model Order {
   createdAt           DateTime        @default(now())
   updatedAt           DateTime        @updatedAt
 
-  user  User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
-  items OrderItem[]
+  user            User?                 @relation(fields: [userId], references: [id], onDelete: SetNull)
+  items           OrderItem[]
+  fulfillmentLogs OrderFulfillmentLog[]
 
   @@index([userId, status])
   @@index([createdAt])
@@ -542,8 +570,9 @@ model PractitionerProfile {
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
 
-  user      User?             @relation(fields: [userId], references: [id], onDelete: SetNull)
-  offerings ServiceOffering[]
+  user              User?                   @relation(fields: [userId], references: [id], onDelete: SetNull)
+  offerings         ServiceOffering[]
+  clientAssignments ClientCoachAssignment[]
 
   @@map("practitioner_profiles")
 }
@@ -621,20 +650,25 @@ model Consent {
 }
 
 model Event {
-  id        Int      @id @default(autoincrement())
-  eventId   String   @unique @default(cuid())
-  userId    String?
-  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
-  eventName String   // e.g. "journal.created", "course.enrolled", "purchase"
-  payload   Json
-  source    String   @default("server") // "client" | "server" | "web" | "mobile"
-  forwarded Boolean  @default(false)    // true once dispatched to GTM Server
-  ipAddress String?
-  userAgent String?
-  createdAt DateTime @default(now())
+  id          Int      @id @default(autoincrement())
+  eventId     String   @unique @default(cuid())
+  userId      String?
+  user        User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  anonymousId String?
+  sessionId   String?
+  pagePath    String?  @db.Text
+  eventName   String   // e.g. "journal.created", "course.enrolled", "purchase"
+  payload     Json
+  source      String   @default("server") // "client" | "server" | "web" | "mobile"
+  forwarded   Boolean  @default(false)    // true once dispatched to GTM Server
+  ipAddress   String?
+  userAgent   String?
+  createdAt   DateTime @default(now())
 
   @@index([eventName, createdAt])
   @@index([userId, eventName])
+  @@index([anonymousId, createdAt])
+  @@index([sessionId, createdAt])
   @@map("events")
 }
 
@@ -1307,16 +1341,18 @@ model BucketItem {
 // ─────────────────────────────────────────────────────────────
 
 model SanctuaryRoutineItem {
-  id          String   @id @default(cuid())
-  userId      String?  // null = global default Dinacharya; set = client-specific override
-  period      String   // "morning" | "afternoon" | "evening"
-  title       String
-  timeLabel   String
-  description String   @db.Text
-  sortOrder   Int      @default(0)
-  isActive    Boolean  @default(true)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id               String   @id @default(cuid())
+  userId           String?  // null = global default Dinacharya; set = client-specific override
+  user             User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  updatedByCoachId String?
+  period           String   // "morning" | "afternoon" | "evening"
+  title            String
+  timeLabel        String
+  description      String   @db.Text
+  sortOrder        Int      @default(0)
+  isActive         Boolean  @default(true)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
 
   completions SanctuaryRoutineCompletion[]
 
@@ -1328,6 +1364,7 @@ model SanctuaryRoutineItem {
 model SanctuaryRoutineCompletion {
   id            String   @id @default(cuid())
   userId        String
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   routineItemId String
   dateKey       String   // YYYY-MM-DD
   completedAt   DateTime @default(now())
@@ -1340,18 +1377,20 @@ model SanctuaryRoutineCompletion {
 }
 
 model SanctuaryFoodGuide {
-  id         String   @id @default(cuid())
-  userId     String?  // null = global dosha/universal guide; set = client-specific Ahara plan
-  dosha      String   // "Vata" | "Pitta" | "Kapha" | "Universal"
-  title      String
-  subtitle   String?  @db.Text
-  favorItems Json?    // string[]
-  avoidItems Json?    // string[]
-  guidelines Json?    // string[]
-  sortOrder  Int      @default(0)
-  isActive   Boolean  @default(true)
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
+  id               String   @id @default(cuid())
+  userId           String?  // null = global dosha/universal guide; set = client-specific Ahara plan
+  user             User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  updatedByCoachId String?
+  dosha            String   // "Vata" | "Pitta" | "Kapha" | "Universal"
+  title            String
+  subtitle         String?  @db.Text
+  favorItems       Json?    // string[]
+  avoidItems       Json?    // string[]
+  guidelines       Json?    // string[]
+  sortOrder        Int      @default(0)
+  isActive         Boolean  @default(true)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
 
   @@index([userId, isActive])
   @@index([dosha, sortOrder])
@@ -1359,25 +1398,444 @@ model SanctuaryFoodGuide {
 }
 
 model SanctuaryResource {
-  id            String   @id @default(cuid())
-  userId        String?  // null = global/chakra-targeted; set = client-specific
-  type          String   // "article" | "audio"
-  title         String
-  category      String
-  description   String   @db.Text
-  durationLabel String
-  chakraTag     String?
-  mediaUrl      String?
-  contentBody   String?  @db.Text
-  isPublished   Boolean  @default(true)
-  sortOrder     Int      @default(0)
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
+  id               String   @id @default(cuid())
+  userId           String?  // null = global/chakra-targeted; set = client-specific
+  user             User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  updatedByCoachId String?
+  type             String   // "article" | "audio"
+  title            String
+  category         String
+  description      String   @db.Text
+  durationLabel    String
+  chakraTag        String?
+  mediaUrl         String?  @db.Text
+  contentBody      String?  @db.LongText
+  isPublished      Boolean  @default(true)
+  sortOrder        Int      @default(0)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
 
   @@index([isPublished, type])
   @@index([userId])
   @@index([chakraTag])
   @@map("sanctuary_resources")
+}
+
+// ─────────────────────────────────────────────────────────────
+// CLIENT PROFILES & COACH-CLIENT ASSIGNMENTS
+// ─────────────────────────────────────────────────────────────
+
+model ClientProfile {
+  id                    String    @id @default(cuid())
+  userId                String    @unique
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  primaryDosha          String?   // "Vata" | "Pitta" | "Kapha" | "Tridoshic"
+  nervousSystemBaseline String?   // "REGULATED" | "HYPERAROUSAL" | "SHUTDOWN"
+  healingGoals          String?   @db.Text
+  intakeNotes           String?   @db.Text
+  status                String    @default("active") // "active" | "paused" | "completed"
+  onboardedAt           DateTime?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([status])
+  @@map("client_profiles")
+}
+
+model ClientCoachAssignment {
+  id             String              @id @default(cuid())
+  clientId       String
+  client         User                @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  practitionerId String
+  practitioner   PractitionerProfile @relation(fields: [practitionerId], references: [id], onDelete: Cascade)
+  role           String              @default("primary") // "primary" | "astrology" | "somatic" | "support"
+  status         String              @default("active")  // "active" | "paused" | "completed"
+  isPrimary      Boolean             @default(true)
+  notes          String?             @db.Text
+  assignedAt     DateTime            @default(now())
+  updatedAt      DateTime            @updatedAt
+
+  @@unique([clientId, practitionerId])
+  @@index([practitionerId, status])
+  @@index([clientId, status])
+  @@map("client_coach_assignments")
+}
+
+// ─────────────────────────────────────────────────────────────
+// 5-YEAR USER LIFECYCLE, ACTIVE EPISODES & LTV ENGINE
+// ─────────────────────────────────────────────────────────────
+
+model UserLifecycleSummary {
+  id                      String    @id @default(cuid())
+  userId                  String    @unique
+  user                    User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  joinedAt                DateTime
+  firstSeenAt             DateTime?
+  firstActiveAt           DateTime?
+  lastActiveAt            DateTime?
+  activeSpanDays          Int       @default(0) // lastActiveAt - firstActiveAt in days (e.g. 1095 for 3 yrs)
+  tenureDays              Int       @default(0) // now - joinedAt in days (up to 5+ yrs)
+  activeEpisodeCount      Int       @default(0) // distinct active windows (e.g. 8 times)
+  longestDormancyDays     Int       @default(0)
+  currentStatus           String    @default("active") // "active" | "dormant" | "churned" | "reactivated"
+  totalOrdersCount        Int       @default(0)
+  totalBookingsCount      Int       @default(0)
+  totalSubscriptionsCount Int       @default(0)
+  totalCoursesCount       Int       @default(0)
+  lifetimeRevenueINR      Decimal   @default(0.00) @db.Decimal(12, 2)
+  lifetimeRevenueCents    Int       @default(0)
+  refundedINR             Decimal   @default(0.00) @db.Decimal(12, 2)
+  netLtvINR               Decimal   @default(0.00) @db.Decimal(12, 2)
+  ltv1YrINR               Decimal   @default(0.00) @db.Decimal(12, 2)
+  ltv3YrINR               Decimal   @default(0.00) @db.Decimal(12, 2)
+  ltv5YrINR               Decimal   @default(0.00) @db.Decimal(12, 2)
+  firstUtmSource          String?
+  firstUtmMedium          String?
+  firstUtmCampaign        String?
+  firstLandingPath        String?
+  firstReferrer           String?   @db.Text
+  firstTrafficChannel     String?
+  lastUtmSource           String?
+  lastUtmMedium           String?
+  lastUtmCampaign         String?
+  baselineProgressScore   Float?
+  latestProgressScore     Float?
+  progressDelta           Float?
+  updatedAt               DateTime  @updatedAt
+  createdAt               DateTime  @default(now())
+
+  @@index([currentStatus, lastActiveAt])
+  @@index([netLtvINR])
+  @@index([activeEpisodeCount])
+  @@map("user_lifecycle_summaries")
+}
+
+model UserActiveEpisode {
+  id                 String    @id @default(cuid())
+  userId             String
+  user               User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  episodeNumber      Int       // 1, 2, ... 8
+  startedAt          DateTime
+  endedAt            DateTime
+  durationDays       Int       @default(1)
+  gapFromPrevDays    Int?      // days dormant before returning
+  triggerSource      String?   // "organic" | "shop" | "booking" | "course" | "whatsapp_reengagement"
+  revenueINR         Decimal   @default(0.00) @db.Decimal(12, 2)
+  actionsCount       Int       @default(1)
+  startProgressScore Float?
+  endProgressScore   Float?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  ledgerEntries      UserRevenueLedger[]
+
+  @@unique([userId, episodeNumber])
+  @@index([userId, startedAt])
+  @@map("user_active_episodes")
+}
+
+model UserRevenueLedger {
+  id             String             @id @default(cuid())
+  userId         String
+  user           User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  episodeId      String?
+  episode        UserActiveEpisode? @relation(fields: [episodeId], references: [id], onDelete: SetNull)
+  sourceType     String             // "ORDER" | "BOOKING" | "SERVICE_BOOKING" | "SUBSCRIPTION" | "PACKAGE" | "COURSE" | "REFUND"
+  sourceId       String
+  amountINR      Decimal            @db.Decimal(12, 2) // positive for revenue, negative for refund
+  amountCents    Int
+  currency       String             @default("INR")
+  occurredAt     DateTime
+  yearsSinceJoin Float              @default(0) // (occurredAt - user.createdAt) / 365.25d
+  metadata       Json?
+  createdAt      DateTime           @default(now())
+
+  @@unique([sourceType, sourceId])
+  @@index([userId, occurredAt])
+  @@index([episodeId])
+  @@map("user_revenue_ledger")
+}
+
+// ─────────────────────────────────────────────────────────────
+// VISITOR SESSIONS, PAGE VIEWS & LOGIN DEVICES
+// ─────────────────────────────────────────────────────────────
+
+model UserSession {
+  id             String   @id @default(cuid())
+  sessionId      String   @unique
+  anonymousId    String
+  userId         String?
+  user           User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  ipAddress      String?
+  userAgent      String?  @db.Text
+  deviceType     String?  // "mobile" | "tablet" | "desktop"
+  browser        String?
+  os             String?
+  country        String?
+  city           String?
+  landingPath    String?  @db.Text
+  referrer       String?  @db.Text
+  utmSource      String?
+  utmMedium      String?
+  utmCampaign    String?  @db.Text
+  utmTerm        String?  @db.Text
+  utmContent     String?  @db.Text
+  utmId          String?
+  fbclid         String?  @db.Text
+  gclid          String?  @db.Text
+  ttclid         String?  @db.Text
+  msclkid        String?  @db.Text
+  fbp            String?  @db.Text
+  fbc            String?  @db.Text
+  gaClientId     String?
+  trafficChannel String?
+  pageViewsCount Int      @default(0)
+  eventsCount    Int      @default(0)
+  startedAt      DateTime @default(now())
+  lastSeenAt     DateTime @default(now())
+
+  pageViews      PageView[]
+
+  @@index([anonymousId, startedAt])
+  @@index([ipAddress, startedAt])
+  @@index([userId, lastSeenAt])
+  @@map("user_sessions")
+}
+
+model PageView {
+  id             String       @id @default(cuid())
+  sessionId      String?
+  session        UserSession? @relation(fields: [sessionId], references: [sessionId], onDelete: SetNull)
+  anonymousId    String?
+  userId         String?
+  user           User?        @relation(fields: [userId], references: [id], onDelete: SetNull)
+  path           String
+  title          String?
+  referrer       String?      @db.Text
+  ipAddress      String?
+  scrollDepthPct Int          @default(0)
+  dwellMs        Int          @default(0)
+  clicksCount    Int          @default(0)
+  createdAt      DateTime     @default(now())
+
+  @@index([userId, createdAt])
+  @@index([anonymousId, createdAt])
+  @@index([ipAddress, createdAt])
+  @@index([path, createdAt])
+  @@index([sessionId])
+  @@map("page_views")
+}
+
+model UserDevice {
+  id                String   @id @default(cuid())
+  userId            String
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  deviceFingerprint String
+  deviceName        String?
+  deviceType        String?  // "mobile" | "tablet" | "desktop"
+  browser           String?
+  os                String?
+  userAgent         String?  @db.Text
+  lastIpAddress     String?
+  firstSeenAt       DateTime @default(now())
+  lastSeenAt        DateTime @default(now())
+  loginCount        Int      @default(1)
+  isTrusted         Boolean  @default(true)
+
+  @@unique([userId, deviceFingerprint])
+  @@index([userId, lastSeenAt])
+  @@index([lastIpAddress])
+  @@map("user_devices")
+}
+
+// ─────────────────────────────────────────────────────────────
+// PAGE, FACT & MEDIA CMS (Editable from /admin/content)
+// ─────────────────────────────────────────────────────────────
+
+model SitePage {
+  id             String        @id @default(cuid())
+  slug           String        @unique // e.g. "home", "about", "visionaries", "services"
+  title          String
+  seoTitle       String?
+  seoDescription String?       @db.Text
+  ogImageUrl     String?       @db.Text
+  isPublished    Boolean       @default(true)
+  updatedBy      String?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  sections       PageSection[]
+  facts          SiteFact[]
+
+  @@map("site_pages")
+}
+
+model PageSection {
+  id         String   @id @default(cuid())
+  pageId     String
+  page       SitePage @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  sectionKey String   // e.g. "hero", "founders", "methodology"
+  heading    String?
+  subheading String?  @db.Text
+  bodyText   String?  @db.LongText
+  ctaLabel   String?
+  ctaHref    String?
+  imageUrl   String?  @db.Text
+  videoUrl   String?  @db.Text
+  mediaJson  Json?    // extra images/videos/cards array
+  sortOrder  Int      @default(0)
+  isVisible  Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@unique([pageId, sectionKey])
+  @@index([pageId, sortOrder])
+  @@map("page_sections")
+}
+
+model SiteFact {
+  id          String    @id @default(cuid())
+  pageId      String?
+  page        SitePage? @relation(fields: [pageId], references: [id], onDelete: SetNull)
+  factKey     String    @unique // e.g. "years_experience", "clients_transformed"
+  label       String
+  value       String
+  unit        String?
+  description String?   @db.Text
+  category    String    @default("general")
+  sortOrder   Int       @default(0)
+  isActive    Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([pageId, sortOrder])
+  @@index([category, isActive])
+  @@map("site_facts")
+}
+
+model MediaAsset {
+  id          String   @id @default(cuid())
+  key         String   @unique
+  title       String
+  type        String   // "image" | "video" | "audio" | "document"
+  url         String   @db.Text
+  altText     String?
+  mimeType    String?
+  width       Int?
+  height      Int?
+  durationSec Int?
+  folder      String   @default("general")
+  uploadedBy  String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([type, folder])
+  @@map("media_assets")
+}
+
+// ─────────────────────────────────────────────────────────────
+// UNIFIED LEADS & ENQUIRIES (Every form on the website)
+// ─────────────────────────────────────────────────────────────
+
+model Lead {
+  id              String    @id @default(cuid())
+  externalId      String?   @unique // e.g. eventId / draftId
+  leadType        String    @default("lead_magnet") // "lead_magnet" | "lead_draft" | "retreat_enquiry" | "contact" | "package_upgrade" | "portal_lead"
+  status          String    @default("submitted")   // "partial" | "submitted" | "contacted" | "qualified" | "converted" | "archived"
+  name            String?
+  email           String?
+  phone           String?
+  whatsapp        String?
+  city            String?
+  goal            String?
+  concerns        Json?
+  message         String?   @db.Text
+  tool            String?
+  result          String?   @db.Text
+  source          String?
+  pagePath        String?   @db.Text
+  landingPath     String?   @db.Text
+  utmSource       String?
+  utmMedium       String?
+  utmCampaign     String?   @db.Text
+  utmTerm         String?   @db.Text
+  utmContent      String?   @db.Text
+  utmId           String?
+  fbclid          String?   @db.Text
+  gclid           String?   @db.Text
+  ttclid          String?   @db.Text
+  msclkid         String?   @db.Text
+  fbp             String?   @db.Text
+  fbc             String?   @db.Text
+  gaClientId      String?
+  referrer        String?   @db.Text
+  trafficChannel  String?
+  anonymousId     String?
+  sessionId       String?
+  ipAddress       String?
+  userAgent       String?   @db.Text
+  convertedUserId String?
+  convertedUser   User?     @relation("ConvertedLeadUser", fields: [convertedUserId], references: [id], onDelete: SetNull)
+  convertedAt     DateTime?
+  firstOrderId    Int?
+  formData        Json?     // raw payload capturing all custom fields from any form
+  metadata        Json?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  crmMessages     CrmMessageLog[]
+
+  @@index([email, createdAt])
+  @@index([phone])
+  @@index([status, leadType, createdAt])
+  @@index([anonymousId])
+  @@index([convertedUserId])
+  @@index([trafficChannel, utmSource])
+  @@map("leads")
+}
+
+// ─────────────────────────────────────────────────────────────
+// CRM OUTREACH (SMS / WHATSAPP / EMAIL) & ORDER FULFILLMENT LOGS
+// ─────────────────────────────────────────────────────────────
+
+model CrmMessageLog {
+  id                String   @id @default(cuid())
+  userId            String?
+  user              User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  leadId            String?
+  lead              Lead?    @relation(fields: [leadId], references: [id], onDelete: SetNull)
+  orderId           Int?
+  channel           String   // "sms" | "whatsapp" | "email" | "push"
+  direction         String   @default("outbound") // "outbound" | "inbound"
+  recipient         String
+  subject           String?
+  body              String   @db.Text
+  templateKey       String?
+  status            String   @default("sent") // "queued" | "sent" | "delivered" | "failed"
+  providerMessageId String?
+  sentBy            String?
+  metadata          Json?
+  createdAt         DateTime @default(now())
+
+  @@index([userId, createdAt])
+  @@index([leadId, createdAt])
+  @@index([channel, status])
+  @@map("crm_message_logs")
+}
+
+model OrderFulfillmentLog {
+  id             String   @id @default(cuid())
+  orderId        Int
+  order          Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  stage          String   // "PENDING" | "CONFIRMED" | "PACKED" | "SHIPPED" | "DELIVERED" | "CANCELLED"
+  carrier        String?
+  trackingNumber String?
+  note           String?  @db.Text
+  updatedBy      String?
+  createdAt      DateTime @default(now())
+
+  @@index([orderId, createdAt])
+  @@map("order_fulfillment_logs")
 }
 
 

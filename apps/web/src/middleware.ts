@@ -14,6 +14,7 @@ export async function middleware(request: NextRequest) {
   // 2. Define route scopes
   const isDashboardRoute =
     pathname.startsWith('/dashboard') ||
+    pathname.startsWith('/community') ||
     pathname.startsWith('/onboarding') ||
     pathname.startsWith('/checkout') ||
     pathname.startsWith('/learn')
@@ -78,6 +79,7 @@ export async function middleware(request: NextRequest) {
 export const config = {
   matcher: [
     '/dashboard/:path*',
+    '/community/:path*',
     '/onboarding/:path*',
     '/learn/:path*',
     '/checkout/:path*',

@@ -10,6 +10,8 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Mail, Phone, MapPin, Send, Sparkles, CheckCircle2, ArrowRight, Loader2 } from "lucide-react";
 import { showSuccess, showError } from "@/utils/toast";
+import { trackMetaLead } from "@/lib/tracking/meta-pixel";
+import { useLeadDraft } from "@/hooks/useLeadDraft";
 
 const SERVICES = [
   { value: "", label: "Select a service…" },
@@ -101,10 +103,33 @@ const Contact = () => {
   const [submitting, setSubmitting] = useState(false)
   const [submitted, setSubmitted] = useState(false)
 
+  const { draftId, clearDraft } = useLeadDraft({
+    enabled: !submitted,
+    tool: 'contact_form',
+    source: 'contact_page',
+    data: {
+      name,
+      email,
+      phone,
+      goal: service || 'general_inquiry',
+      message,
+      result: service || 'discovery',
+    },
+  })
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setSubmitting(true)
     try {
+      const meta = trackMetaLead({
+        leadSource: 'contact_page',
+        tool: 'contact_form',
+        goal: service || 'general_inquiry',
+        result: service || 'discovery',
+        contentName: service || 'Sanctuary Contact',
+        contentCategory: 'contact_inquiry',
+        customEventName: 'ContactLead',
+      })
       const res = await fetch('/api/leads', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -117,9 +142,16 @@ const Contact = () => {
           tool: 'contact_form',
           result: service || 'discovery',
           source: 'contact_page',
+          draftId,
+          eventId: meta.eventId,
+          customEventId: meta.customEventId,
+          fbp: meta.fbp,
+          fbc: meta.fbc,
+          eventSourceUrl: meta.eventSourceUrl,
         }),
       })
       if (!res.ok) throw new Error('Failed to send')
+      clearDraft()
       setSubmitted(true)
       showSuccess("Your message has been sent to our sanctuary.")
     } catch {
@@ -131,7 +163,7 @@ const Contact = () => {
 
   return (
     <div className="min-h-screen bg-white">
-      <main className="pt-32 pb-24">
+      <div className="pt-32 pb-24">
         <div className="max-w-7xl mx-auto px-6 space-y-24">
           <header className="max-w-3xl space-y-6">
             <h1 className="text-5xl md:text-6xl font-serif font-bold text-slate-900 leading-tight">
@@ -302,7 +334,7 @@ const Contact = () => {
             </div>
           </div>
         </div>
-      </main>
+      </div>
     </div>
   )
 }

@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState, FormEvent } from 'react'
 import Link from 'next/link'
+import { pushDataLayer, trackMetaLead, trackMetaViewContent } from '@/lib/tracking/meta-pixel'
+import { useLeadDraft } from '@/hooks/useLeadDraft'
 
 const WHATSAPP_NUMBER = process.env.NEXT_PUBLIC_RETREAT_WHATSAPP || ''
 const WEBHOOK_URL = process.env.NEXT_PUBLIC_RETREAT_WEBHOOK || '/api/retreat-enquiry'
@@ -58,6 +60,20 @@ export default function RetreatClient() {
   })
   const [barAway, setBarAway] = useState(false)
 
+  const { draftId, clearDraft } = useLeadDraft({
+    enabled: status.kind !== 'good',
+    tool: 'retreat_enquiry',
+    source: 'retreat_page',
+    data: {
+      name,
+      email,
+      phone,
+      goal: `${party}_${room}`,
+      result: 'mussoorie-2027-01',
+      metadata: city.trim() ? { city: city.trim(), party, room } : { party, room },
+    },
+  })
+
   const enquiryIdRef = useRef<string>(newId())
   const statusRef = useRef<HTMLParagraphElement>(null)
   const nameRef = useRef<HTMLInputElement>(null)
@@ -73,6 +89,33 @@ export default function RetreatClient() {
   const whatsappProps = WHATSAPP_NUMBER
     ? { target: '_blank' as const, rel: 'noopener noreferrer' }
     : {}
+
+  useEffect(() => {
+    trackMetaViewContent({
+      contentId: 'mussoorie-2027-01',
+      contentName: 'Mussoorie Retreat 2027 (23–26 Jan)',
+      contentType: 'product',
+      category: 'retreat',
+      value: 0,
+      currency: 'INR',
+    })
+  }, [])
+
+  function handleWhatsAppClick(placement: string) {
+    pushDataLayer('retreat_whatsapp_click', {
+      retreat: 'mussoorie-2027-01',
+      placement,
+    })
+    trackMetaLead({
+      leadSource: 'retreat_page',
+      tool: 'whatsapp_cta',
+      goal: placement,
+      result: 'mussoorie-2027-01',
+      contentName: 'Mussoorie Retreat 2027',
+      contentCategory: 'retreat_whatsapp',
+      customEventName: 'RetreatWhatsAppClick',
+    })
+  }
 
   useEffect(() => {
     if (typeof window === 'undefined' || !('IntersectionObserver' in window)) return
@@ -157,8 +200,18 @@ export default function RetreatClient() {
       'gclid',
     ]) {
       const val = query.get(k)
-      if (val) source[k] = val.slice(0, 300)
+      if (val) source[k] = val.slice(0, 2000)
     }
+
+    const meta = trackMetaLead({
+      leadSource: 'retreat_page',
+      tool: 'retreat_enquiry',
+      goal: `${party}_${room}`,
+      result: 'mussoorie-2027-01',
+      contentName: 'Mussoorie Retreat 2027',
+      contentCategory: 'retreat_enquiry',
+      customEventName: 'RetreatEnquiry',
+    })
 
     const body = {
       id: enquiryIdRef.current,
@@ -173,6 +226,11 @@ export default function RetreatClient() {
       source,
       page: window.location.origin + window.location.pathname,
       sent_at: new Date().toISOString(),
+      draftId,
+      eventId: meta.eventId,
+      customEventId: meta.customEventId,
+      fbp: meta.fbp,
+      fbc: meta.fbc,
     }
 
     setSending(true)
@@ -190,6 +248,7 @@ export default function RetreatClient() {
       })
       if (!res.ok) throw new Error(String(res.status))
 
+      clearDraft()
       setName('')
       setPhone('')
       setEmail('')
@@ -299,7 +358,13 @@ export default function RetreatClient() {
               and live music. A 21-day guided programme follows at home.
             </p>
             <div className="acts" ref={heroActsRef}>
-              <a className="btn btn-main" data-whatsapp href={whatsappHref} {...whatsappProps}>
+              <a
+                className="btn btn-main"
+                data-whatsapp
+                href={whatsappHref}
+                onClick={() => handleWhatsAppClick('hero')}
+                {...whatsappProps}
+              >
                 Enquire on WhatsApp
               </a>
               <a className="btn btn-line" href="#days">
@@ -730,7 +795,13 @@ export default function RetreatClient() {
                 Reserve with <i data-tbc="">₹ deposit</i>. The balance is due by <i data-tbc="">date</i>.
               </p>
               <p>
-                <a className="btn btn-main" data-whatsapp href={whatsappHref} {...whatsappProps}>
+                <a
+                  className="btn btn-main"
+                  data-whatsapp
+                  href={whatsappHref}
+                  onClick={() => handleWhatsAppClick('pricing')}
+                  {...whatsappProps}
+                >
                   Enquire on WhatsApp
                 </a>
               </p>
@@ -1054,7 +1125,13 @@ export default function RetreatClient() {
       </footer>
 
       <div className={`bar${barAway ? ' away' : ''}`} id="bar">
-        <a className="btn btn-main" data-whatsapp href={whatsappHref} {...whatsappProps}>
+        <a
+          className="btn btn-main"
+          data-whatsapp
+          href={whatsappHref}
+          onClick={() => handleWhatsAppClick('sticky_bar')}
+          {...whatsappProps}
+        >
           Enquire on WhatsApp
         </a>
       </div>

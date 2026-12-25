@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { Plus, Trash2, CheckCircle2, Sparkles, BookOpen, Sun, Utensils, Moon } from 'lucide-react'
 import { showSuccess, showError } from '@/utils/toast'
+import { trackPortalAction } from '@/lib/tracking/meta-pixel'
 
 type Tab = 'homework' | 'dose_cosmic' | 'routine' | 'food' | 'resources'
 
@@ -107,6 +108,14 @@ export default function PractitionerSanctuaryPage() {
         return false
       }
       showSuccess(successMsg)
+      trackPortalAction({
+        workspace: 'coach_portal',
+        action: `sanctuary_${entity}_saved`,
+        category: 'sanctuary_studio',
+        label: entity,
+        customEventName: 'CoachSanctuaryUpdated',
+        upgradeClarity: true,
+      })
       await loadAll()
       return true
     } catch {

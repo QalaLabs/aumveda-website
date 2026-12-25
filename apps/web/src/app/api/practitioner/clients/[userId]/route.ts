@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getApiPractitionerSession } from '@/lib/session'
+import { canCoachAccessClient } from '@/lib/practitioner-auth'
 import { prisma } from '@aumveda/db'
 
 export async function GET(
@@ -16,6 +17,13 @@ export async function GET(
     return NextResponse.json({ error: 'Missing userId' }, { status: 400 })
   }
 
+  if (!(await canCoachAccessClient(session, userId))) {
+    return NextResponse.json(
+      { error: 'Forbidden: client not assigned to this coach' },
+      { status: 403 }
+    )
+  }
+
   const [
     user,
     profile,
@@ -27,6 +35,9 @@ export async function GET(
     routineCompletions,
     lessonReflections,
     bookings,
+    eventLog,
+    sessions,
+    devices,
   ] = await Promise.all([
     prisma.user.findUnique({
       where: { id: userId },
@@ -78,6 +89,57 @@ export async function GET(
       take: 20,
       select: { id: true, bookingDatetime: true, serviceType: true, status: true, practitioner: true },
     }),
+    prisma.event.findMany({
+      where: { userId },
+      orderBy: { createdAt: 'desc' },
+      take: 50,
+      select: {
+        id: true,
+        eventId: true,
+        eventName: true,
+        payload: true,
+        ipAddress: true,
+        userAgent: true,
+        createdAt: true,
+      },
+    }),
+    prisma.userSession.findMany({
+      where: { userId },
+      orderBy: { lastSeenAt: 'desc' },
+      take: 20,
+      select: {
+        id: true,
+        sessionId: true,
+        ipAddress: true,
+        deviceType: true,
+        browser: true,
+        os: true,
+        country: true,
+        city: true,
+        landingPath: true,
+        utmSource: true,
+        utmCampaign: true,
+        pageViewsCount: true,
+        eventsCount: true,
+        startedAt: true,
+        lastSeenAt: true,
+      },
+    }),
+    prisma.userDevice.findMany({
+      where: { userId },
+      orderBy: { lastSeenAt: 'desc' },
+      take: 20,
+      select: {
+        id: true,
+        deviceName: true,
+        deviceType: true,
+        browser: true,
+        os: true,
+        lastIpAddress: true,
+        loginCount: true,
+        lastSeenAt: true,
+      },
+    }),
   ])
 
   if (!user) {
@@ -97,6 +159,9 @@ export async function GET(
       routineCompletions,
       lessonReflections,
       bookings,
+      eventLog,
+      sessions,
+      devices,
     },
   })
 }

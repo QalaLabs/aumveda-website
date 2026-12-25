@@ -8,17 +8,10 @@ export const dynamic = 'force-dynamic'
 
 const querySchema = z.object({
   search: z.string().optional(),
+  status: z.enum(['all', 'submitted', 'partial', 'converted']).default('all'),
   page: z.coerce.number().int().min(1).default(1),
   limit: z.coerce.number().int().min(1).max(100).default(20),
 })
-
-interface LeadPayload {
-  email?: string
-  name?: string
-  tool?: string
-  source?: string
-  [key: string]: unknown
-}
 
 export async function GET(request: NextRequest) {
   try {
@@ -30,45 +23,51 @@ export async function GET(request: NextRequest) {
     const { searchParams } = new URL(request.url)
     const query = querySchema.parse({
       search: searchParams.get('search') ?? undefined,
+      status: searchParams.get('status') ?? undefined,
       page: searchParams.get('page') ?? undefined,
       limit: searchParams.get('limit') ?? undefined,
     })
 
-    const where = { eventName: 'lead_magnet' }
+    const where: Record<string, unknown> = {}
+    if (query.status !== 'all') {
+      where.status = query.status
+    }
+    if (query.search?.trim()) {
+      const q = query.search.trim()
+      where.OR = [
+        { email: { contains: q } },
+        { name: { contains: q } },
+        { phone: { contains: q } },
+        { whatsapp: { contains: q } },
+      ]
+    }
 
-    const allLeads = await prisma.event.findMany({
-      where,
-      orderBy: { createdAt: 'desc' },
-    })
-
-    const filtered = query.search
-      ? allLeads.filter((lead) => {
-          const p = lead.payload as LeadPayload
-          const searchLower = query.search!.toLowerCase()
-          return (
-            (p.email?.toLowerCase().includes(searchLower) ?? false) ||
-            (p.name?.toLowerCase().includes(searchLower) ?? false)
-          )
-        })
-      : allLeads
-
-    const total = filtered.length
     const skip = (query.page - 1) * query.limit
-    const paged = filtered.slice(skip, skip + query.limit)
+    const [leads, total] = await Promise.all([
+      prisma.lead.findMany({
+        where,
+        orderBy: { createdAt: 'desc' },
+        skip,
+        take: query.limit,
+      }),
+      prisma.lead.count({ where }),
+    ])
 
     return NextResponse.json({
       success: true,
-      leads: paged.map((lead) => {
-        const p = lead.payload as LeadPayload
-        return {
-          id: lead.eventId,
-          name: p.name ?? null,
-          email: p.email ?? null,
-          tool: p.tool ?? null,
-          source: p.source ?? null,
-          createdAt: lead.createdAt,
-        }
-      }),
+      leads: leads.map((lead) => ({
+        id: lead.externalId || lead.id,
+        leadType: lead.leadType,
+        status: lead.status,
+        name: lead.name,
+        email: lead.email,
+        phone: lead.phone || lead.whatsapp,
+        tool: lead.tool,
+        source: lead.source,
+        goal: lead.goal,
+        convertedUserId: lead.convertedUserId,
+        createdAt: lead.createdAt,
+      })),
       total,
       page: query.page,
       totalPages: Math.ceil(total / query.limit),

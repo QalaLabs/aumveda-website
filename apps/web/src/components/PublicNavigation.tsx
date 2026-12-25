@@ -14,6 +14,8 @@ const NAV = [
   { label: "About", path: "/about" },
   { label: "Academy", path: "/courses" },
   { label: "Services", path: "/services" },
+  { label: "Retreats", path: "/retreat/mussoorie/26-jan" },
+  { label: "Tools", path: "/tools" },
   { label: "Shop", path: "/shop" },
   { label: "Programmes", path: "/programs" },
   { label: "Insights", path: "/insights" },
@@ -25,6 +27,11 @@ const PublicNavigation = () => {
   const [scrolled, setScrolled] = useState(false);
   const pathname = usePathname() || '';
   const isHome = pathname === "/";
+  const isDarkPage =
+    isHome ||
+    pathname.startsWith("/courses") ||
+    pathname.startsWith("/events") ||
+    pathname.startsWith("/reels");
   const { totalItems } = useCart();
   const { openCart } = useCartDrawer();
 
@@ -35,23 +42,25 @@ const PublicNavigation = () => {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  /* Home is night-ink marketing — keep light type until scrolled. */
-  const overDark = isHome && !scrolled;
+  /* Dark-hero pages keep light parchment type both before and after scroll. */
+  const overDark = isDarkPage && !scrolled;
   const ink = overDark ? "text-[hsl(var(--av-parchment))]" : "text-[hsl(var(--av-night))]";
   const mute = overDark
     ? "text-[hsl(var(--av-parchment)/0.7)] hover:text-[hsl(var(--av-gold-soft))]"
     : "text-[hsl(var(--av-mute))] hover:text-[hsl(var(--av-night))]";
-  const homeScrolledInk = isHome && scrolled;
+  const homeScrolledInk = isDarkPage && scrolled;
 
   return (
     <nav
       className={cn(
         "fixed top-0 left-0 right-0 z-[100] transition-all duration-500 ease-out",
         scrolled
-          ? isHome
+          ? isDarkPage
             ? "bg-[hsl(var(--av-ink)/0.88)] backdrop-blur-xl border-b border-[hsl(var(--av-parchment)/0.08)] shadow-lg shadow-[hsl(var(--av-ink)/0.4)]"
             : "bg-[hsl(var(--av-parchment)/0.94)] backdrop-blur-xl border-b border-[hsl(var(--av-stone))] shadow-sm"
-          : "bg-transparent"
+          : isDarkPage
+            ? "bg-[hsl(var(--av-ink)/0.35)] backdrop-blur-md"
+            : "bg-[hsl(var(--av-parchment)/0.8)] backdrop-blur-md"
       )}
     >
       <div className="max-w-[1120px] mx-auto px-6 h-16 md:h-20 flex items-center justify-between">

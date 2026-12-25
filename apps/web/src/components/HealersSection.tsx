@@ -10,7 +10,7 @@ import Link from "next/link";
  *   /practitioners/sejal-jain.jpg · /practitioners/archana-jain.jpg
  */
 const SEJAL =
-  "https://images.unsplash.com/photo-1559839734-2b71f1536780?auto=format&fit=crop&q=80&w=1200";
+  "/marketing/founders.jpg";
 const ARCHANA =
   "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&q=80&w=1200";
 

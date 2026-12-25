@@ -2,7 +2,10 @@ import type { Metadata } from 'next'
 import { Fraunces, Source_Sans_3, JetBrains_Mono } from 'next/font/google'
 import './globals.css'
 import { Providers } from './providers'
+import { Suspense } from 'react'
 import { MetaPixel } from '@/components/analytics/MetaPixel'
+import { GoogleTags } from '@/components/analytics/GoogleTags'
+import { JourneyTracker } from '@/components/analytics/JourneyTracker'
 
 const fraunces = Fraunces({
   subsets: ['latin'],
@@ -79,7 +82,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         <script
           async
-          src="https://www.googletagmanager.com/gtm.js?id=GTM-WKCFZ6MT"
+          src="/metrics/gtm.js?id=GTM-WKCFZ6MT"
         />
         <script
           dangerouslySetInnerHTML={{
@@ -93,6 +96,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body className="antialiased font-body">
         <MetaPixel />
+        <GoogleTags />
+        <Suspense fallback={null}>
+          <JourneyTracker />
+        </Suspense>
         <Providers>{children}</Providers>
       </body>
     </html>

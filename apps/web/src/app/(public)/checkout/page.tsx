@@ -3,6 +3,11 @@
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
+import {
+  getMetaCookies,
+  savePendingMetaOrder,
+  trackMetaInitiateCheckout,
+} from '@/lib/tracking/meta-pixel'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -124,6 +129,25 @@ export default function CheckoutPage() {
 
     setSubmitting(true)
     try {
+      const { fbp, fbc } = getMetaCookies()
+      const eventSourceUrl = typeof window !== 'undefined' ? window.location.href : undefined
+      const contentIds = items.map(i => String(i.productId || i.slug || i.title))
+      const contents = items.map(i => ({
+        id: String(i.productId || i.slug || i.title),
+        quantity: i.quantity,
+        item_price: i.priceCents / 100,
+      }))
+      const numItems = items.reduce((sum, i) => sum + i.quantity, 0)
+      const checkoutValueInr = items.reduce((sum, i) => sum + (i.priceCents * i.quantity) / 100, 0)
+
+      trackMetaInitiateCheckout({
+        contentIds,
+        contents,
+        value: checkoutValueInr,
+        numItems,
+        currency: 'INR',
+      })
+
       const res = await fetch('/api/checkout', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -144,6 +168,9 @@ export default function CheckoutPage() {
           promoCode: appliedPromo || undefined,
           whatsappOptIn,
           orderNote: orderNote || undefined,
+          fbp,
+          fbc,
+          eventSourceUrl,
           shippingAddress: hasPhysical ? {
             fullName: form.fullName || form.customerName,
             phone: form.phone || form.customerPhone,
@@ -159,6 +186,19 @@ export default function CheckoutPage() {
 
       const data = await res.json()
       if (!res.ok) throw new Error(data.error ?? 'Checkout initiation failed')
+
+      savePendingMetaOrder({
+        orderId: String(data.orderId || data.orderNumber),
+        orderNumber: data.orderNumber ? String(data.orderNumber) : undefined,
+        value: Number(data.totalInr ?? checkoutValueInr),
+        currency: 'INR',
+        contentIds,
+        contents,
+        numItems,
+        paymentMethod: data.paymentMethod || (hasNonPhysical ? 'PREPAID' : paymentMethod),
+        email: form.customerEmail,
+        phone: form.customerPhone || form.phone,
+      })
 
       if (data.paymentUrl) {
         clearCart()

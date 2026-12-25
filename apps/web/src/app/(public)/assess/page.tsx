@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
+import { useLeadDraft } from '@/hooks/useLeadDraft'
 import {
   Sparkles,
   ArrowRight,
@@ -23,6 +24,7 @@ import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Input } from '@/components/ui/input'
 import { showError, showSuccess } from '@/utils/toast'
+import { trackMetaLead } from '@/lib/tracking/meta-pixel'
 
 const GOALS = [
   {
@@ -95,6 +97,21 @@ export default function AssessFunnelPage() {
   const [phone, setPhone] = useState('')
   const [submitting, setSubmitting] = useState(false)
 
+  const { draftId, clearDraft } = useLeadDraft({
+    enabled: step !== 4,
+    tool: 'neuro_vedic_assessment',
+    source: 'assess_funnel_page',
+    data: {
+      name,
+      email,
+      phone,
+      goal: selectedGoal.title,
+      concerns: [selectedState.label],
+      result: `${selectedGoal.title} — ${selectedState.label}`,
+      metadata: { goalId: selectedGoal.id, stateId: selectedState.id, step },
+    },
+  })
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!name.trim() || !email.trim()) {
@@ -104,6 +121,16 @@ export default function AssessFunnelPage() {
 
     setSubmitting(true)
     try {
+      const meta = trackMetaLead({
+        leadSource: 'assess_funnel_page',
+        tool: 'neuro_vedic_assessment',
+        goal: selectedGoal.title,
+        result: `${selectedGoal.title} — ${selectedState.label}`,
+        contentName: selectedGoal.title,
+        contentCategory: selectedState.label,
+        customEventName: 'AssessmentLead',
+        metadata: { goalId: selectedGoal.id, stateId: selectedState.id },
+      })
       const res = await fetch('/api/leads', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -116,13 +143,20 @@ export default function AssessFunnelPage() {
           tool: 'neuro_vedic_assessment',
           result: `${selectedGoal.title} — ${selectedState.label}`,
           source: 'assess_funnel_page',
+          draftId,
           metadata: {
             goalId: selectedGoal.id,
             stateId: selectedState.id,
           },
+          eventId: meta.eventId,
+          customEventId: meta.customEventId,
+          fbp: meta.fbp,
+          fbc: meta.fbc,
+          eventSourceUrl: meta.eventSourceUrl,
         }),
       })
       if (!res.ok) throw new Error('Failed to submit')
+      clearDraft()
       showSuccess('Your personalized Neuro-Vedic Protocol is ready!')
       setStep(4)
     } catch {
@@ -159,7 +193,7 @@ export default function AssessFunnelPage() {
               <span className="text-amber-600 italic">Neuro-Vedic Blueprint</span>
             </h1>
             <p className="text-sm sm:text-base text-slate-600 max-w-2xl mx-auto leading-relaxed">
-              No generic advice or crash routines. Answer 2 quick questions to receive a personalized nervous-system &amp; cosmic alignment protocol designed by Sejal Jain &amp; Archana Jain.
+              No generic advice or crash routines. Answer 3 quick questions to receive a personalized nervous-system &amp; cosmic alignment protocol designed by Sejal Jain &amp; Archana Jain.
             </p>
           </div>
         )}

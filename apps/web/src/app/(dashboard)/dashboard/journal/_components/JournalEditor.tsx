@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef } from 'react'
 import { useRouter } from 'next/navigation'
+import { trackPortalAction } from '@/lib/tracking/meta-pixel'
 import { Slider } from '@/components/ui/slider'
 import {
   Send,
@@ -226,6 +227,14 @@ export default function JournalEditor({ initialData }: Props) {
       const data = await res.json()
       setAiReflection(data.reflection)
       showSuccess('AI Somatic Analysis generated successfully!')
+      trackPortalAction({
+        workspace: 'client_sanctuary',
+        action: 'journal_ai_reflection',
+        category: 'journal',
+        label: isEdit ? 'existing_entry' : 'new_entry',
+        customEventName: 'SanctuaryJournalAiReflection',
+        upgradeClarity: true,
+      })
     } catch (err) {
       showError('Somatic analysis service failed. Please try again.')
     } finally {
@@ -270,6 +279,23 @@ export default function JournalEditor({ initialData }: Props) {
 
       const data = await res.json()
       localStorage.removeItem('journal_draft')
+      trackPortalAction({
+        workspace: 'client_sanctuary',
+        action: isEdit ? 'journal_updated' : 'journal_created',
+        category: 'journal',
+        label: title || 'untitled_entry',
+        value: body.trim().split(/\s+/).length,
+        customEventName: isEdit ? 'SanctuaryJournalUpdated' : 'SanctuaryJournalCreated',
+        upgradeClarity: true,
+        metadata: {
+          journalId: data?.data?.id,
+          mood: moodDb,
+          tags,
+          hasVoiceNote: Boolean(voiceNoteUrl),
+          hasAiReflection: Boolean(aiReflection),
+          practitionerVisible,
+        },
+      })
       router.push(`/dashboard/journal/${data.data.id}`)
       router.refresh()
     } catch (err) {

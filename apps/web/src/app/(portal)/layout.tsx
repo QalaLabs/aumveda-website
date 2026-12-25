@@ -6,7 +6,7 @@ import { PortalClientShell } from './PortalClientShell'
 // browser previews of the URL should carry the branded copy, not the generic
 // site metadata.
 export const metadata: Metadata = {
-  title: 'Begin Your Journey — Aumveda',
+  title: 'Begin Your Journey',
   description: 'Decode your birth chart and your patterns in 8 steps.',
   robots: { index: false, follow: false, googleBot: { index: false, follow: false } },
 }

@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { trackPortalAction } from '@/lib/tracking/meta-pixel'
 
 type Props =
   | { kind: 'remaining'; sessionsRemaining: number; sessionsTotal: number; packageLabel: string }
@@ -46,7 +47,17 @@ export default function PackageStatusCard(props: Props) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ packageType }),
       })
-      if (res.ok) setRequested(packageType)
+      if (res.ok) {
+        setRequested(packageType)
+        trackPortalAction({
+          workspace: 'client_sanctuary',
+          action: 'package_upgrade_interest',
+          category: 'package_upgrade',
+          label: packageType,
+          customEventName: 'SanctuaryPackageUpgradeInterest',
+          upgradeClarity: true,
+        })
+      }
     } catch {
       // silent — non-critical, no error state needed for a soft offer
     } finally {

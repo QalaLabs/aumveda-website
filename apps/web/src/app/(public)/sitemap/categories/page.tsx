@@ -31,7 +31,7 @@ const RETREATS_CATALOG = [
   {
     title: 'Zindagi Achhi Hai — Mussoorie Wellness Retreat',
     meta: '4 Days · 23–26 January 2027 · Guided Self-Discovery, Yoga & Sound Healing',
-    href: '/retreat',
+    href: '/retreat/mussoorie/26-jan',
   },
   {
     title: 'C-Suite Sanctuary: Himalayan Peak',

@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useEffect, useMemo, useState } from 'react'
 import type { CartItem, CartContextValue } from '@/lib/cart/types'
+import { trackMetaAddToCart } from '@/lib/tracking/meta-pixel'
 
 const CART_KEY = 'aumveda_cart'
 
@@ -61,6 +62,15 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   }, [items])
 
   const addItem = useCallback((newItem: Omit<CartItem, 'quantity'>) => {
+    trackMetaAddToCart({
+      contentId: String(newItem.productId || newItem.slug || newItem.title),
+      contentName: newItem.title,
+      contentType: 'product',
+      value: newItem.priceCents / 100,
+      currency: 'INR',
+      quantity: 1,
+      category: newItem.productType || 'physical',
+    })
     setItems(prev => {
       const existing = prev.find(i => i.productId === newItem.productId)
       if (existing) {

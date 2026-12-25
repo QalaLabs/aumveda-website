@@ -1,0 +1,29 @@
+-- Widen URL and ad-attribution columns to TEXT so long fbclid/fbc/UTM values never fail MySQL VARCHAR(191) limits.
+
+ALTER TABLE `events`
+  MODIFY COLUMN `pagePath` TEXT NULL;
+
+ALTER TABLE `user_sessions`
+  MODIFY COLUMN `landingPath` TEXT NULL,
+  MODIFY COLUMN `utmCampaign` TEXT NULL,
+  MODIFY COLUMN `utmTerm` TEXT NULL,
+  MODIFY COLUMN `utmContent` TEXT NULL,
+  MODIFY COLUMN `fbclid` TEXT NULL,
+  MODIFY COLUMN `gclid` TEXT NULL,
+  MODIFY COLUMN `ttclid` TEXT NULL,
+  MODIFY COLUMN `msclkid` TEXT NULL,
+  MODIFY COLUMN `fbp` TEXT NULL,
+  MODIFY COLUMN `fbc` TEXT NULL;
+
+ALTER TABLE `leads`
+  MODIFY COLUMN `pagePath` TEXT NULL,
+  MODIFY COLUMN `landingPath` TEXT NULL,
+  MODIFY COLUMN `utmCampaign` TEXT NULL,
+  MODIFY COLUMN `utmTerm` TEXT NULL,
+  MODIFY COLUMN `utmContent` TEXT NULL,
+  MODIFY COLUMN `fbclid` TEXT NULL,
+  MODIFY COLUMN `gclid` TEXT NULL,
+  MODIFY COLUMN `ttclid` TEXT NULL,
+  MODIFY COLUMN `msclkid` TEXT NULL,
+  MODIFY COLUMN `fbp` TEXT NULL,
+  MODIFY COLUMN `fbc` TEXT NULL;

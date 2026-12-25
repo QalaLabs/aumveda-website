@@ -12,12 +12,23 @@ export async function GET(req: Request) {
   }
 
   const { searchParams } = new URL(req.url)
-  const range = searchParams.get('range') === '30d' ? 30 : 7
+  const rangeParam = searchParams.get('range')
+  const isAllTime = rangeParam === 'all'
+  const range = rangeParam === '30d' ? 30 : 7
 
   const userId = session.user.id
 
+  const userRecord = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { createdAt: true },
+  })
+
   const since = new Date()
-  since.setDate(since.getDate() - range)
+  if (isAllTime && userRecord?.createdAt) {
+    since.setTime(userRecord.createdAt.getTime())
+  } else {
+    since.setDate(since.getDate() - range)
+  }
   since.setHours(0, 0, 0, 0)
 
   const snapshots = await prisma.progressSnapshot.findMany({
@@ -47,10 +58,17 @@ export async function GET(req: Request) {
 
   const current = latest ? Math.round(latest.score) : Math.round(streak?.progress ?? 0)
 
+  const first = snapshots[0]
+  const baselineScore = first ? Math.round(first.score) : current
+  const deltaSinceJoin = current - baselineScore
+
   return NextResponse.json({
     success: true,
     current,
     average,
+    baselineScore,
+    deltaSinceJoin,
+    joinedAt: userRecord?.createdAt ?? null,
     history,
     trend: history,
     summary: { latest: current, average },

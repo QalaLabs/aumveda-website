@@ -3,6 +3,7 @@
 import { Suspense, useState, useEffect } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { Send } from 'lucide-react'
+import { trackPortalAction } from '@/lib/tracking/meta-pixel'
 
 interface ClientOption {
   id: string
@@ -66,6 +67,15 @@ function NotesForm() {
         }),
       })
       if (resp.ok) {
+        trackPortalAction({
+          workspace: 'coach_portal',
+          action: 'session_note_saved',
+          category: 'session_notes',
+          label: `${practitioner}:${serviceType}`,
+          customEventName: 'CoachSessionNoteSaved',
+          upgradeClarity: true,
+          metadata: { distressFlag },
+        })
         setKeyThemes(''); setPracticesAssigned(''); setNextFocus(''); setDistressFlag(false)
         router.push('/practitioner')
       }

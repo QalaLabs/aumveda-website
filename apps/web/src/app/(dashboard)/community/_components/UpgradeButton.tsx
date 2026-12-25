@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { trackPortalAction } from '@/lib/tracking/meta-pixel'
 
 export default function UpgradeButton() {
   const [message, setMessage] = useState<string | null>(null)
@@ -13,6 +14,13 @@ export default function UpgradeButton() {
       const res = await fetch('/api/community/upgrade', { method: 'POST' })
       const data = await res.json().catch(() => null)
       setMessage(data?.message || 'Upgrades are coming soon.')
+      trackPortalAction({
+        workspace: 'client_sanctuary',
+        action: 'community_upgrade_clicked',
+        category: 'community',
+        customEventName: 'SanctuaryCommunityUpgrade',
+        upgradeClarity: true,
+      })
     } catch {
       setMessage('Something went wrong. Try again shortly.')
     } finally {

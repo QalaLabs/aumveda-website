@@ -16,7 +16,7 @@ export function generateMetadata({ params }: Params) {
   const post = BLOG_POSTS.find((p) => p.slug === params.slug);
   if (!post) return {};
   return {
-    title: `${post.title} | AUMVEDA Insights`,
+    title: `${post.title} · Insights`,
     description: post.excerpt,
     openGraph: { images: [post.image] },
   };

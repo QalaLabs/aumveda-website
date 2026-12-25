@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { Calendar, Clock, MapPin, Video, Check } from 'lucide-react'
 import { showSuccess, showError } from '@/utils/toast'
+import { trackPortalAction } from '@/lib/tracking/meta-pixel'
 
 interface Session {
   id: string
@@ -36,6 +37,14 @@ export default function SessionsPage() {
       })
       if (!res.ok) throw new Error('Update failed')
       showSuccess(`Session marked ${status}.`)
+      trackPortalAction({
+        workspace: 'coach_portal',
+        action: `session_${status}`,
+        category: 'sessions',
+        label: id,
+        customEventName: 'CoachSessionUpdated',
+        upgradeClarity: true,
+      })
       load()
     } catch {
       showError('Could not update session.')

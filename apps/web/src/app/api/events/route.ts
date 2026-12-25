@@ -50,8 +50,33 @@ function describe(name: string, payload: Record<string, unknown> | null): string
       return 'You progressed through your intake portal.'
     case 'sign_up':
       return 'Welcome to Aumveda.'
+    case 'SanctuaryJournalCreated':
+      return payload?.label ? `Journal entry created: ${String(payload.label)}.` : 'Journal entry created.'
+    case 'SanctuaryJournalUpdated':
+      return payload?.label ? `Journal entry updated: ${String(payload.label)}.` : 'Journal entry updated.'
+    case 'SanctuaryJournalAiReflection':
+      return 'AI Somatic Reflection generated for journal.'
+    case 'SanctuaryCheckInCompleted':
+      return 'Daily emotional & somatic check-in completed.'
+    case 'SanctuaryDailyDoseCompleted':
+      return payload?.label ? `Completed Daily Dose: ${String(payload.label)}.` : 'Completed Daily Dose ritual.'
+    case 'SanctuaryRoutineToggled':
+      return payload?.label ? `Dinacharya routine updated: ${String(payload.label)}.` : 'Dinacharya routine updated.'
+    case 'SanctuaryHomeworkSubmitted':
+      return 'Submitted practice homework.'
+    case 'CoachSessionNoteSaved':
+      return 'Coach saved a clinical session note.'
+    case 'CoachOverrideCreated':
+      return 'Coach created a Daily Dose override.'
+    case 'CoachSessionUpdated':
+      return 'Coach updated session status.'
+    case 'CoachSanctuaryUpdated':
+      return 'Coach updated Sanctuary content.'
+    case 'purchase':
+    case 'AumvedaPurchase':
+      return payload?.orderId ? `Purchase completed (order ${String(payload.orderId)}).` : 'Purchase completed.'
     default:
-      return 'A journey milestone was recorded.'
+      return payload?.action ? `Activity recorded: ${String(payload.action)}.` : 'A journey milestone was recorded.'
   }
 }
 
@@ -69,6 +94,13 @@ export async function GET(req: NextRequest) {
   }
 
   const { searchParams } = new URL(req.url)
+  const requestedUserId = searchParams.get('userId')
+  const callerRole = (session.user as { role?: string }).role
+  const targetUserId =
+    requestedUserId && (callerRole === 'practitioner' || callerRole === 'admin')
+      ? requestedUserId
+      : session.user.id
+
   const limit = Math.min(
     Math.max(parseInt(searchParams.get('limit') || '15', 10) || 15, 1),
     100,
@@ -84,7 +116,7 @@ export async function GET(req: NextRequest) {
     }
   }
 
-  const where: Prisma.EventWhereInput = { userId: session.user.id }
+  const where: Prisma.EventWhereInput = { userId: targetUserId }
   if (type) where.eventName = type
   if (cursorId) where.id = { lt: cursorId }
 
@@ -92,23 +124,57 @@ export async function GET(req: NextRequest) {
     where,
     orderBy: { id: 'desc' },
     take: limit + 1,
-    select: { id: true, eventName: true, payload: true, createdAt: true },
+    select: {
+      id: true,
+      eventId: true,
+      userId: true,
+      eventName: true,
+      payload: true,
+      ipAddress: true,
+      userAgent: true,
+      createdAt: true,
+    },
   })
 
   const hasMore = rows.length > limit
   const page = rows.slice(0, limit)
 
-  const events = page.map((e) => ({
-    id: String(e.id),
-    name: e.eventName,
-    title: humanize(e.eventName),
-    description: describe(e.eventName, e.payload as Record<string, unknown> | null),
-    timestamp: e.createdAt.toISOString(),
-    icon: ICONS[e.eventName] ?? 'Circle',
-    isMilestone: MILESTONES.has(e.eventName),
-    insight: null,
-    payload: e.payload ?? {},
-  }))
+  const events = page.map((e) => {
+    const p = (e.payload && typeof e.payload === 'object' ? e.payload : {}) as Record<string, unknown>
+    const lastTouch = (p.lastTouch && typeof p.lastTouch === 'object' ? p.lastTouch : {}) as Record<string, unknown>
+    const firstTouch = (p.firstTouch && typeof p.firstTouch === 'object' ? p.firstTouch : {}) as Record<string, unknown>
+    const device = (p.device && typeof p.device === 'object' ? p.device : null) as Record<string, unknown> | null
+    const location = (p.location && typeof p.location === 'object' ? p.location : null) as Record<string, unknown> | null
+
+    return {
+      id: String(e.id),
+      eventId: e.eventId,
+      userId: e.userId,
+      name: e.eventName,
+      title: humanize(e.eventName),
+      description: describe(e.eventName, p),
+      timestamp: e.createdAt.toISOString(),
+      icon: ICONS[e.eventName] ?? 'Circle',
+      isMilestone: MILESTONES.has(e.eventName),
+      insight: null,
+      payload: p,
+      attribution: {
+        roleUserId: (p.roleUserId as string) || (e.userId ? `client:${e.userId}` : 'guest'),
+        userRole: (p.userRole as string) || 'client',
+        madid: (p.madid as string) || (device?.madid as string) || null,
+        device,
+        location,
+        ipAddress: e.ipAddress,
+        userAgent: e.userAgent,
+        occurredAt: (p.occurredAt as string) || e.createdAt.toISOString(),
+        localDate: (p.localDate as string) || e.createdAt.toISOString().slice(0, 10),
+        fbclid: (lastTouch.fbclid as string) || (firstTouch.fbclid as string) || null,
+        gclid: (lastTouch.gclid as string) || (firstTouch.gclid as string) || null,
+        utm_source: (lastTouch.utm_source as string) || (firstTouch.utm_source as string) || null,
+        utm_campaign: (lastTouch.utm_campaign as string) || (firstTouch.utm_campaign as string) || null,
+      },
+    }
+  })
 
   return NextResponse.json({
     success: true,

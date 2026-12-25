@@ -27,10 +27,18 @@ async function handleBootstrap(req: NextRequest) {
   }
 
   try {
-    // 1. Direct PG pool execution of DDL (supports multi-statement raw SQL)
-    console.log('🚀 Executing SCHEMA DDL against Cloud SQL...')
-    await executeRawSql(SCHEMA_DDL)
+    // 1. Execute MySQL DDL statements sequentially (MySQL/Prisma does not allow multi-statement in one prepared call)
+    console.log('🚀 Executing MySQL SCHEMA DDL...')
+    const statements = SCHEMA_DDL.split(/;\s*\r?\n/)
+      .map((s) => s.trim())
+      .filter((s) => s.length > 0 && !s.startsWith('--'))
+    let executed = 0
+    for (const stmt of statements) {
+      await executeRawSql(stmt)
+      executed += 1
+    }
     results.ddlSuccess = true
+    results.statementsExecuted = executed
 
     // 2. Seed basic practitioners if empty
     const practitionerCount = await prisma.practitionerProfile.count()

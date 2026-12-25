@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
+import { trackPortalAction } from '@/lib/tracking/meta-pixel'
 
 type Phase = 'arrive' | 'practice' | 'reflect' | 'complete'
 
@@ -179,6 +180,15 @@ export default function DoseRitual({ dose }: DoseRitualProps) {
       setFocus(false)
       stopTimer()
       stopAudio()
+      trackPortalAction({
+        workspace: 'client_sanctuary',
+        action: 'daily_dose_completed',
+        category: 'daily_dose',
+        label: dose.title,
+        customEventName: 'SanctuaryDailyDoseCompleted',
+        upgradeClarity: true,
+        metadata: { doseId: dose.id, frequencyHz },
+      })
     } catch {
       setError('Could not save. Try again when ready.')
     } finally {

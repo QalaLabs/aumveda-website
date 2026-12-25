@@ -26,14 +26,33 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    await prisma.event.create({
-      data: {
-        userId: session.user.id,
-        eventName: 'package.upgrade.interest',
-        payload: { packageType: parsed.data.packageType },
-        source: 'server',
-      },
-    })
+    const clientIp = req.headers.get('x-forwarded-for')?.split(',')[0].trim() || null
+    const userAgent = req.headers.get('user-agent') || null
+    await Promise.all([
+      prisma.event.create({
+        data: {
+          userId: session.user.id,
+          eventName: 'package.upgrade.interest',
+          payload: { packageType: parsed.data.packageType },
+          ipAddress: clientIp,
+          userAgent,
+          source: 'server',
+        },
+      }),
+      prisma.lead.create({
+        data: {
+          leadType: 'package_upgrade',
+          status: 'submitted',
+          name: session.user.name ?? null,
+          email: session.user.email ?? null,
+          goal: parsed.data.packageType,
+          source: 'dashboard_packages',
+          convertedUserId: session.user.id,
+          ipAddress: clientIp,
+          userAgent,
+        },
+      }),
+    ])
     return NextResponse.json({ ok: true })
   } catch (e) {
     console.error('PACKAGE UPGRADE INTEREST ERROR:', e)

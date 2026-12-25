@@ -12,7 +12,7 @@ const ARCHITECTS = [
     id: 'sejal',
     name: "Dr. Sejal Jain",
     role: "Subconscious Architect",
-    image: "https://images.unsplash.com/photo-1559839734-2b71f1536780?auto=format&fit=crop&q=80&w=1000",
+    image: "/marketing/founders.jpg",
     philosophy: "The mind is not a mystery to be solved, but a system to be re-architected. True evolution begins where the conscious effort ends.",
     modalities: ["Clinical CBT", "Deep-State Hypnosis", "Bioresonance", "Neuro-Linguistic Programming"],
     approach: "Dr. Sejal utilizes a high-precision synthesis of clinical psychology and subconscious rewiring. She identifies the 'legacy code' of childhood trauma and societal conditioning, replacing it with optimized neural frameworks.",
@@ -37,7 +37,7 @@ const Visionaries = () => {
 
   return (
     <div className="min-h-screen bg-white">
-      <main className="pt-32 pb-24 space-y-32">
+      <div className="pt-32 pb-24 space-y-32">
         {/* Hero Section */}
         <section className="max-w-7xl mx-auto px-6">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
@@ -153,7 +153,7 @@ const Visionaries = () => {
             </div>
           </div>
         </section>
-      </main>
+      </div>
 
       <ArchitectModal
         architect={selectedArchitect}

@@ -43,7 +43,7 @@ export const authOptions: NextAuthOptions = {
           pass: process.env.EMAIL_SERVER_PASSWORD,
         },
       },
-      from: process.env.EMAIL_FROM || 'noreply@aumveda.com',
+      from: process.env.EMAIL_FROM || 'noreply@aumveda.co',
     }),
 
     CredentialsProvider({
@@ -90,8 +90,9 @@ export const authOptions: NextAuthOptions = {
               console.warn('Prisma DB query failed during OTP check, falling back:', dbErr)
             }
 
-            // In dev mode or DEV_BYPASS, allow OTP verification
-            if ((!user || !user.otpCode) && (process.env.NODE_ENV !== 'production' || process.env.DEV_BYPASS === 'true')) {
+            // Only allow demo fallback when DEV_BYPASS is explicitly enabled in non-production
+            // and no real database user exists for that email.
+            if (!user && process.env.NODE_ENV !== 'production' && process.env.DEV_BYPASS === 'true') {
               if (email.includes('coach') || email.includes('practitioner')) {
                 return {
                   id: user?.id || 'dev-coach-id',
@@ -184,57 +185,6 @@ export const authOptions: NextAuthOptions = {
             }
           }
 
-          // ─── DEMO / TESTING ONE-CLICK ACTION ──────────────────────
-          if (credentials.action === 'demo') {
-            const isCoach = email.includes('coach') || email.includes('practitioner')
-            const isAdmin = email.includes('admin')
-            let dbUser: any = null
-            try {
-              dbUser = await prisma.user.findUnique({
-                where: { email },
-                select: { id: true, email: true, name: true, image: true, role: true },
-              })
-            } catch {
-              // DB unreachable — use synthetic demo user
-            }
-
-            if (dbUser) {
-              return {
-                id: dbUser.id,
-                email: dbUser.email,
-                name: dbUser.name,
-                image: dbUser.image,
-                role: (isCoach ? 'practitioner' : isAdmin ? 'admin' : dbUser.role === 'user' ? 'client' : dbUser.role) as UserRole,
-              }
-            }
-
-            if (isCoach) {
-              return {
-                id: 'dev-coach-id',
-                email,
-                name: 'Dr. Kabir Veda (Coach)',
-                image: null,
-                role: 'practitioner' as UserRole,
-              }
-            }
-            if (isAdmin) {
-              return {
-                id: 'dev-admin-id',
-                email,
-                name: 'Aumveda Admin',
-                image: null,
-                role: 'admin' as UserRole,
-              }
-            }
-            return {
-              id: 'dev-client-id',
-              email,
-              name: 'Aria Sharma (Client)',
-              image: null,
-              role: 'client' as UserRole,
-            }
-          }
-
           // ─── PASSWORD ACTION ──────────────────────────────────────
           if (!credentials.password) {
             throw new Error('Missing password')
@@ -258,8 +208,9 @@ export const authOptions: NextAuthOptions = {
             console.warn('Prisma DB query skipped/failed, checking dev mode fallback:', dbErr)
           }
 
-          // In dev mode or DEV_BYPASS, allow instant login with demo accounts
-          if ((!user || !user.passwordHash) && (process.env.NODE_ENV !== 'production' || process.env.DEV_BYPASS === 'true')) {
+          // Only allow demo fallback when DEV_BYPASS is explicitly enabled in non-production
+          // and no real database user exists for that email.
+          if (!user && process.env.NODE_ENV !== 'production' && process.env.DEV_BYPASS === 'true') {
             if (email.includes('coach') || email.includes('practitioner')) {
               return {
                 id: user?.id || 'dev-coach-id',
@@ -499,6 +450,25 @@ export const authOptions: NextAuthOptions = {
   },
 
   events: {
+    async signIn({ user }) {
+      if (!user?.id) return
+      try {
+        const { headers, cookies } = await import('next/headers')
+        const { extractClientIp, recordUserDevice, backfillAnonymousJourney } = await import('@/lib/analytics/identity')
+        const h = await headers()
+        const c = await cookies()
+        const clientIp = extractClientIp(h)
+        const userAgent = h.get('user-agent')
+        const anonId = c.get('aumveda_anon_id')?.value ?? null
+
+        await Promise.all([
+          recordUserDevice(user.id, clientIp, userAgent),
+          backfillAnonymousJourney(user.id, anonId, clientIp),
+        ])
+      } catch (err) {
+        console.warn('SIGNIN DEVICE/BACKFILL WARNING:', err)
+      }
+    },
     async createUser({ user }) {
       try {
         await prisma.event.create({

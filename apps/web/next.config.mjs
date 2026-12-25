@@ -68,18 +68,18 @@ const nextConfig = {
             key: 'Content-Security-Policy',
             value: [
               "default-src 'self'",
-              // Google Places, Calendly widget, GTM/GA — needed by Portal Steps 6 & 8.
-              "script-src 'self' 'unsafe-inline' 'unsafe-eval' *.googletagmanager.com *.google-analytics.com maps.googleapis.com *.gstatic.com assets.calendly.com",
+              // Google Places, Calendly widget, GTM/GA4/Google Ads, Meta Pixel, Mux — needed by Portal, Ad Tracking & Reels.
+              "script-src 'self' 'unsafe-inline' 'unsafe-eval' *.googletagmanager.com *.google-analytics.com *.googleadservices.com *.doubleclick.net connect.facebook.net maps.googleapis.com *.gstatic.com assets.calendly.com *.mux.com",
               "style-src 'self' 'unsafe-inline' fonts.googleapis.com assets.calendly.com",
               "font-src 'self' fonts.gstatic.com assets.calendly.com",
-              "img-src 'self' data: blob: *.r2.cloudflarestorage.com assets.aumveda.co assets.aumveda.com lh3.googleusercontent.com images.unsplash.com *.unsplash.com *.googleusercontent.com maps.gstatic.com *.gstatic.com astrotalk.store *.astrotalk.store",
+              "img-src 'self' data: blob: *.r2.cloudflarestorage.com assets.aumveda.co assets.aumveda.com lh3.googleusercontent.com images.unsplash.com *.unsplash.com *.googleusercontent.com maps.gstatic.com *.gstatic.com astrotalk.store *.astrotalk.store www.facebook.com *.facebook.com *.google-analytics.com *.googletagmanager.com *.googleadservices.com *.doubleclick.net www.google.com image.mux.com",
               // blob: — the homepage's master film (MasterFilm.tsx) is fetched and
               // played from a same-origin-created object URL for reliable scroll-seeking.
-              "media-src 'self' blob: *.r2.cloudflarestorage.com assets.aumveda.co assets.aumveda.com",
-              // Calendly booking embed lives in an iframe from calendly.com.
-              "frame-src 'self' *.youtube.com *.youtube-nocookie.com calendly.com *.calendly.com",
-              // Places autocomplete uses fetch to maps.googleapis.com; Calendly widget posts to calendly.com.
-              "connect-src 'self' *.aumveda.co *.aumveda.com *.google-analytics.com *.supabase.co wss://*.supabase.co maps.googleapis.com *.googleapis.com calendly.com *.calendly.com",
+              "media-src 'self' blob: *.r2.cloudflarestorage.com assets.aumveda.co assets.aumveda.com stream.mux.com",
+              // Calendly booking embed & GTM/Google Ads iframes.
+              "frame-src 'self' *.youtube.com *.youtube-nocookie.com calendly.com *.calendly.com *.googletagmanager.com *.doubleclick.net",
+              // Places autocomplete, Calendly widget, Meta Pixel/CAPI, Google Analytics/Ads, Mux.
+              "connect-src 'self' *.aumveda.co *.aumveda.com *.google-analytics.com *.analytics.google.com *.googletagmanager.com *.googleadservices.com *.doubleclick.net www.facebook.com *.facebook.com connect.facebook.net *.supabase.co wss://*.supabase.co maps.googleapis.com *.googleapis.com calendly.com *.calendly.com *.mux.com",
             ].join('; '),
           },
         ],

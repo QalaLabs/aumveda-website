@@ -97,7 +97,7 @@ function CartDrawer({ isOpen, onClose }: { isOpen: boolean; onClose: () => void 
   }
 
   return (
-    <div className="fixed inset-0 z-50 overflow-hidden">
+    <div className="fixed inset-0 z-[110] overflow-hidden">
       {/* Backdrop */}
       <div
         onClick={onClose}
@@ -118,7 +118,7 @@ function CartDrawer({ isOpen, onClose }: { isOpen: boolean; onClose: () => void 
               </div>
             </div>
 
-            <Button variant="ghost" size="icon" onClick={onClose} className="rounded-lg text-mute hover:text-night hover:bg-stone/50">
+            <Button variant="ghost" size="icon" onClick={onClose} aria-label="Close Sacred Cart" className="rounded-lg text-mute hover:text-night hover:bg-stone/50">
               <X className="w-5 h-5 stroke-[1.5]" />
             </Button>
           </div>
@@ -208,6 +208,7 @@ function CartDrawer({ isOpen, onClose }: { isOpen: boolean; onClose: () => void 
                   <div className="flex items-center gap-1 bg-parchment p-1 rounded-lg border border-stone">
                     <button
                       onClick={() => updateQuantity(item.productId, item.quantity - 1)}
+                      aria-label={`Decrease quantity of ${item.title}`}
                       className="w-5 h-5 rounded bg-card flex items-center justify-center text-mute hover:text-night transition-colors"
                     >
                       <Minus className="w-3 h-3 stroke-[1.5]" />
@@ -215,6 +216,7 @@ function CartDrawer({ isOpen, onClose }: { isOpen: boolean; onClose: () => void 
                     <span className="font-mono text-xs font-medium text-night w-4 text-center tabular-nums">{item.quantity}</span>
                     <button
                       onClick={() => updateQuantity(item.productId, item.quantity + 1)}
+                      aria-label={`Increase quantity of ${item.title}`}
                       className="w-5 h-5 rounded bg-card flex items-center justify-center text-mute hover:text-night transition-colors"
                     >
                       <Plus className="w-3 h-3 stroke-[1.5]" />
@@ -223,6 +225,7 @@ function CartDrawer({ isOpen, onClose }: { isOpen: boolean; onClose: () => void 
 
                   <button
                     onClick={() => removeItem(item.productId)}
+                    aria-label={`Remove ${item.title} from cart`}
                     className="text-mute/60 hover:text-destructive p-1 transition-colors"
                   >
                     <Trash2 className="w-4 h-4 stroke-[1.5]" />

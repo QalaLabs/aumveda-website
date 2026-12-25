@@ -13,7 +13,8 @@
     "seed": "tsx prisma/seed.ts && tsx prisma/seed-products.ts && tsx prisma/seed-courses.ts",
     "seed:reference": "tsx prisma/seed.ts",
     "seed:products": "tsx prisma/seed-products.ts",
-    "seed:courses": "tsx prisma/seed-courses.ts"
+    "seed:courses": "tsx prisma/seed-courses.ts",
+    "seed:cms": "tsx prisma/seed-cms.ts"
   },
   "dependencies": {
     "@prisma/client": "^6.2.1",

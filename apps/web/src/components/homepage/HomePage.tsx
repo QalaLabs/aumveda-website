@@ -17,7 +17,7 @@ const HERBS = "/marketing/herbs.jpg";
 const MEDITATION = "/marketing/meditation.jpg";
 const RITUAL = "/marketing/ritual.jpg";
 const SEJAL =
-  "https://images.unsplash.com/photo-1559839734-2b71f1536780?auto=format&fit=crop&q=80&w=1200";
+  "/marketing/founders.jpg";
 const ARCHANA =
   "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&q=80&w=1200";
 const BLUR =
@@ -875,12 +875,18 @@ function HomeFooter() {
 
         <div className="mt-16 flex flex-col items-start justify-between gap-4 border-t border-[hsl(var(--av-parchment)/0.1)] pt-8 text-[10px] uppercase tracking-[0.26em] text-[hsl(var(--av-parchment)/0.7)] md:flex-row md:items-center">
           <div>© {new Date().getFullYear()} AUMVEDA · Delhi · Jaipur Artisans</div>
-          <div className="flex gap-8">
+          <div className="flex flex-wrap gap-6">
             <Link href="/privacy-policy" className="inline-flex min-h-[44px] items-center transition-colors hover:text-[hsl(var(--av-parchment))]">
               Privacy
             </Link>
             <Link href="/terms-of-service" className="inline-flex min-h-[44px] items-center transition-colors hover:text-[hsl(var(--av-parchment))]">
               Terms
+            </Link>
+            <Link href="/refund-policy" className="inline-flex min-h-[44px] items-center transition-colors hover:text-[hsl(var(--av-parchment))]">
+              Refunds
+            </Link>
+            <Link href="/shipping-policy" className="inline-flex min-h-[44px] items-center transition-colors hover:text-[hsl(var(--av-parchment))]">
+              Shipping
             </Link>
             <Link href="/sitemap" className="inline-flex min-h-[44px] items-center transition-colors hover:text-[hsl(var(--av-parchment))]">
               Sitemap
@@ -919,7 +925,7 @@ export default function HomePage() {
       <ScrollProvider rootRef={rootRef}>
         <FloatingNav />
         <SectionRail />
-        <main className="relative z-10 text-[hsl(var(--av-parchment))]">
+        <div className="relative z-10 text-[hsl(var(--av-parchment))]">
           <HeroSection />
           <FounderStorySection />
           <PhilosophySection />
@@ -932,7 +938,7 @@ export default function HomePage() {
           <TestimonialsSection />
           <InsightsSection />
           <HomeFooter />
-        </main>
+        </div>
       </ScrollProvider>
     </>
   );

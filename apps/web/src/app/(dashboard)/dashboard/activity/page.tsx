@@ -20,11 +20,12 @@ export default function ActivityPage() {
   const [selectedEvent, setSelectedEvent] = useState<any | null>(null)
   const [showBackToTop, setShowBackToTop] = useState(false)
 
-  const fetchEvents = useCallback(async (isLoadMore = false) => {
+  const fetchEvents = useCallback(async (isLoadMore = false, cursorOverride?: string | null) => {
     if (isLoadMore) setLoadingMore(true)
     else setLoading(true)
     try {
-      const cursorParam = isLoadMore && nextCursor ? `&cursor=${nextCursor}` : ''
+      const activeCursor = isLoadMore ? (cursorOverride ?? nextCursor) : null
+      const cursorParam = activeCursor ? `&cursor=${activeCursor}` : ''
       const typeParam = activeType !== 'all' ? `&type=${activeType}` : ''
       const res = await fetch(`/api/events?limit=15${typeParam}${cursorParam}`)
       const data = await res.json()
@@ -41,7 +42,11 @@ export default function ActivityPage() {
     }
   }, [activeType, nextCursor])
 
-  useEffect(() => { fetchEvents() }, [activeType])
+  useEffect(() => {
+    setNextCursor(null)
+    fetchEvents(false, null)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeType])
 
   useEffect(() => {
     const handleScroll = () => setShowBackToTop(window.scrollY > 500)

@@ -50,26 +50,26 @@ export function FloatingNav() {
 
       {/* Main Luxury Header */}
       <header
-        className={`fixed inset-x-0 top-0 z-40 flex items-center justify-between px-6 py-4 md:px-12 transition-all duration-500 ${
+        className={`fixed inset-x-0 top-0 z-40 flex items-center justify-between gap-2 px-3 py-3 sm:px-6 sm:py-4 md:px-12 transition-all duration-500 ${
           scrolled
-            ? "bg-[hsl(var(--av-ink)/0.82)] backdrop-blur-lg border-b border-[hsl(var(--av-parchment)/0.08)] py-3.5 shadow-2xl"
+            ? "bg-[hsl(var(--av-ink)/0.82)] backdrop-blur-lg border-b border-[hsl(var(--av-parchment)/0.08)] sm:py-3.5 shadow-2xl"
             : "bg-transparent"
         }`}
       >
         <Link
           href="#top"
-          className="flex items-center gap-3 text-[hsl(var(--av-parchment))] group"
+          className="flex items-center gap-2 sm:gap-3 text-[hsl(var(--av-parchment))] group shrink-0"
         >
           <span className="grid h-8 w-8 place-items-center rounded-full border border-[hsl(var(--av-gold)/0.4)] bg-[hsl(var(--av-night)/0.6)] text-[13px] font-serif text-[hsl(var(--av-gold))] transition-all group-hover:border-[hsl(var(--av-gold))] group-hover:shadow-[0_0_12px_rgba(201,168,76,0.3)]">
             ॐ
           </span>
-          <span className="font-serif text-lg md:text-xl tracking-[0.14em] text-[hsl(var(--av-parchment))] font-light">
+          <span className="font-serif text-base sm:text-lg md:text-xl tracking-[0.12em] sm:tracking-[0.14em] text-[hsl(var(--av-parchment))] font-light">
             AUMVEDA
           </span>
         </Link>
 
         {/* Center Navigation Links for Desktop */}
-        <nav className="hidden lg:flex items-center gap-7 text-[11px] uppercase tracking-[0.22em] text-[hsl(var(--av-parchment)/0.65)]">
+        <nav className="hidden lg:flex items-center gap-6 text-[11px] uppercase tracking-[0.22em] text-[hsl(var(--av-parchment)/0.65)]">
           <Link href="#origin" className="transition-colors hover:text-[hsl(var(--av-gold-soft))]">
             Origin
           </Link>
@@ -79,14 +79,14 @@ export function FloatingNav() {
           <Link href="#dose" className="transition-colors hover:text-[hsl(var(--av-gold-soft))]">
             Daily Dose
           </Link>
-          <Link href="#journey" className="transition-colors hover:text-[hsl(var(--av-gold-soft))]">
-            Journey
-          </Link>
-          <Link href="#healers" className="transition-colors hover:text-[hsl(var(--av-gold-soft))]">
-            Healers
-          </Link>
           <Link href="#services" className="transition-colors hover:text-[hsl(var(--av-gold-soft))]">
             Services
+          </Link>
+          <Link href="/retreat/mussoorie/26-jan" className="transition-colors hover:text-[hsl(var(--av-gold-soft))]">
+            Retreats
+          </Link>
+          <Link href="/tools" className="transition-colors hover:text-[hsl(var(--av-gold-soft))]">
+            Tools
           </Link>
           <Link href="#crystals" className="transition-colors hover:text-[hsl(var(--av-gold-soft))]">
             Shop
@@ -94,13 +94,13 @@ export function FloatingNav() {
         </nav>
 
         {/* Action CTAs */}
-        <div className="flex items-center gap-4 md:gap-6">
+        <div className="flex items-center gap-1.5 sm:gap-4 md:gap-6 shrink-0">
           {/* Cart Trigger */}
           <button
             type="button"
             onClick={openCart}
             aria-label={`Open Sacred Cart, ${totalItems} items`}
-            className="relative min-h-[44px] min-w-[44px] p-2.5 rounded-full text-[hsl(var(--av-parchment))] hover:text-[hsl(var(--av-gold-soft))] hover:bg-white/10 transition-all duration-200 cursor-pointer flex items-center justify-center"
+            className="relative min-h-[44px] min-w-[44px] p-2 sm:p-2.5 rounded-full text-[hsl(var(--av-parchment))] hover:text-[hsl(var(--av-gold-soft))] hover:bg-white/10 transition-all duration-200 cursor-pointer flex items-center justify-center"
           >
             <ShoppingBag className="w-4 h-4" />
             {totalItems > 0 && (
@@ -112,13 +112,13 @@ export function FloatingNav() {
 
           <Link
             href="/auth/login?portal=client"
-            className="inline-flex min-h-[44px] items-center px-2 text-[11px] uppercase tracking-[0.22em] text-[hsl(var(--av-parchment)/0.75)] transition-colors hover:text-[hsl(var(--av-parchment))]"
+            className="inline-flex min-h-[44px] items-center whitespace-nowrap px-1.5 sm:px-2 text-[10px] sm:text-[11px] uppercase tracking-[0.14em] sm:tracking-[0.22em] text-[hsl(var(--av-parchment)/0.75)] transition-colors hover:text-[hsl(var(--av-parchment))]"
           >
             Sign In
           </Link>
           <Link
             href="/step-1"
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[hsl(var(--av-gold)/0.5)] bg-[hsl(var(--av-gold)/0.12)] px-5 py-2.5 text-[10px] uppercase tracking-[0.26em] text-[hsl(var(--av-gold-soft))] backdrop-blur-sm transition-all duration-300 hover:border-[hsl(var(--av-gold))] hover:bg-[hsl(var(--av-gold))] hover:text-[hsl(var(--av-ink))] shadow-sm"
+            className="inline-flex min-h-[40px] sm:min-h-[44px] items-center gap-1.5 sm:gap-2 whitespace-nowrap rounded-full border border-[hsl(var(--av-gold)/0.5)] bg-[hsl(var(--av-gold)/0.12)] px-3 py-2 sm:px-5 sm:py-2.5 text-[10px] uppercase tracking-[0.18em] sm:tracking-[0.26em] text-[hsl(var(--av-gold-soft))] backdrop-blur-sm transition-all duration-300 hover:border-[hsl(var(--av-gold))] hover:bg-[hsl(var(--av-gold))] hover:text-[hsl(var(--av-ink))] shadow-sm"
           >
             <span>Begin</span>
             <span aria-hidden="true">&rarr;</span>

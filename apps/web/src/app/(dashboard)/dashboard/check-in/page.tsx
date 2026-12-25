@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import Topbar from '../../_components/Topbar'
+import { trackPortalAction } from '@/lib/tracking/meta-pixel'
 
 const EMOTION_OPTIONS = [
   'calm',
@@ -131,6 +132,14 @@ export default function CheckInPage() {
       setStreakDays(data.streakDays ?? streakDays)
       if (complete || data.checkIn?.completedAt) setCompleted(true)
       setSavedMsg(complete ? 'Check-in complete. Softly done.' : 'Draft saved.')
+      trackPortalAction({
+        workspace: 'client_sanctuary',
+        action: complete ? 'check_in_completed' : 'check_in_draft_saved',
+        category: 'check_in',
+        label: form.emotions.join(',') || 'daily_check_in',
+        customEventName: complete ? 'SanctuaryCheckInCompleted' : 'SanctuaryCheckInDraft',
+        upgradeClarity: complete,
+      })
     } catch {
       setError('Could not save. Try again.')
     } finally {

@@ -33,6 +33,8 @@ const putBodySchema = z.object({
   status: z.string().optional(),
   paymentStatus: z.string().optional(),
   trackingNumber: z.string().optional(),
+  shippingCarrier: z.string().optional(),
+  fulfillmentNote: z.string().max(1000).optional(),
 })
 
 export async function GET(
@@ -81,6 +83,9 @@ export async function GET(
         paymentMeta: order.paymentMeta,
         shippingAddress: order.shippingAddress,
         trackingNumber: order.trackingNumber,
+        shippingCarrier: order.shippingCarrier,
+        shippedAt: order.shippedAt,
+        deliveredAt: order.deliveredAt,
         createdAt: order.createdAt,
         updatedAt: order.updatedAt,
         items: order.items,
@@ -156,6 +161,16 @@ export async function PUT(
     if (parsed.data.trackingNumber !== undefined) {
       updateData.trackingNumber = parsed.data.trackingNumber
     }
+    if (parsed.data.shippingCarrier !== undefined) {
+      updateData.shippingCarrier = parsed.data.shippingCarrier
+    }
+    if (parsed.data.status === 'SHIPPED') {
+      updateData.shippedAt = new Date()
+      updateData.fulfilledBy = session.user.id
+    } else if (parsed.data.status === 'DELIVERED') {
+      updateData.deliveredAt = new Date()
+      updateData.fulfilledBy = session.user.id
+    }
 
     if (Object.keys(updateData).length === 0) {
       return NextResponse.json({ error: 'No valid fields to update' }, { status: 400 })
@@ -169,6 +184,43 @@ export async function PUT(
         user: { select: { id: true, name: true, email: true } },
       },
     })
+
+    // Record fulfillment audit log & CRM notification log
+    await prisma.orderFulfillmentLog
+      .create({
+        data: {
+          orderId,
+          stage: updated.status,
+          carrier: updated.shippingCarrier,
+          trackingNumber: updated.trackingNumber,
+          note: parsed.data.fulfillmentNote ?? null,
+          updatedBy: session.user.id,
+        },
+      })
+      .catch(() => null)
+
+    if ((parsed.data.status === 'SHIPPED' || parsed.data.status === 'DELIVERED') && (updated.customerEmail || updated.customerPhone)) {
+      await prisma.crmMessageLog
+        .create({
+          data: {
+            userId: updated.userId,
+            orderId: updated.id,
+            channel: updated.customerPhone ? 'whatsapp' : 'email',
+            recipient: updated.customerPhone || updated.customerEmail || '',
+            subject: `Order #${updated.id} ${updated.status}`,
+            body: `Your AUMVEDA order #${updated.id} is now ${updated.status}.${updated.trackingNumber ? ` Tracking: ${updated.trackingNumber}` : ''}`,
+            templateKey: `order_${updated.status.toLowerCase()}`,
+            status: 'queued',
+            sentBy: session.user.id,
+          },
+        })
+        .catch(() => null)
+    }
+
+    if (updated.userId && parsed.data.paymentStatus) {
+      const { rebuildUserLifecycleAndLtv } = await import('@/lib/analytics/ltv-engine')
+      await rebuildUserLifecycleAndLtv(updated.userId).catch(() => null)
+    }
 
     return NextResponse.json({
       success: true,

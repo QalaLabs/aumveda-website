@@ -3,6 +3,10 @@
 import { Suspense, useEffect, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
 import Link from 'next/link'
+import {
+  consumePendingMetaOrder,
+  trackMetaPurchase,
+} from '@/lib/tracking/meta-pixel'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
@@ -21,9 +25,29 @@ import {
 
 function ConfirmationContent() {
   const searchParams = useSearchParams()
-  const orderId = searchParams?.get('orderId')
+  const orderId = searchParams?.get('orderId') || searchParams?.get('txnid')
+  const statusParam = (searchParams?.get('status') || '').toLowerCase()
   const simulated = searchParams?.get('simulated') === 'true'
   const isCod = searchParams?.get('method') === 'cod'
+
+  useEffect(() => {
+    if (statusParam === 'failed' || statusParam === 'cancelled') return
+    const pending = consumePendingMetaOrder(orderId)
+    const resolvedOrderId =
+      pending?.orderNumber || pending?.orderId || orderId || `AUM-${Date.now()}`
+
+    trackMetaPurchase({
+      orderId: resolvedOrderId,
+      value: pending?.value ?? 0,
+      currency: pending?.currency || 'INR',
+      contentIds: pending?.contentIds,
+      contentType: 'product',
+      contents: pending?.contents,
+      numItems: pending?.numItems,
+      paymentMethod: pending?.paymentMethod || (isCod ? 'COD' : 'EASEBUZZ'),
+      customEventName: 'AumvedaPurchase',
+    })
+  }, [orderId, statusParam, isCod])
 
   return (
     <div className="min-h-screen bg-stone-50/40 pt-32 pb-24">

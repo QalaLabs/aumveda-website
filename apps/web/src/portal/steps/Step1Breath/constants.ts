@@ -35,7 +35,7 @@ export const COMPLETION_TEXT = "Good. You're here. Fully."
 export const CTA_TEXT = 'Begin Your Journey →'
 
 export const AUDIO = {
-  ambientSrc: '/audio/portal-ambient.mp3',
+  ambientSrc: '/audio/solfeggio/528hz.mp3',
   localStorageKey: 'aumveda_portal_muted',
   fadeInMs: 2000,
   fadeOutMs: 1000,

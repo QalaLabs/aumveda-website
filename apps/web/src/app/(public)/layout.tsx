@@ -205,6 +205,12 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
                 <Link href="/services" className="hover:text-[hsl(var(--av-gold-soft))]">
                   Services
                 </Link>
+                <Link href="/retreat/mussoorie/26-jan" className="hover:text-[hsl(var(--av-gold-soft))]">
+                  Retreats
+                </Link>
+                <Link href="/tools" className="hover:text-[hsl(var(--av-gold-soft))]">
+                  Tools
+                </Link>
                 <Link href="/programs" className="hover:text-[hsl(var(--av-gold-soft))]">
                   Programmes
                 </Link>

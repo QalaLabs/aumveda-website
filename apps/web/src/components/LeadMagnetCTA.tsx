@@ -5,6 +5,8 @@ import Link from 'next/link'
 import { Sparkles, ArrowRight, CheckCircle2, Calendar, ShoppingBag } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
+import { trackMetaLead } from '@/lib/tracking/meta-pixel'
+import { useLeadDraft } from '@/hooks/useLeadDraft'
 
 interface LeadMagnetCTAProps {
   tool: string
@@ -30,6 +32,13 @@ export default function LeadMagnetCTA({ tool, result, title, subtitle, theme = '
   const [done, setDone] = useState(false)
   const [error, setError] = useState('')
 
+  const { draftId, clearDraft } = useLeadDraft({
+    enabled: !done,
+    tool,
+    source: 'lead_magnet_cta',
+    data: { name, email, phone, goal, result },
+  })
+
   const isDark = theme === 'dark'
   const isAmber = theme === 'amber'
 
@@ -38,12 +47,36 @@ export default function LeadMagnetCTA({ tool, result, title, subtitle, theme = '
     setError('')
     setLoading(true)
     try {
+      const meta = trackMetaLead({
+        leadSource: 'lead_magnet_cta',
+        tool,
+        goal,
+        result,
+        contentName: result || tool,
+        contentCategory: goal,
+        customEventName: 'LeadMagnetSubmitted',
+      })
       const res = await fetch('/api/leads', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, email, phone, goal, tool, result, source: 'lead_magnet_cta' }),
+        body: JSON.stringify({
+          name,
+          email,
+          phone,
+          goal,
+          tool,
+          result,
+          source: 'lead_magnet_cta',
+          draftId,
+          eventId: meta.eventId,
+          customEventId: meta.customEventId,
+          fbp: meta.fbp,
+          fbc: meta.fbc,
+          eventSourceUrl: meta.eventSourceUrl,
+        }),
       })
       if (!res.ok) throw new Error('Failed')
+      clearDraft()
       setDone(true)
     } catch {
       setError('Something went wrong. Please try again.')

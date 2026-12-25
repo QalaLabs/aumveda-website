@@ -6,6 +6,7 @@ import { Sun, CloudSun, Moon, Sparkles, Info } from 'lucide-react'
 import RoutineItem from '@/components/RoutineItem'
 import { showError, showSuccess } from '@/utils/toast'
 import Topbar from '../../_components/Topbar'
+import { trackPortalAction } from '@/lib/tracking/meta-pixel'
 
 type RoutineEntry = {
   id: string
@@ -49,6 +50,13 @@ export default function RoutinePage() {
         body: JSON.stringify({ routineItemId: id, completed: nextCompleted }),
       })
       if (!res.ok) throw new Error('Save failed')
+      trackPortalAction({
+        workspace: 'client_sanctuary',
+        action: nextCompleted ? 'routine_completed' : 'routine_unchecked',
+        category: 'dinacharya_routine',
+        label: target.title,
+        customEventName: 'SanctuaryRoutineToggled',
+      })
     } catch {
       setItems((prev) => prev.map((i) => (i.id === id ? { ...i, completed: !nextCompleted } : i)))
       showError('Could not save completion.')

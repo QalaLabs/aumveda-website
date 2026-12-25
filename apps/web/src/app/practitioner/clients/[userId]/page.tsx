@@ -2,9 +2,9 @@
 
 import { useState, useEffect, use } from 'react'
 import Link from 'next/link'
-import { ArrowLeft, BookOpen, CheckCircle2, Heart, Sparkles, Sun, FileText, Sliders } from 'lucide-react'
+import { ArrowLeft, BookOpen, CheckCircle2, Heart, Sparkles, Sun, FileText, Sliders, Activity } from 'lucide-react'
 
-type Tab = 'checkins' | 'journals' | 'homework' | 'completions' | 'portal'
+type Tab = 'checkins' | 'journals' | 'homework' | 'completions' | 'portal' | 'events'
 
 export default function PractitionerClientDetailPage({
   params,
@@ -54,6 +54,9 @@ export default function PractitionerClientDetailPage({
     routineCompletions = [],
     lessonReflections = [],
     bookings = [],
+    eventLog = [],
+    sessions = [],
+    devices = [],
   } = data
 
   const tabs: { id: Tab; label: string; count: number; icon: any }[] = [
@@ -67,6 +70,7 @@ export default function PractitionerClientDetailPage({
       icon: Sun,
     },
     { id: 'portal', label: 'Portal & Bookings', count: bookings.length, icon: Sparkles },
+    { id: 'events', label: 'Event Log & Attribution', count: eventLog.length, icon: Activity },
   ]
 
   return (
@@ -334,6 +338,86 @@ export default function PractitionerClientDetailPage({
               </div>
             ))}
             {bookings.length === 0 && <p className="text-white/30 text-xs">No bookings yet.</p>}
+          </div>
+        </div>
+      )}
+
+      {/* EVENT LOG & ATTRIBUTION */}
+      {tab === 'events' && (
+        <div className="space-y-6">
+          {(devices.length > 0 || sessions.length > 0) && (
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              <div className="bg-white/5 rounded-2xl p-4 border border-white/10 space-y-2">
+                <h3 className="text-xs uppercase tracking-widest text-[#C9A84C] font-semibold">
+                  Known Devices ({devices.length})
+                </h3>
+                {devices.map((d: any) => (
+                  <div key={d.id} className="text-xs flex justify-between border-b border-white/5 pb-1.5">
+                    <span className="text-white/80">{d.deviceName || `${d.browser} on ${d.os}`}</span>
+                    <span className="text-white/40 font-mono">
+                      {d.lastIpAddress || '—'} · {d.loginCount}x
+                    </span>
+                  </div>
+                ))}
+                {devices.length === 0 && <p className="text-white/30 text-xs">No devices recorded.</p>}
+              </div>
+
+              <div className="bg-white/5 rounded-2xl p-4 border border-white/10 space-y-2">
+                <h3 className="text-xs uppercase tracking-widest text-[#C9A84C] font-semibold">
+                  Recent Sessions ({sessions.length})
+                </h3>
+                {sessions.slice(0, 5).map((s: any) => (
+                  <div key={s.id} className="text-xs flex justify-between border-b border-white/5 pb-1.5">
+                    <span className="text-white/80">
+                      {[s.city, s.country].filter(Boolean).join(', ') || s.ipAddress || 'Unknown'} · {s.landingPath || '/'}
+                    </span>
+                    <span className="text-white/40 font-mono">
+                      {s.pageViewsCount}pv / {s.eventsCount}ev
+                    </span>
+                  </div>
+                ))}
+                {sessions.length === 0 && <p className="text-white/30 text-xs">No sessions recorded.</p>}
+              </div>
+            </div>
+          )}
+
+          <div className="space-y-3">
+          {eventLog.map((ev: any) => {
+            const p = (ev.payload || {}) as Record<string, any>
+            const dev = (p.device || {}) as Record<string, any>
+            const loc = (p.location || {}) as Record<string, any>
+            const touch = (p.lastTouch || p.firstTouch || {}) as Record<string, any>
+            const locStr = [loc.city, loc.region, loc.country].filter(Boolean).join(', ')
+            const devStr = [dev.deviceType, dev.os, dev.browser].filter(Boolean).join(' · ')
+            return (
+              <div key={ev.id} className="bg-white/5 rounded-2xl p-4 border border-white/10 space-y-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <span className="text-white font-semibold text-sm">{ev.eventName}</span>
+                    {p.roleUserId && (
+                      <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#C9A84C]/15 text-[#C9A84C] font-mono">
+                        {p.roleUserId}
+                      </span>
+                    )}
+                  </div>
+                  <span className="text-[11px] text-white/40 font-mono">
+                    {p.localDate || new Date(ev.createdAt).toISOString().slice(0, 10)} · {new Date(ev.createdAt).toLocaleTimeString()}
+                  </span>
+                </div>
+                <div className="flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-white/50">
+                  {devStr && <span>Device: {devStr}</span>}
+                  {p.madid && <span className="font-mono">MADID: {p.madid}</span>}
+                  {(locStr || ev.ipAddress) && <span>Location: {locStr || ev.ipAddress}</span>}
+                  {touch.fbclid && <span className="font-mono text-sky-300">fbclid: {touch.fbclid}</span>}
+                  {touch.gclid && <span className="font-mono text-emerald-300">gclid: {touch.gclid}</span>}
+                  {touch.utm_source && <span>UTM: {touch.utm_source}{touch.utm_campaign ? ` / ${touch.utm_campaign}` : ''}</span>}
+                </div>
+              </div>
+            )
+          })}
+          {eventLog.length === 0 && (
+            <p className="text-white/30 text-xs">No tracked events recorded for this user yet.</p>
+          )}
           </div>
         </div>
       )}

@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useRef, Suspense } from 'react'
+import { useState, useEffect, Suspense } from 'react'
 import { signIn, getSession } from 'next-auth/react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
@@ -37,70 +37,19 @@ function LoginForm() {
   const [error, setError] = useState('')
   const [info, setInfo] = useState('')
   const [loading, setLoading] = useState(false)
-  const [loginMethod, setLoginMethod] = useState<'password' | 'otp'>('password')
+  const [loginMethod, setLoginMethod] = useState<'password' | 'otp'>('otp')
 
   const [otpSent, setOtpSent] = useState(false)
   const [timer, setTimer] = useState(0)
-  const autoLoginTriggered = useRef(false)
 
-  async function autoLoginForPortal(targetPortal: 'client' | 'coach') {
-    setError('')
-    setInfo('')
-    setLoading(true)
-    const emailToUse = targetPortal === 'coach' ? 'coach@aumveda.com' : 'client@aumveda.com'
-
-    try {
-      const result = await signIn('credentials', {
-        email: emailToUse,
-        password: 'demo-password',
-        action: 'demo',
-        redirect: false,
-      })
-
-      if (result?.error) {
-        setError('Auto sign-in failed. Please enter credentials below.')
-      } else {
-        const session = await getSession()
-        const userRole = session?.user?.role
-
-        if (targetPortal === 'coach') {
-          if (userRole === 'practitioner' || userRole === 'admin' || userRole === 'super_admin') {
-            router.push('/practitioner')
-          } else {
-            router.push('/dashboard')
-          }
-        } else {
-          if (callbackUrl) {
-            router.push(callbackUrl)
-          } else {
-            router.push('/dashboard')
-          }
-        }
-      }
-    } catch {
-      setError('An unexpected authentication error occurred.')
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  // Sync state if URL query parameter changes and auto-open during testing phase
+  // Sync portal tab if URL query parameter changes
   useEffect(() => {
     const p = searchParams?.get('portal') || searchParams?.get('role')
     if (p === 'coach' || p === 'practitioner') {
       setPortal('coach')
-      if (!autoLoginTriggered.current) {
-        autoLoginTriggered.current = true
-        autoLoginForPortal('coach')
-      }
     } else if (p === 'client' || p === 'user') {
       setPortal('client')
-      if (!autoLoginTriggered.current) {
-        autoLoginTriggered.current = true
-        autoLoginForPortal('client')
-      }
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams])
 
   useEffect(() => {
@@ -120,7 +69,6 @@ function LoginForm() {
     const currentParams = new URLSearchParams(window.location.search)
     currentParams.set('portal', nextPortal)
     window.history.replaceState(null, '', `?${currentParams.toString()}`)
-    autoLoginForPortal(nextPortal)
   }
 
   async function handleSuccessfulAuth() {
@@ -269,7 +217,6 @@ function LoginForm() {
           >
             <Sparkles className="w-3.5 h-3.5" />
             <span>Client Sanctuary</span>
-            {loading && portal === 'client' && <span className="text-[10px] animate-pulse">Opening…</span>}
           </button>
           <button
             onClick={() => handlePortalSwitch('coach')}
@@ -285,7 +232,6 @@ function LoginForm() {
           >
             <Stethoscope className="w-3.5 h-3.5" />
             <span>Coach Workspace</span>
-            {loading && portal === 'coach' && <span className="text-[10px] animate-pulse">Opening…</span>}
           </button>
         </div>
       </div>
@@ -361,6 +307,23 @@ function LoginForm() {
       >
         <button
           onClick={() => {
+            setLoginMethod('otp')
+            setError('')
+            setInfo('')
+          }}
+          type="button"
+          role="tab"
+          aria-selected={loginMethod === 'otp'}
+          className={`flex-1 h-10 min-h-[40px] font-body text-sm rounded-full transition-colors duration-[var(--duration-ui)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[hsl(var(--av-gold))] ${
+            loginMethod === 'otp'
+              ? 'bg-[hsl(var(--av-night))] text-[hsl(var(--av-gold-soft))]'
+              : 'text-[hsl(var(--av-mute))] hover:text-[hsl(var(--av-night))]'
+          }`}
+        >
+          Email code (OTP)
+        </button>
+        <button
+          onClick={() => {
             setLoginMethod('password')
             setError('')
             setInfo('')
@@ -375,23 +338,6 @@ function LoginForm() {
           }`}
         >
           Password
-        </button>
-        <button
-          onClick={() => {
-            setLoginMethod('otp')
-            setError('')
-            setInfo('')
-          }}
-          type="button"
-          role="tab"
-          aria-selected={loginMethod === 'otp'}
-          className={`flex-1 h-10 min-h-[40px] font-body text-sm rounded-full transition-colors duration-[var(--duration-ui)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[hsl(var(--av-gold))] ${
-            loginMethod === 'otp'
-              ? 'bg-[hsl(var(--av-night))] text-[hsl(var(--av-gold-soft))]'
-              : 'text-[hsl(var(--av-mute))] hover:text-[hsl(var(--av-night))]'
-          }`}
-        >
-          Email code
         </button>
       </div>
 
@@ -447,10 +393,31 @@ function LoginForm() {
 
       {loginMethod === 'otp' && (
         <form onSubmit={handleOTPLogin} className="space-y-5">
+          <p className="font-body text-xs text-[hsl(var(--av-mute))] leading-relaxed">
+            Enter your email to receive a 6-digit verification code. Existing members are signed in
+            automatically; new visitors get an account created on the spot.
+          </p>
           <div>
-            <label className={labelClass} htmlFor="otp-email">
-              {portal === 'coach' ? 'Coach / Practitioner Email' : 'Email'}
-            </label>
+            <div className="flex items-center justify-between mb-1.5">
+              <label className="font-body text-sm text-[hsl(var(--av-ink-text))]" htmlFor="otp-email">
+                {portal === 'coach' ? 'Coach / Practitioner Email' : 'Email'}
+              </label>
+              {otpSent && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOtpSent(false)
+                    setOtpCode('')
+                    setTimer(0)
+                    setInfo('')
+                    setError('')
+                  }}
+                  className="font-body text-xs text-[hsl(var(--av-mute))] hover:text-[hsl(var(--av-night))] underline underline-offset-4"
+                >
+                  Change email
+                </button>
+              )}
+            </div>
             <div className="relative">
               <input
                 id="otp-email"
@@ -500,7 +467,7 @@ function LoginForm() {
                 ? 'Verifying…'
                 : portal === 'coach'
                 ? 'Verify & Enter Coach Portal'
-                : 'Verify & Sign In'}
+                : 'Verify & Continue'}
             </button>
           )}
         </form>

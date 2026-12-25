@@ -3,6 +3,8 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
+import { trackMetaLead } from '@/lib/tracking/meta-pixel'
+import { useLeadDraft } from '@/hooks/useLeadDraft'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Input } from '@/components/ui/input'
@@ -122,6 +124,20 @@ export default function ShopPage() {
   const [notifyEmail, setNotifyEmail] = useState('')
   const [notifyPhone, setNotifyPhone] = useState('')
   const [notifySubmitting, setNotifySubmitting] = useState(false)
+
+  const { draftId: notifyDraftId, clearDraft: clearNotifyDraft } = useLeadDraft({
+    enabled: Boolean(notifyProduct),
+    tool: 'restock_alert',
+    source: 'shop_sold_out_notify',
+    data: {
+      email: notifyEmail,
+      phone: notifyPhone,
+      result: notifyProduct?.title ?? '',
+      metadata: notifyProduct
+        ? { productId: notifyProduct.id, slug: notifyProduct.slug }
+        : undefined,
+    },
+  })
 
   const { addItem, totalItems } = useCart()
   const { openCart } = useCartDrawer()
@@ -277,6 +293,15 @@ export default function ShopPage() {
     if (!notifyProduct) return
     setNotifySubmitting(true)
     try {
+      const meta = trackMetaLead({
+        leadSource: 'shop_sold_out_notify',
+        tool: 'restock_alert',
+        result: notifyProduct.title,
+        contentName: notifyProduct.title,
+        contentCategory: 'restock_alert',
+        customEventName: 'RestockAlertLead',
+        metadata: { productId: notifyProduct.id, slug: notifyProduct.slug },
+      })
       const res = await fetch('/api/leads', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -287,10 +312,17 @@ export default function ShopPage() {
           tool: 'restock_alert',
           result: notifyProduct.title,
           source: 'shop_sold_out_notify',
+          draftId: notifyDraftId,
           metadata: { productId: notifyProduct.id, slug: notifyProduct.slug },
+          eventId: meta.eventId,
+          customEventId: meta.customEventId,
+          fbp: meta.fbp,
+          fbc: meta.fbc,
+          eventSourceUrl: meta.eventSourceUrl,
         }),
       })
       if (!res.ok) throw new Error('Failed')
+      clearNotifyDraft()
       showSuccess(`You're on the restock list for ${notifyProduct.title}!`)
       setNotifyProduct(null)
       setNotifyEmail('')

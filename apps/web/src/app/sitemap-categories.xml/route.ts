@@ -62,7 +62,7 @@ export async function GET() {
   addUrl('/step-1', '0.7', 'monthly')
 
   // Category: Retreats & Events
-  addUrl('/retreat', '0.9', 'weekly', '/marketing/hero.jpg', 'Zindagi Achhi Hai — Mussoorie Wellness Retreat')
+  addUrl('/retreat/mussoorie/26-jan', '0.9', 'weekly', '/marketing/hero.jpg', 'Zindagi Achhi Hai — Mussoorie Wellness Retreat')
   addUrl('/events', '0.8', 'weekly')
 
   // Category: Academy Courses

@@ -142,7 +142,41 @@ console.log('🧪 Starting GTM Server & Telemetry Deduplication Tests...\n')
   console.log('  ✅ Deduplication ID generation passed.')
 }
 
-// ─── Test 6: Dispatch Pipeline Execution Resilience ─────────────────────────
+// ─── Test 6: Meta Lead & Custom Event Mapping ─────────────────────────────────
+{
+  console.log('\n▶ Test 6: Meta CAPI Lead & Custom Event mapping')
+  const leadPayload: ServerEventPayload = {
+    eventName: 'lead_magnet',
+    eventId: 'evt_lead_test_101',
+    user: {
+      email: 'seeker@aumveda.com',
+      phone: '9876543210',
+      fbp: 'fb.1.1700000000.111222',
+    },
+    customData: {
+      leadSource: 'assess_funnel_page',
+      tool: 'neuro_vedic_assessment',
+      goal: 'Nervous System',
+      contentName: 'Neuro-Vedic Protocol',
+      currency: 'INR',
+    },
+  }
+  const metaLead = formatMetaCapiPayload(leadPayload)
+  assert.strictEqual(metaLead.event_name, 'Lead', 'lead_magnet must map to Lead in Meta')
+  assert.strictEqual(metaLead.event_id, 'evt_lead_test_101')
+  assert.strictEqual(metaLead.custom_data?.lead_source, 'assess_funnel_page')
+  assert.strictEqual(metaLead.custom_data?.content_name, 'Neuro-Vedic Protocol')
+
+  const customLead = formatMetaCapiPayload({
+    ...leadPayload,
+    eventName: 'AumvedaLead',
+    eventId: 'evt_clead_test_101',
+  })
+  assert.strictEqual(customLead.event_name, 'AumvedaLead', 'Custom event name must be preserved')
+  console.log('  ✅ Meta Lead & Custom Event mapping passed.')
+}
+
+// ─── Test 7: Dispatch Pipeline Execution Resilience ─────────────────────────
 {
   console.log('\n▶ Test 6: Dispatch Pipeline Execution (Dry run / Mocked fetch)')
   const payload: ServerEventPayload = {

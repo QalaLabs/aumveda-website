@@ -8,10 +8,14 @@ import { Search, Loader2, AlertTriangle, MessageSquare } from 'lucide-react'
 
 interface Lead {
   id: string
-  name: string
-  email: string
-  tool: string
-  source: string
+  leadType?: string
+  status: 'submitted' | 'partial' | 'converted' | string
+  name: string | null
+  email: string | null
+  phone: string | null
+  tool: string | null
+  source: string | null
+  goal: string | null
   createdAt: string
 }
 
@@ -20,6 +24,7 @@ export default function AdminLeadsPage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [search, setSearch] = useState('')
+  const [statusFilter, setStatusFilter] = useState<'all' | 'submitted' | 'partial'>('all')
   const [page, setPage] = useState(1)
   const [totalPages, setTotalPages] = useState(1)
 
@@ -28,6 +33,7 @@ export default function AdminLeadsPage() {
     try {
       const params = new URLSearchParams()
       if (search) params.set('search', search)
+      if (statusFilter !== 'all') params.set('status', statusFilter)
       params.set('page', String(page))
       params.set('limit', '30')
 
@@ -42,7 +48,7 @@ export default function AdminLeadsPage() {
     } finally {
       setLoading(false)
     }
-  }, [search, page])
+  }, [search, statusFilter, page])
 
   useEffect(() => { load() }, [load])
 
@@ -54,9 +60,24 @@ export default function AdminLeadsPage() {
           <p className="text-sm text-slate-500 mt-1">Captured from tool interactions and lead magnets</p>
         </div>
 
-        <div className="relative max-w-md">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-          <Input value={search} onChange={e => { setSearch(e.target.value); setPage(1) }} placeholder="Search by name or email..." className="pl-10" />
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="relative flex-1 max-w-md">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+            <Input value={search} onChange={e => { setSearch(e.target.value); setPage(1) }} placeholder="Search by name, email, or phone..." className="pl-10" />
+          </div>
+          <div className="flex items-center gap-2">
+            {(['all', 'submitted', 'partial'] as const).map((s) => (
+              <Button
+                key={s}
+                size="sm"
+                variant={statusFilter === s ? 'default' : 'outline'}
+                onClick={() => { setStatusFilter(s); setPage(1) }}
+                className="capitalize text-xs"
+              >
+                {s === 'partial' ? 'Partial / Unsubmitted' : s}
+              </Button>
+            ))}
+          </div>
         </div>
 
         {loading ? (
@@ -79,8 +100,10 @@ export default function AdminLeadsPage() {
               <Table>
                 <TableHeader>
                   <TableRow className="bg-slate-50">
+                    <TableHead className="text-[10px] font-bold uppercase tracking-widest">Status</TableHead>
                     <TableHead className="text-[10px] font-bold uppercase tracking-widest">Name</TableHead>
                     <TableHead className="text-[10px] font-bold uppercase tracking-widest">Email</TableHead>
+                    <TableHead className="text-[10px] font-bold uppercase tracking-widest">Phone</TableHead>
                     <TableHead className="text-[10px] font-bold uppercase tracking-widest">Tool</TableHead>
                     <TableHead className="text-[10px] font-bold uppercase tracking-widest">Source</TableHead>
                     <TableHead className="text-[10px] font-bold uppercase tracking-widest">Date</TableHead>
@@ -89,8 +112,20 @@ export default function AdminLeadsPage() {
                 <TableBody>
                   {leads.map(lead => (
                     <TableRow key={lead.id} className="hover:bg-slate-50/50">
-                      <TableCell className="text-sm font-medium text-slate-900">{lead.name}</TableCell>
-                      <TableCell className="text-sm text-slate-600">{lead.email}</TableCell>
+                      <TableCell>
+                        <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
+                          lead.status === 'partial'
+                            ? 'bg-amber-100 text-amber-800'
+                            : lead.status === 'converted'
+                              ? 'bg-indigo-100 text-indigo-800'
+                              : 'bg-emerald-100 text-emerald-800'
+                        }`}>
+                          {lead.status === 'partial' ? 'Partial' : lead.status === 'converted' ? 'Converted' : 'Submitted'}
+                        </span>
+                      </TableCell>
+                      <TableCell className="text-sm font-medium text-slate-900">{lead.name || '—'}</TableCell>
+                      <TableCell className="text-sm text-slate-600">{lead.email || '—'}</TableCell>
+                      <TableCell className="text-sm text-slate-600">{lead.phone || '—'}</TableCell>
                       <TableCell className="text-xs text-slate-500">{lead.tool || '—'}</TableCell>
                       <TableCell className="text-xs text-slate-500">{lead.source || '—'}</TableCell>
                       <TableCell className="text-xs text-slate-500">{new Date(lead.createdAt).toLocaleDateString('en-IN')}</TableCell>
@@ -102,9 +137,18 @@ export default function AdminLeadsPage() {
             <div className="md:hidden divide-y divide-slate-100">
               {leads.map(lead => (
                 <div key={lead.id} className="p-4">
-                  <div className="text-sm font-medium text-slate-900">{lead.name}</div>
-                  <div className="text-xs text-slate-400">{lead.email}</div>
-                  <div className="text-xs text-slate-500 mt-1">{lead.tool} · {lead.source} · {new Date(lead.createdAt).toLocaleDateString('en-IN')}</div>
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="text-sm font-medium text-slate-900">{lead.name || '—'}</div>
+                    <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
+                      lead.status === 'partial'
+                        ? 'bg-amber-100 text-amber-800'
+                        : 'bg-emerald-100 text-emerald-800'
+                    }`}>
+                      {lead.status === 'partial' ? 'Partial' : 'Submitted'}
+                    </span>
+                  </div>
+                  <div className="text-xs text-slate-400">{lead.email || '—'} {lead.phone ? `· ${lead.phone}` : ''}</div>
+                  <div className="text-xs text-slate-500 mt-1">{lead.tool || '—'} · {lead.source || '—'} · {new Date(lead.createdAt).toLocaleDateString('en-IN')}</div>
                 </div>
               ))}
             </div>

@@ -104,6 +104,18 @@ export async function PATCH(req: NextRequest) {
   }
 
   const { prisma } = await import('@aumveda/db')
+  const existing = await prisma.booking.findUnique({
+    where: { id: parsed.data.id },
+    select: { practitioner: true },
+  })
+  if (!existing) {
+    return NextResponse.json({ error: 'Booking not found' }, { status: 404 })
+  }
+  const isClinicWide = session.user.role === 'admin' || session.user.role === 'super_admin'
+  if (!isClinicWide && existing.practitioner !== session.user.role) {
+    return NextResponse.json({ error: 'Forbidden: not your booking' }, { status: 403 })
+  }
+
   const updated = await prisma.booking.update({
     where: { id: parsed.data.id },
     data: {

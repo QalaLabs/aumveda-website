@@ -1,8 +1,10 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import Link from 'next/link'
+import { trackMetaLead, trackMetaViewContent } from '@/lib/tracking/meta-pixel'
+import { useLeadDraft } from '@/hooks/useLeadDraft'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import {
@@ -57,8 +59,20 @@ export default function ProductDetailPage() {
   const [notifyDone, setNotifyDone] = useState(false)
   const [notifyLoading, setNotifyLoading] = useState(false)
 
+  const { draftId: notifyDraftId, clearDraft: clearNotifyDraft } = useLeadDraft({
+    enabled: Boolean(product) && !notifyDone,
+    tool: 'restock_alert',
+    source: 'pdp_sold_out_notify',
+    data: {
+      email: notifyEmail,
+      result: product?.title ?? '',
+      metadata: product ? { productId: product.id, slug: product.slug } : undefined,
+    },
+  })
+
   const { addItem, totalItems } = useCart()
   const { openCart } = useCartDrawer()
+  const viewedSlugRef = useRef<string | null>(null)
 
   useEffect(() => {
     const slug = params?.slug
@@ -68,6 +82,17 @@ export default function ProductDetailPage() {
         if (!res.ok) throw new Error('Not found')
         const data = await res.json()
         setProduct(data.product)
+        if (data.product && viewedSlugRef.current !== data.product.slug) {
+          viewedSlugRef.current = data.product.slug
+          trackMetaViewContent({
+            contentId: String(data.product.id || data.product.slug),
+            contentName: data.product.title,
+            contentType: 'product',
+            value: (data.product.priceCents || 0) / 100,
+            currency: 'INR',
+            category: data.product.productType || 'physical',
+          })
+        }
       })
       .catch(() => router.push('/shop'))
       .finally(() => setLoading(false))
@@ -171,6 +196,15 @@ export default function ProductDetailPage() {
     e.preventDefault()
     setNotifyLoading(true)
     try {
+      const meta = trackMetaLead({
+        leadSource: 'pdp_sold_out_notify',
+        tool: 'restock_alert',
+        result: product.title,
+        contentName: product.title,
+        contentCategory: 'restock_alert',
+        customEventName: 'RestockAlertLead',
+        metadata: { productId: product.id, slug: product.slug },
+      })
       const res = await fetch('/api/leads', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -180,10 +214,17 @@ export default function ProductDetailPage() {
           tool: 'restock_alert',
           result: product.title,
           source: 'pdp_sold_out_notify',
+          draftId: notifyDraftId,
           metadata: { productId: product.id, slug: product.slug },
+          eventId: meta.eventId,
+          customEventId: meta.customEventId,
+          fbp: meta.fbp,
+          fbc: meta.fbc,
+          eventSourceUrl: meta.eventSourceUrl,
         }),
       })
       if (!res.ok) throw new Error('Failed')
+      clearNotifyDraft()
       setNotifyDone(true)
       showSuccess('Restock alert saved!')
     } catch {

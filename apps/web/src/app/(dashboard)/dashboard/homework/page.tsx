@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import Topbar from '../../_components/Topbar'
+import { trackPortalAction } from '@/lib/tracking/meta-pixel'
 
 type HomeworkItem = {
   id: string
@@ -73,6 +74,14 @@ export default function HomeworkPage() {
       setActiveId(null)
       setText('')
       setUrl('')
+      trackPortalAction({
+        workspace: 'client_sanctuary',
+        action: 'homework_submitted',
+        category: 'homework',
+        label: id,
+        customEventName: 'SanctuaryHomeworkSubmitted',
+        upgradeClarity: true,
+      })
       await load()
     } catch {
       setError('Could not share. Try again.')

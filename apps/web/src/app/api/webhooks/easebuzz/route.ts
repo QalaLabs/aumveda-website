@@ -3,6 +3,7 @@ import { prisma } from '@aumveda/db'
 import { getPaymentProvider } from '@/lib/payment/easebuzz'
 import { syncBookingToGoogleCalendar } from '@/lib/calendar/google-calendar'
 import { generatePreSessionBrief } from '@/lib/briefs/brief-generator'
+import { dispatchServerEvent } from '@/lib/tracking/gtm-server'
 
 export const dynamic = 'force-dynamic'
 
@@ -279,6 +280,71 @@ export async function POST(req: NextRequest) {
               },
             }).catch(e => console.error('[Easebuzz Webhook] Course enrollment error:', e))
           }
+        }
+
+        // Dispatch Meta CAPI Purchase + Custom AumvedaPurchase (deduplicated with browser Pixel via orderRef)
+        try {
+          const orderRef = String(order.orderNumber || order.id)
+          const nameParts = (order.customerName || '').trim().split(/\s+/)
+          const contentIds = (order.items || []).map((item: any) =>
+            String(item.productId || item.courseId || item.name || item.id)
+          )
+          const contents = (order.items || []).map((item: any) => ({
+            id: String(item.productId || item.courseId || item.name || item.id),
+            quantity: item.quantity || 1,
+            item_price: Number(item.unitPriceINR || (item.priceCents ? item.priceCents / 100 : 0)),
+          }))
+          const numItems = (order.items || []).reduce((sum: number, item: any) => sum + (item.quantity || 1), 0)
+          const totalInr = Number(order.totalAmountINR || (order.totalCents ? order.totalCents / 100 : 0))
+
+          const userPayload = {
+            userId: order.userId || null,
+            email: order.customerEmail || order.user?.email || null,
+            phone: order.customerPhone || null,
+            firstName: nameParts[0] || null,
+            lastName: nameParts.length > 1 ? nameParts.slice(1).join(' ') : null,
+            country: 'in',
+          }
+          const purchaseCustomData = {
+            currency: order.currency || 'INR',
+            value: totalInr,
+            orderId: orderRef,
+            contentIds,
+            contentType: 'product',
+            contents,
+            numItems,
+            paymentMethod: 'EASEBUZZ',
+          }
+
+          Promise.allSettled([
+            dispatchServerEvent({
+              eventName: 'purchase',
+              eventId: `evt_purchase_${orderRef}`,
+              user: userPayload,
+              customData: purchaseCustomData,
+            }),
+            dispatchServerEvent({
+              eventName: 'AumvedaPurchase',
+              eventId: `evt_cpurchase_${orderRef}`,
+              user: userPayload,
+              customData: purchaseCustomData,
+            }),
+            ...(courseItems.length > 0
+              ? [
+                  dispatchServerEvent({
+                    eventName: 'course_enrolled',
+                    eventId: `evt_enroll_${orderRef}`,
+                    user: userPayload,
+                    customData: {
+                      ...purchaseCustomData,
+                      courseId: String(courseItems[0].courseId || ''),
+                    },
+                  }),
+                ]
+              : []),
+          ]).catch(() => {})
+        } catch (trackErr) {
+          console.warn('[Easebuzz Webhook] Meta CAPI dispatch warning:', trackErr)
         }
       } else if (status === 'CANCELLED' || status === 'FAILED') {
         await prisma.order.update({

@@ -9,6 +9,8 @@ import { Sparkles, ArrowRight, Quote, Waves, Wind, Flame, CheckCircle2 } from "l
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
+import { trackMetaLead } from "@/lib/tracking/meta-pixel";
+import { useLeadDraft } from "@/hooks/useLeadDraft";
 
 const RETREATS = [
   {
@@ -41,17 +43,45 @@ function EventLeadForm({ eventTitle }: { eventTitle: string }) {
   const [done, setDone] = useState(false)
   const [error, setError] = useState('')
 
+  const { draftId, clearDraft } = useLeadDraft({
+    enabled: !done,
+    tool: 'Events',
+    source: 'events_page',
+    data: { name, email, phone, result: eventTitle },
+  })
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     setError('')
     setLoading(true)
     try {
+      const meta = trackMetaLead({
+        leadSource: 'events_page',
+        tool: 'Events',
+        result: eventTitle,
+        contentName: eventTitle,
+        contentCategory: 'event_waitlist',
+        customEventName: 'EventWaitlistLead',
+      })
       const res = await fetch('/api/leads', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, email, tool: 'Events', result: eventTitle, source: 'events_page' }),
+        body: JSON.stringify({
+          name,
+          email,
+          tool: 'Events',
+          result: eventTitle,
+          source: 'events_page',
+          draftId,
+          eventId: meta.eventId,
+          customEventId: meta.customEventId,
+          fbp: meta.fbp,
+          fbc: meta.fbc,
+          eventSourceUrl: meta.eventSourceUrl,
+        }),
       })
       if (!res.ok) throw new Error('Failed')
+      clearDraft()
       setDone(true)
     } catch {
       setError('Something went wrong. Please try again.')
@@ -110,12 +140,12 @@ const Events = () => {
 
   return (
     <div className="min-h-screen bg-white">
-      <main className="space-y-32 pb-32">
+      <div className="space-y-32 pb-32">
         {/* Cinematic Hero */}
         <section className="relative h-[90vh] flex items-center justify-center overflow-hidden rounded-b-[80px] mx-4">
           <div className="absolute inset-0 animate-slow-zoom">
             <img
-              src="https://images.unsplash.com/photo-1518005020250-685948843892?auto=format&fit=crop&q=80&w=2000"
+              src="/marketing/hero.jpg"
               alt="Cinematic Nature"
               className="w-full h-full object-cover grayscale opacity-40"
             />
@@ -165,7 +195,7 @@ const Events = () => {
             </p>
             <div className="pt-2">
               <Link
-                href="/retreat"
+                href="/retreat/mussoorie/26-jan"
                 className="inline-flex items-center gap-2 rounded-full bg-[#2a1f1d] px-6 py-3 text-sm font-semibold text-[#fff6ef] hover:bg-[#4b3b57] transition-colors"
               >
                 Explore Zindagi Achhi Hai — Mussoorie Retreat (23–26 Jan 2027)
@@ -288,7 +318,7 @@ const Events = () => {
             )}
           </div>
         </section>
-      </main>
+      </div>
     </div>
   );
 };

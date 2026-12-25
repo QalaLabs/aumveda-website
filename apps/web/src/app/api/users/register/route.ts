@@ -136,19 +136,31 @@ export async function POST(req: NextRequest) {
       )
     }
 
-    // Create signup event safely
+    // Create signup event, record login device & backfill anonymous journey
     try {
-      await prisma.event.create({
-        data: {
-          userId: user.id,
-          eventName: 'sign_up',
-          payload: {
-            email: user.email,
-            method: 'credentials',
+      const { extractClientIp, recordUserDevice, backfillAnonymousJourney } = await import('@/lib/analytics/identity')
+      const clientIp = extractClientIp(req.headers)
+      const userAgent = req.headers.get('user-agent')
+      const anonId = req.cookies.get('aumveda_anon_id')?.value ?? null
+
+      await Promise.all([
+        prisma.event.create({
+          data: {
+            userId: user.id,
+            anonymousId: anonId,
+            eventName: 'sign_up',
+            payload: {
+              email: user.email,
+              method: 'credentials',
+            },
+            ipAddress: clientIp,
+            userAgent,
+            source: 'server',
           },
-          source: 'server',
-        },
-      })
+        }),
+        recordUserDevice(user.id, clientIp, userAgent),
+        backfillAnonymousJourney(user.id, anonId, clientIp),
+      ])
     } catch (eventError) {
       // Non-blocking event creation
     }

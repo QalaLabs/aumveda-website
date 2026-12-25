@@ -14,6 +14,12 @@ export type TrackingEventName =
   | 'course_completed'
   | 'purchase'
   | 'sign_up'
+  | 'lead'
+  | 'lead_magnet'
+  | 'retreat_enquiry'
+  | 'discovery_booking'
+  | 'initiate_checkout'
+  | 'add_to_cart'
   | string
 
 export interface UserData {
@@ -37,8 +43,16 @@ export interface CustomEventData {
   value?: number
   contentIds?: string[]
   contentType?: string
+  contentName?: string
+  contentCategory?: string
+  numItems?: number
   contents?: Array<{ id: string; quantity: number; item_price?: number; title?: string }>
   orderId?: string
+  paymentMethod?: string
+  leadSource?: string
+  tool?: string
+  goal?: string
+  result?: string
   courseId?: string
   courseSlug?: string
   lessonId?: string
@@ -165,6 +179,18 @@ export function formatMetaCapiPayload(payload: ServerEventPayload): MetaCapiEven
   else if (payload.eventName === 'purchase') metaEventName = 'Purchase'
   else if (payload.eventName === 'course_viewed') metaEventName = 'ViewContent'
   else if (payload.eventName === 'portal_completed') metaEventName = 'CompleteRegistration'
+  else if (
+    payload.eventName === 'lead' ||
+    payload.eventName === 'lead_magnet' ||
+    payload.eventName === 'retreat_enquiry' ||
+    payload.eventName === 'discovery_booking'
+  ) {
+    metaEventName = 'Lead'
+  } else if (payload.eventName === 'initiate_checkout') {
+    metaEventName = 'InitiateCheckout'
+  } else if (payload.eventName === 'add_to_cart') {
+    metaEventName = 'AddToCart'
+  }
 
   const customData: MetaCapiEvent['custom_data'] = {}
   if (payload.customData) {
@@ -172,8 +198,16 @@ export function formatMetaCapiPayload(payload: ServerEventPayload): MetaCapiEven
     if (typeof payload.customData.value === 'number') customData.value = payload.customData.value
     if (payload.customData.contentIds) customData.content_ids = payload.customData.contentIds
     if (payload.customData.contentType) customData.content_type = payload.customData.contentType
+    if (payload.customData.contentName) customData.content_name = payload.customData.contentName
+    if (payload.customData.contentCategory) customData.content_category = payload.customData.contentCategory
+    if (typeof payload.customData.numItems === 'number') customData.num_items = payload.customData.numItems
     if (payload.customData.orderId) customData.order_id = payload.customData.orderId
     if (payload.customData.contents) customData.contents = payload.customData.contents
+    if (payload.customData.leadSource) customData.lead_source = payload.customData.leadSource
+    if (payload.customData.tool) customData.tool = payload.customData.tool
+    if (payload.customData.goal) customData.goal = payload.customData.goal
+    if (payload.customData.result) customData.result = payload.customData.result
+    if (payload.customData.paymentMethod) customData.payment_method = payload.customData.paymentMethod
   }
 
   return {
@@ -284,11 +318,13 @@ export async function dispatchServerEvent(payload: ServerEventPayload): Promise<
 
   // 2. Direct Meta CAPI Dispatch (Fallback or Direct Mode)
   let metaCapiSuccess: boolean | undefined
-  if (process.env.META_PIXEL_ID && process.env.META_CAPI_ACCESS_TOKEN) {
+  const metaPixelId =
+    process.env.META_PIXEL_ID || process.env.NEXT_PUBLIC_META_PIXEL_ID || '1085181147075446'
+  if (metaPixelId && process.env.META_CAPI_ACCESS_TOKEN) {
     try {
       const metaPayload = formatMetaCapiPayload(enrichedPayload)
       const capiRes = await fetch(
-        `https://graph.facebook.com/v19.0/${process.env.META_PIXEL_ID}/events?access_token=${process.env.META_CAPI_ACCESS_TOKEN}`,
+        `https://graph.facebook.com/v19.0/${metaPixelId}/events?access_token=${process.env.META_CAPI_ACCESS_TOKEN}`,
         {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -307,11 +343,12 @@ export async function dispatchServerEvent(payload: ServerEventPayload): Promise<
 
   // 3. Direct GA4 Measurement Protocol Dispatch
   let ga4Success: boolean | undefined
-  if (process.env.GA4_MEASUREMENT_ID && process.env.GA4_API_SECRET) {
+  const ga4MeasurementId = process.env.GA4_MEASUREMENT_ID || 'G-Q333JGPQ4W'
+  if (ga4MeasurementId && process.env.GA4_API_SECRET) {
     try {
       const ga4Payload = formatGa4Payload(enrichedPayload)
       const ga4Res = await fetch(
-        `https://www.google-analytics.com/mp/collect?measurement_id=${process.env.GA4_MEASUREMENT_ID}&api_secret=${process.env.GA4_API_SECRET}`,
+        `https://www.google-analytics.com/mp/collect?measurement_id=${ga4MeasurementId}&api_secret=${process.env.GA4_API_SECRET}`,
         {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },

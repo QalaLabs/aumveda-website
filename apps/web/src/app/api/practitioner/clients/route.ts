@@ -10,14 +10,29 @@ export async function GET() {
   try {
     const { prisma } = await import('@aumveda/db')
 
-    // Admins/super_admins see every client; a named practitioner (archana/sejal) only
-    // sees clients who have actually booked with them — never a peer's caseload.
+    // Admins/super_admins see every client; a named practitioner only sees
+    // clients explicitly assigned to them via ClientCoachAssignment or booked with them.
     const isClinicWide = session.user.role === 'admin' || session.user.role === 'super_admin'
     const practitionerScope = isClinicWide
-      ? { portalData: { isNot: null } }
-      : {
-          portalData: { isNot: null },
+      ? {
           OR: [
+            { portalData: { isNot: null } },
+            { clientProfile: { isNot: null } },
+            { coachAssignments: { some: {} } },
+          ],
+        }
+      : {
+          OR: [
+            {
+              coachAssignments: {
+                some: {
+                  status: 'active',
+                  practitioner: {
+                    OR: [{ userId: session.user.id }, { slug: session.user.role }],
+                  },
+                },
+              },
+            },
             { bookings: { some: { practitioner: session.user.role } } },
             { therapySessions: { some: { practitioner: session.user.role } } },
           ],

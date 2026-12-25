@@ -86,7 +86,7 @@ export const BLOG_POSTS: BlogPost[] = [
     excerpt: 'The ancient Gregorian chant frequencies rediscovered by Dr. Joseph Puleo — and the measurable cognitive and somatic effects science has now confirmed.',
     readTime: '7 min read',
     date: 'Jan 29, 2026',
-    image: 'https://images.unsplash.com/photo-1518005020250-685948843892?auto=format&fit=crop&q=80&w=1200',
+    image: '/marketing/hero.jpg',
     author: 'Sejal Jain',
     authorRole: 'Sound Therapy Practitioner',
     body: `<p>In 1988, Dr. Joseph Puleo rediscovered a set of ancient sacred frequencies embedded in the Gregorian chant system — six tones he identified as the Solfeggio scale. What Puleo could not have anticipated was the cascade of peer-reviewed research that would follow, confirming that these frequencies interact with biological systems in precise, measurable ways.</p>

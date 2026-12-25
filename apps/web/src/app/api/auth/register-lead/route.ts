@@ -26,44 +26,51 @@ export async function POST(req: NextRequest) {
     // Hash password
     const passwordHash = await bcrypt.hash(password, 12)
 
-    // Check if the user already exists (Step 6 email capture creates them)
+    // Check if the user already exists. Never allow an unauthenticated caller
+    // who merely knows an email address to attach a password to an existing
+    // passwordless (e.g. Google OAuth or OTP) account.
     const existingUser = await prisma.user.findUnique({
       where: { email: normalizedEmail },
+      select: { id: true },
     })
 
     if (existingUser) {
-      // If the user already has a password, they are already registered
-      if (existingUser.passwordHash) {
-        return NextResponse.json(
-          { error: 'An account with this email is already fully registered.' },
-          { status: 409 }
-        )
-      }
+      return NextResponse.json(
+        { error: 'An account with this email already exists. Please sign in with Google or email OTP.' },
+        { status: 409 }
+      )
+    }
 
-      // Upgrade lead to active client
-      await prisma.user.update({
-        where: { id: existingUser.id },
-        data: {
-          name,
-          passwordHash,
-          role: 'client',
-          emailVerified: new Date(), // verified upon password setup
+    const created = await prisma.user.create({
+      data: {
+        name,
+        email: normalizedEmail,
+        passwordHash,
+        role: 'client',
+        emailVerified: null,
+        profile: {
+          create: {},
         },
-      })
-    } else {
-      // Create new user (fallback case if they bypassed step 6 somehow)
-      await prisma.user.create({
-        data: {
-          name,
-          email: normalizedEmail,
-          passwordHash,
-          role: 'client',
-          emailVerified: new Date(),
-          profile: {
-            create: {},
-          },
-        },
-      })
+      },
+    })
+    const userId = created.id
+
+    try {
+      const { extractClientIp, recordUserDevice, backfillAnonymousJourney } = await import('@/lib/analytics/identity')
+      const clientIp = extractClientIp(req.headers)
+      const userAgent = req.headers.get('user-agent')
+      const anonId = req.cookies.get('aumveda_anon_id')?.value ?? null
+
+      await Promise.all([
+        recordUserDevice(userId, clientIp, userAgent),
+        backfillAnonymousJourney(userId, anonId, clientIp),
+        prisma.lead.updateMany({
+          where: { email: normalizedEmail, convertedUserId: null },
+          data: { status: 'converted', convertedUserId: userId },
+        }),
+      ])
+    } catch {
+      // non-blocking attribution
     }
 
     return NextResponse.json({ ok: true })
