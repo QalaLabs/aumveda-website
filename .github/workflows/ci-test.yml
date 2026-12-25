@@ -8,7 +8,7 @@ on:
 
 env:
   # Dummy DATABASE_URL for prisma validate (no real DB needed)
-  DATABASE_URL: "postgresql://user:pass@localhost:5432/aumveda?sslmode=require"
+  DATABASE_URL: "mysql://user:pass@localhost:3306/aumveda"
 
 jobs:
   test:
@@ -32,7 +32,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Prisma generate
-        run: pnpm --filter @aumveda/db prisma generate
+        run: pnpm --filter @aumveda/db generate
 
       - name: Typecheck (all packages)
         run: pnpm turbo run typecheck
