@@ -5,7 +5,7 @@ import { FounderNfcPage } from "@/components/marketing/FounderNfcPage";
 const profile = FOUNDER_PROFILES.sejal;
 
 export const metadata: Metadata = {
-  title: `${profile.name} — Healing Facilitator & Co-Founder | AUMVEDA`,
+  title: `${profile.name} — Healing Facilitator & Co-Founder`,
   description: profile.shortBio,
   alternates: { canonical: "/sejal" },
   openGraph: {

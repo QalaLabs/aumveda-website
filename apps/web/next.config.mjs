@@ -105,6 +105,11 @@ const nextConfig = {
         permanent: true,
       },
       {
+        source: '/services/tarot-intuitive-guidance',
+        destination: '/services/tarot-card-reading',
+        permanent: true,
+      },
+      {
         source: '/events/list',
         destination: '/events',
         permanent: true,

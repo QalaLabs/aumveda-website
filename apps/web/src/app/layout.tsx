@@ -34,9 +34,6 @@ export const metadata: Metadata = {
       process.env.NEXT_PUBLIC_APP_URL ||
       'https://aumveda.co'
   ),
-  alternates: {
-    canonical: '/',
-  },
   title: {
     template: '%s | AUMVEDA',
     default: 'AUMVEDA — Your Daily Dose of Healing',

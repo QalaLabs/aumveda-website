@@ -62,6 +62,7 @@ export async function GET() {
   addUrl('/programs', '0.8', 'monthly', '/marketing/ritual.jpg', 'AUMVEDA Transformation Programmes')
   addUrl('/assess', '0.7', 'monthly')
   addUrl('/step-1', '0.7', 'monthly')
+  addUrl('/contact', '0.8', 'monthly')
 
   // Category: Retreats & Events
   addUrl('/retreat/mussoorie/26-jan', '0.9', 'weekly', '/marketing/hero.jpg', 'Zindagi Achhi Hai — Mussoorie Wellness Retreat')

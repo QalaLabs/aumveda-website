@@ -5,7 +5,7 @@ import { FounderNfcPage } from "@/components/marketing/FounderNfcPage";
 const profile = FOUNDER_PROFILES.archana;
 
 export const metadata: Metadata = {
-  title: `${profile.name} — Vedic Practitioner & Co-Founder | AUMVEDA`,
+  title: `${profile.name} — Vedic Practitioner & Co-Founder`,
   description: profile.shortBio,
   alternates: { canonical: "/archana" },
   openGraph: {

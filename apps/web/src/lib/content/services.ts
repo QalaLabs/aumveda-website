@@ -445,7 +445,7 @@ export const SERVICE_PAGES: ServiceItem[] = [
     ]
   },
   {
-    "slug": "tarot-intuitive-guidance",
+    "slug": "tarot-card-reading",
     "title": "Tarot Card Reading",
     "h1": "Tarot Card Reading in Delhi and Online",
     "metaTitle": "Tarot Card Reading in Delhi & Online",

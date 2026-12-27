@@ -12,6 +12,7 @@ export const metadata: Metadata = {
   title: "Programmes — Transformation Stories",
   description:
     "Named transformations with AUMVEDA — regulate your nervous system, restore sleep, release patterns — with clear practices and outcomes.",
+  alternates: { canonical: "/programs" },
 };
 
 const PROGRAMMES = [

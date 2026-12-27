@@ -5,6 +5,7 @@ export const metadata: Metadata = {
   title: 'Terms of Service',
   description:
     'Terms and conditions governing use of the AUMVEDA website, digital sanctuary, consultations, courses, retreats, and shop under Indian law.',
+  alternates: { canonical: '/terms-of-service' },
 }
 
 export default function TermsOfServicePage() {

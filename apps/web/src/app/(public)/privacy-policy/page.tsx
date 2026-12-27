@@ -5,6 +5,7 @@ export const metadata: Metadata = {
   title: 'Privacy Policy',
   description:
     'How AUMVEDA collects, uses, protects, and deletes your personal, wellness, and telemetry data in accordance with India’s Digital Personal Data Protection Act, 2023 (DPDP Act).',
+  alternates: { canonical: '/privacy-policy' },
 }
 
 export default function PrivacyPolicyPage() {

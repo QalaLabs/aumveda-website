@@ -12,6 +12,7 @@ export const metadata: Metadata = {
   title: "About — Why AUMVEDA Exists",
   description:
     "Mother–daughter Neuro-Vedic healing. Archana Jain & Sejal Jain — Delhi sanctuary. Rooted in Vedic lineage, nervous-system practice, and hand-curated Jaipur energized crystals.",
+  alternates: { canonical: "/about" },
 };
 
 const FOUNDERS = "/marketing/founders-together.png";

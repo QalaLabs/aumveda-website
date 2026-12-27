@@ -14,9 +14,10 @@ import {
 import SitemapExplorer from '@/components/marketing/SitemapExplorer'
 
 export const metadata: Metadata = {
-  title: 'Sitemap & Client Sanctuary Guide | AUMVEDA',
+  title: 'Sitemap & Client Sanctuary Guide',
   description:
     'Complete directory of Aumveda public pages, Mystic tools, Academy courses, and a feature-highlighted preview of the Client Sanctuary Portal.',
+  alternates: { canonical: '/sitemap' },
 }
 
 export const dynamic = 'force-dynamic'

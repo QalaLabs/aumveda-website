@@ -5,6 +5,7 @@ export const metadata: Metadata = {
   title: 'Refund & Cancellation Policy',
   description:
     'AUMVEDA cancellation, rescheduling, and refund policy for consultations, courses, retreats, and crystal orders.',
+  alternates: { canonical: '/refund-policy' },
 }
 
 export default function RefundPolicyPage() {

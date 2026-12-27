@@ -18,7 +18,7 @@ import {
 } from '@/components/marketing/EditorialShell'
 
 export const metadata: Metadata = {
-  title: 'Category Sitemap — Products, Services, Healers & Retreats | AUMVEDA',
+  title: 'Category Sitemap — Products, Services, Healers & Retreats',
   description:
     'Browse all Aumveda products by category, Neuro-Vedic service categories and individual services, per-healer XML sitemaps, and sacred retreats.',
   alternates: {

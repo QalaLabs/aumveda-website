@@ -5,6 +5,7 @@ export const metadata: Metadata = {
   title: 'Shipping & Delivery Policy',
   description:
     'AUMVEDA shipping timelines, consecration dispatch, delivery charges, and digital access delivery.',
+  alternates: { canonical: '/shipping-policy' },
 }
 
 export default function ShippingPolicyPage() {

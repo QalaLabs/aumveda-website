@@ -15,6 +15,7 @@ export const metadata: Metadata = {
   title: "Reels — Bite-Sized Healing Wisdom",
   description:
     "Short-form Neuro-Vedic healing reels from Aumveda practitioners and creators — chakra work, somatic practice, and Vedic wisdom in under a minute.",
+  alternates: { canonical: "/reels" },
   openGraph: {
     title: "Reels — Aumveda",
     description:

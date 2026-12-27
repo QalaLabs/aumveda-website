@@ -151,7 +151,7 @@ export const PRACTICE_ARTICLES: BlogPost[] = [
     "image": "/marketing/meditation.jpg",
     "author": "AUMVEDA",
     "authorRole": "Editorial team",
-    "relatedPath": "/services/tarot-intuitive-guidance",
+    "relatedPath": "/services/tarot-card-reading",
     "body": "<p>Both are used to think about choices. They ask different things of you.</p><h2>Side by side</h2><ul><li>Tarot: a specific question, cards drawn in the session, no birth details, good for a decision in front of you.</li><li>Astrology: a chart from your birth details, planetary periods, good for patterns over months or years.</li></ul><h2>Choose tarot if</h2><p>You have one clear question, do not know your birth time, or want a short session.</p><h2>Choose astrology if</h2><p>You feel a long phase is shifting, you are weighing a big change or you like structure.</p><h2>Using both</h2><p>Some people start with a chart and return with one tarot question. A reading should leave you clearer, not dependent.</p><h2>Red flags</h2><p>Walk away from fear-based predictions, pressure to buy remedies or promises of guaranteed results.</p>",
     "faqs": [
       {

@@ -1,8 +1,8 @@
 import { PrismaClient } from '@prisma/client'
-import { SERVICE_PAGES } from '../../apps/web/src/lib/content/services'
-import { RETREAT_PAGES, retreatPath } from '../../apps/web/src/lib/content/retreats'
-import { PRACTICE_ARTICLES } from '../../apps/web/src/lib/content/articles'
-import { GUIDE_PAGES } from '../../apps/web/src/lib/content/pages'
+import { SERVICE_PAGES } from '../../../apps/web/src/lib/content/services'
+import { RETREAT_PAGES, retreatPath } from '../../../apps/web/src/lib/content/retreats'
+import { PRACTICE_ARTICLES } from '../../../apps/web/src/lib/content/articles'
+import { GUIDE_PAGES } from '../../../apps/web/src/lib/content/pages'
 
 const prisma = new PrismaClient()
 

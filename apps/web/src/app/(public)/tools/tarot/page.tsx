@@ -177,7 +177,7 @@ export default function TarotPage() {
               ]}
               ctaText="Get My Tarot Reading"
               successTitle="Your Full Tarot Reading is on its way!"
-              primaryOffer={{ label: 'Book Live Tarot Session', href: '/services/tarot-intuitive-guidance' }}
+              primaryOffer={{ label: 'Book Live Tarot Session', href: '/services/tarot-card-reading' }}
               secondaryOffer={{ label: 'Explore Angel Cards', href: '/services/angel-card-reading' }}
             />
 
