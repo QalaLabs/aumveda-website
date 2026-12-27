@@ -153,11 +153,13 @@ function ConfirmationContent() {
                 : 'Your Order is Being Verified'}
             </h1>
             <p className="text-sm text-slate-600 max-w-md mx-auto leading-relaxed">
-              {hasCrystal
-                ? 'Gratitude for connecting with the Aumveda Sanctuary. Your crystal order has been registered and our Jaipur altar team is preparing your consecration package.'
-                : hasConsultation
-                  ? 'Gratitude for connecting with the Aumveda Sanctuary. Your 1:1 clinical consultation has been registered and your session details are ready.'
-                  : 'Gratitude for connecting with the Aumveda Sanctuary. Your order has been registered and is now available in your dashboard.'}
+              {hasCrystal && hasConsultation
+                ? 'Gratitude for connecting with the Aumveda Sanctuary. Your crystal consecration package and 1:1 clinical consultation have been registered.'
+                : hasCrystal
+                  ? 'Gratitude for connecting with the Aumveda Sanctuary. Your crystal order has been registered and our Jaipur altar team is preparing your consecration package.'
+                  : hasConsultation
+                    ? 'Gratitude for connecting with the Aumveda Sanctuary. Your 1:1 clinical consultation has been registered and your session details are ready.'
+                    : 'Gratitude for connecting with the Aumveda Sanctuary. Your order has been registered and is now available in your dashboard.'}
             </p>
           </div>
         </div>
@@ -172,7 +174,11 @@ function ConfirmationContent() {
               </div>
 
               <Badge className="bg-slate-900 text-amber-300 border-none font-bold text-xs">
-                {isCod ? 'Pay on Delivery (Cash / UPI)' : 'Easebuzz HMAC-SHA256 Verified'}
+                {isCod
+                  ? 'Pay on Delivery (Cash / UPI)'
+                  : orderStatus === 'PAID' || orderStatus === 'CONFIRMED' || orderStatus === 'DELIVERED' || orderStatus === 'SHIPPED'
+                    ? 'Easebuzz HMAC-SHA256 Verified'
+                    : 'Awaiting Payment Verification'}
               </Badge>
             </div>
 
@@ -219,7 +225,7 @@ function ConfirmationContent() {
                     asChild
                     className="bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold rounded-xl text-xs"
                   >
-                    <Link href="/dashboard/bookings">
+                    <Link href="/dashboard/appointments">
                       <Calendar className="w-3.5 h-3.5 mr-1.5" /> View Session in Dashboard
                     </Link>
                   </Button>
@@ -304,7 +310,13 @@ function ConfirmationContent() {
             </Link>
           </Button>
           <Button asChild variant="outline" className="rounded-2xl h-12 px-6 font-bold border-slate-200">
-            <Link href="/shop">Explore More Crystals</Link>
+            {hasConsultation && !hasCrystal ? (
+              <Link href="/services">Explore More Services</Link>
+            ) : hasCourse && !hasCrystal && !hasConsultation ? (
+              <Link href="/courses">Explore More Courses</Link>
+            ) : (
+              <Link href="/shop">Explore More Crystals</Link>
+            )}
           </Button>
         </div>
       </div>
