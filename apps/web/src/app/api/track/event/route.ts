@@ -278,20 +278,23 @@ export async function POST(req: NextRequest) {
       customData: enrichedPayload,
     }
 
-    dispatchServerEvent(serverPayload)
-      .then(async (result) => {
-        if (result.dispatchedToGtm || result.metaCapiSuccess || result.ga4Success) {
-          await prisma.event
-            .update({
-              where: { id: eventRecord.id },
-              data: { forwarded: true },
-            })
-            .catch(() => {})
-        }
-      })
-      .catch((err) => {
-        console.warn(`[Track Event API] Dispatch warning for ${finalEventName}:`, err)
-      })
+    const TELEMETRY_ONLY_EVENTS = new Set(['ui_click', 'ui_click_batch', 'page_exit'])
+    if (!TELEMETRY_ONLY_EVENTS.has(finalEventName)) {
+      dispatchServerEvent(serverPayload)
+        .then(async (result) => {
+          if (result.dispatchedToGtm || result.metaCapiSuccess || result.ga4Success) {
+            await prisma.event
+              .update({
+                where: { id: eventRecord.id },
+                data: { forwarded: true },
+              })
+              .catch(() => {})
+          }
+        })
+        .catch((err) => {
+          console.warn(`[Track Event API] Dispatch warning for ${finalEventName}:`, err)
+        })
+    }
 
     return NextResponse.json({
       success: true,

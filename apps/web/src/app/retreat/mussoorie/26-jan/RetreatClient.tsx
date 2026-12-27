@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from 'react'
 import { pushDataLayer, trackMetaLead, trackMetaViewContent } from '@/lib/tracking/meta-pixel'
 import { useLeadDraft } from '@/hooks/useLeadDraft'
 import { CONTACT_PHONE } from '@/lib/contact'
+import { RetreatDaysSection } from './sections/RetreatDaysSection'
+import { RetreatPricingAndAskSection } from './sections/RetreatPricingAndAskSection'
 
 const WHATSAPP_NUMBER = process.env.NEXT_PUBLIC_RETREAT_WHATSAPP || CONTACT_PHONE
 const WEBHOOK_URL = process.env.NEXT_PUBLIC_RETREAT_WEBHOOK || '/api/retreat-enquiry'
@@ -477,191 +479,7 @@ export default function RetreatClient() {
         </div>
       </section>
 
-      <div id="days" style={{ position: 'relative' }}>
-        <section className="day full" aria-label="Day 1" style={{ background: '#14332B' }}>
-          <picture>
-            <source media="(max-width: 999px)" srcSet="/retreat/mussoorie/assets/image-3b8f7223f4.jpg" />
-            <img
-              className="ph"
-              src="/retreat/mussoorie/assets/image-db0e3faac9.jpg"
-              alt="A group in a blindfolded guided meditation in a warmly lit hall"
-              loading="lazy"
-            />
-          </picture>
-          <div
-            className="shade"
-            style={{ background: 'linear-gradient(to top, rgba(7,17,14,.97) 0, rgba(7,17,14,.84) 48%, rgba(7,17,14,0) 80%)' }}
-          />
-          <div className="bot">
-            <div className="wrap">
-              <p className="d" style={{ fontSize: 'clamp(44px, 12vw, 96px)', color: '#FFC14D' }}>
-                Day 1
-              </p>
-              <h3 style={{ fontSize: '24px', lineHeight: 1.25 }}>Arrive. Explore. Connect.</h3>
-              <p style={{ color: '#C9D8D0' }}>Saturday 23 January</p>
-              <ul style={{ maxWidth: '560px' }}>
-                <li>
-                  <b>The beginning</b>
-                  <span>Brain and body assessment, and experiential aura, chakra and energy readings.</span>
-                </li>
-                <li>
-                  <b>Blindfold and networking</b>
-                  <span>Meet people beyond first impressions.</span>
-                </li>
-                <li>
-                  <b>Dinner, live music and fun with strangers</b>
-                  <span>Strangers tonight. Stories tomorrow.</span>
-                </li>
-              </ul>
-            </div>
-          </div>
-        </section>
-
-        <section className="day full" aria-label="Day 2" style={{ background: '#14332B' }}>
-          <picture>
-            <source media="(max-width: 999px)" srcSet="/retreat/mussoorie/assets/image-62a8721d3f.jpg" />
-            <img
-              className="ph"
-              src="/retreat/mussoorie/assets/image-530eeb0d8a.jpg"
-              alt="A group doing a floor yoga stretch in a bamboo-roofed hall"
-              loading="lazy"
-            />
-          </picture>
-          <div
-            className="shade"
-            style={{ background: 'linear-gradient(to top, rgba(7,17,14,.97) 0, rgba(7,17,14,.84) 48%, rgba(7,17,14,0) 80%)' }}
-          />
-          <div className="bot">
-            <div className="wrap">
-              <p className="d" style={{ fontSize: 'clamp(44px, 12vw, 96px)', color: '#FFC14D' }}>
-                Day 2
-              </p>
-              <h3 style={{ fontSize: '24px', lineHeight: 1.25 }}>Let go. Look within. Discover.</h3>
-              <p style={{ color: '#C9D8D0' }}>Sunday 24 January</p>
-              <ul style={{ maxWidth: '560px' }}>
-                <li>
-                  <b>Immersive yoga</b>
-                  <span>Get out of your head and into your body, with movement, breath and awareness.</span>
-                </li>
-                <li>
-                  <b>The art of letting go</b>
-                  <span>Old memories, guilt, resentment, expectations. Notice what you carry and make room.</span>
-                </li>
-                <li>
-                  <b>Lunch and personal time</b>
-                  <span>Pause, breathe, just be.</span>
-                </li>
-                <li>
-                  <b>Understanding yourself</b>
-                  <span>Your thought patterns, relationships, self-worth and conditioning.</span>
-                </li>
-                <li>
-                  <b>Dinner, tarot and celebration</b>
-                  <span>An evening of intuition and stories.</span>
-                </li>
-              </ul>
-            </div>
-          </div>
-        </section>
-
-        <section className="day full" aria-label="Day 3" style={{ background: '#14332B' }}>
-          <picture>
-            <source media="(max-width: 999px)" srcSet="/retreat/mussoorie/assets/image-cdcf9dd0d6.jpg" />
-            <img
-              className="ph"
-              src="/retreat/mussoorie/assets/image-8e9ae985b0.jpg"
-              alt="People resting on floating boards in a pool at night during a sound session"
-              loading="lazy"
-            />
-          </picture>
-          <div
-            className="shade"
-            style={{ background: 'linear-gradient(to top, rgba(7,17,14,.97) 0, rgba(7,17,14,.84) 48%, rgba(7,17,14,0) 80%)' }}
-          />
-          <div className="bot">
-            <div className="wrap">
-              <p className="d" style={{ fontSize: 'clamp(44px, 12vw, 96px)', color: '#FFC14D' }}>
-                Day 3
-              </p>
-              <h3 style={{ fontSize: '24px', lineHeight: 1.25 }}>Play. Challenge. Reimagine.</h3>
-              <p style={{ color: '#C9D8D0' }}>Monday 25 January</p>
-              <ul style={{ maxWidth: '560px' }}>
-                <li>
-                  <b>Trampoline workout</b>
-                  <span>Play like nobody&apos;s watching.</span>
-                </li>
-                <li>
-                  <b>The ice bath experience</b>
-                  <span>Meet your edge, with breath and body awareness.</span>
-                </li>
-                <li>
-                  <b>The childhood quest</b>
-                  <span>A treasure hunt, because growing up needn&apos;t stop the fun.</span>
-                </li>
-                <li>
-                  <b>Understand your mind and body</b>
-                  <span>Neuroscience, habits and your nervous system.</span>
-                </li>
-                <li>
-                  <b>The art of manifestation</b>
-                  <span>Clarity, intention, visualisation and action.</span>
-                </li>
-                <li>
-                  <b>Your vision board</b>
-                  <span>Give your future a picture.</span>
-                </li>
-                <li>
-                  <b>Sound healing</b>
-                  <span>Switch off the noise and rest.</span>
-                </li>
-                <li>
-                  <b>Silent dance disco</b>
-                  <span>The retreat party. Headphones on, no rules, just dance.</span>
-                </li>
-              </ul>
-            </div>
-          </div>
-        </section>
-
-        <section className="day full" aria-label="Day 4" style={{ background: '#14332B' }}>
-          <picture>
-            <source media="(max-width: 999px)" srcSet="/retreat/mussoorie/assets/image-612394b12a.jpg" />
-            <img
-              className="ph"
-              src="/retreat/mussoorie/assets/image-21f0e642a8.jpg"
-              alt="A large circle of people sitting and sharing under hanging lamps"
-              loading="lazy"
-            />
-          </picture>
-          <div
-            className="shade"
-            style={{ background: 'linear-gradient(to top, rgba(7,17,14,.97) 0, rgba(7,17,14,.84) 48%, rgba(7,17,14,0) 80%)' }}
-          />
-          <div className="bot">
-            <div className="wrap">
-              <p className="d" style={{ fontSize: 'clamp(44px, 12vw, 96px)', color: '#FFC14D' }}>
-                Day 4
-              </p>
-              <h3 style={{ fontSize: '24px', lineHeight: 1.25 }}>Reflect. Celebrate. Return.</h3>
-              <p style={{ color: '#C9D8D0' }}>Tuesday 26 January</p>
-              <ul style={{ maxWidth: '560px' }}>
-                <li>
-                  <b>Slow morning</b>
-                  <span>No alarms, no rush. Enjoy the mountains.</span>
-                </li>
-                <li>
-                  <b>The closing circle</b>
-                  <span>Reflect and acknowledge what you shared.</span>
-                </li>
-                <li>
-                  <b>Closing ceremony and goodbyes</b>
-                  <span>Take the memories home.</span>
-                </li>
-              </ul>
-            </div>
-          </div>
-        </section>
-      </div>
+      <RetreatDaysSection />
 
       <section style={{ position: 'relative', zIndex: 6, background: '#0C1B17', padding: '64px 0 44px' }}>
         <div
@@ -998,215 +816,26 @@ export default function RetreatClient() {
         </div>
       </section>
 
-      <section id="price" className="full" style={{ zIndex: 6, background: '#1E463B', height: 'auto', padding: '72px 0' }}>
-        <picture>
-          <source media="(max-width: 700px)" srcSet="/retreat/mussoorie/assets/image-66823a3d9f.jpg" />
-          <img
-            className="ph"
-            src="/retreat/mussoorie/assets/image-aa2b878d13.jpg"
-            alt="Orange dusk over Himalayan foothills"
-            loading="lazy"
-          />
-        </picture>
-        <div className="shade" style={{ background: 'rgba(7,17,14,.6)' }} />
-        <div className="wrap" style={{ maxWidth: '720px' }}>
-          <div className="offer">
-            <p className="invite">Invite-only retreat</p>
-            <br />
-            <span className="off-badge big" style={{ lineHeight: 1.15 }}>
-              <span style={{ fontSize: '0.55em' }}>EARLY BIRD</span>
-              <br />
-              10% OFF
-            </span>
-            <p style={{ fontSize: '20px', marginTop: '16px' }}>Four days, three nights, per person</p>
-            <p style={{ fontSize: '30px', marginTop: '8px' }}>
-              <s className="was">₹41,999</s>
-            </p>
-            <p className="d" style={{ fontSize: 'clamp(76px, 22vw, 160px)', lineHeight: 1.2, color: '#B8285F' }}>
-              ₹37,799
-            </p>
-            <p style={{ fontSize: '22px', fontWeight: 800, marginTop: '8px' }}>Early bird discount: you save ₹4,200</p>
-            <p style={{ marginTop: '12px' }}>Your stay, all meals, the whole programme and the 21-day practice.</p>
-            <p style={{ marginTop: '20px', fontWeight: 800, fontSize: '20px' }}>
-              Places are by invitation. To know the venue and get the early bird discount, WhatsApp us or request an invite.
-            </p>
-            <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '12px', marginTop: '14px' }}>
-              <a className="btn go" href="#ask">
-                Request an invite
-              </a>
-              <a
-                className="btn"
-                href={priceWaHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                style={{ background: '#10201C', color: '#FFFFFF' }}
-              >
-                WhatsApp us
-              </a>
-            </div>
-            <p style={{ marginTop: '16px', fontSize: '15px' }}>
-              Rooms are twin sharing. Travel isn&apos;t included, so you come directly to the venue.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <section style={{ position: 'relative', zIndex: 6, background: '#F2F5EF', color: '#10201C', padding: '68px 0' }}>
-        <div className="wrap" style={{ maxWidth: '860px' }}>
-          <h2 className="d" style={{ fontSize: 'clamp(34px,8vw,64px)' }}>
-            Before you ask
-          </h2>
-          <div style={{ marginTop: '22px', borderBottom: '1px solid #B9C9BF' }}>
-            <details>
-              <summary>I&apos;d be coming alone. Is that strange?</summary>
-              <p>
-                Not at all. The whole first evening is about meeting each other, from the blindfold experience to
-                dinner and live music.
-              </p>
-            </details>
-            <details>
-              <summary>Do I have to talk about private things?</summary>
-              <p>
-                No. Personal sharing and the more emotional exercises are always voluntary. You can listen, or step out.
-              </p>
-            </details>
-            <details>
-              <summary>I&apos;ve never done yoga or meditation.</summary>
-              <p>That&apos;s fine. If you have an injury or a health condition, tell us when you message.</p>
-            </details>
-            <details>
-              <summary>Is the brain and body assessment a medical test?</summary>
-              <p>
-                No. It is there to help you notice things about yourself. It isn&apos;t a diagnosis and doesn&apos;t
-                replace a doctor.
-              </p>
-            </details>
-            <details>
-              <summary>How do I get there? Who will I share with?</summary>
-              <p>
-                Travel isn&apos;t included, so you make your own way to the venue in Mussoorie. Rooms are twin sharing.
-                The exact venue is shared only with selected guests. Request an invite to know it.
-              </p>
-            </details>
-            <details>
-              <summary>How cold will it be?</summary>
-              <p>
-                Properly cold. January averages run from about 2&#176;C at night to 14&#176;C by day, and it can snow.
-                Bring thermals, a heavy jacket, a cap and shoes with grip.
-              </p>
-            </details>
-          </div>
-        </div>
-      </section>
-
-      <section id="ask" ref={askRef} style={{ position: 'relative', zIndex: 6, background: '#FFB62E', color: '#10201C', padding: '72px 0' }}>
-        <div className="wrap" style={{ maxWidth: '720px' }}>
-          <h2 className="d" style={{ fontSize: 'clamp(42px,10vw,76px)' }}>
-            Request your invite
-          </h2>
-          <p style={{ marginTop: '10px', fontSize: '20px' }}>
-            <s className="was">₹41,999</s> <b>₹37,799</b> per person with the 10% early bird discount. You save ₹4,200.
-            Selected guests get the venue details. Fill this in, then send it to us on WhatsApp.
-          </p>
-          <div className="form">
-            <div ref={nameBoxRef} className={badFields.name ? 'bad' : undefined}>
-              <label className="lab" htmlFor="f-name">
-                Full name <span className="req">*</span>
-              </label>
-              <input
-                id="f-name"
-                type="text"
-                autoComplete="name"
-                value={name}
-                onChange={(e) => {
-                  setName(e.target.value)
-                  if (badFields.name && e.target.value.trim()) {
-                    setBadFields((p) => ({ ...p, name: false }))
-                  }
-                }}
-              />
-            </div>
-
-            <fieldset>
-              <legend>Who is coming?</legend>
-              <div className="opts">
-                {['Alone', 'With my partner', 'With a friend'].map((opt) => (
-                  <label className="opt" key={opt}>
-                    <input type="radio" name="who" value={opt} checked={who === opt} onChange={() => setWho(opt)} />
-                    <span>{opt}</span>
-                  </label>
-                ))}
-              </div>
-            </fieldset>
-
-            <fieldset ref={datesBoxRef} className={badFields.dates ? 'bad' : undefined}>
-              <legend>
-                Can you be there 23 to 26 January? <span className="req">*</span>
-              </legend>
-              <div className="opts">
-                {['Yes', 'Need to check leave', 'Not sure'].map((opt) => (
-                  <label className="opt" key={opt}>
-                    <input
-                      type="radio"
-                      name="dates"
-                      value={opt}
-                      checked={dates === opt}
-                      onChange={() => {
-                        setDates(opt)
-                        if (badFields.dates) setBadFields((p) => ({ ...p, dates: false }))
-                      }}
-                    />
-                    <span>{opt}</span>
-                  </label>
-                ))}
-              </div>
-            </fieldset>
-
-            <fieldset ref={readyBoxRef} className={badFields.ready ? 'bad' : undefined}>
-              <legend>
-                ₹37,799 after the 10% early bird discount, stay and meals included. Ready to book if it feels right?{' '}
-                <span className="req">*</span>
-              </legend>
-              <div className="opts">
-                {['Yes', 'I need a conversation first'].map((opt) => (
-                  <label className="opt" key={opt}>
-                    <input
-                      type="radio"
-                      name="ready"
-                      value={opt}
-                      checked={ready === opt}
-                      onChange={() => {
-                        setReady(opt)
-                        if (badFields.ready) setBadFields((p) => ({ ...p, ready: false }))
-                      }}
-                    />
-                    <span>{opt}</span>
-                  </label>
-                ))}
-              </div>
-            </fieldset>
-
-            <p className="err" role="alert">
-              {errMsg}
-            </p>
-            <a className="btn send" href={sendHref} target="_blank" rel="noopener noreferrer" onClick={handleSendClick}>
-              Send my request on WhatsApp
-            </a>
-            <p style={{ fontSize: '15px' }}>
-              This opens WhatsApp with your answers filled in. Nothing reaches us until you press send there.
-            </p>
-            <p>
-              Or call{' '}
-              <a
-                href="tel:+917827368696"
-                style={{ color: '#10201C', fontWeight: 700, display: 'inline-block', padding: '10px 0' }}
-              >
-                +91 78273 68696
-              </a>
-            </p>
-          </div>
-        </div>
-      </section>
+      <RetreatPricingAndAskSection
+        priceWaHref={priceWaHref}
+        askRef={askRef}
+        nameBoxRef={nameBoxRef}
+        datesBoxRef={datesBoxRef}
+        readyBoxRef={readyBoxRef}
+        name={name}
+        setName={setName}
+        who={who}
+        setWho={setWho}
+        dates={dates}
+        setDates={setDates}
+        ready={ready}
+        setReady={setReady}
+        badFields={badFields}
+        setBadFields={setBadFields}
+        errMsg={errMsg}
+        sendHref={sendHref}
+        handleSendClick={handleSendClick}
+      />
 
       <footer style={{ position: 'relative', zIndex: 6, background: 'linear-gradient(#C9A6C2, #EBD7D3)', padding: '36px 0' }}>
         <div className="wrap" style={{ fontSize: '16px', color: '#241B26' }}>

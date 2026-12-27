@@ -2,23 +2,19 @@
 
 import { useEffect, useRef } from 'react'
 import { usePathname, useSearchParams } from 'next/navigation'
-import { getAttributionContext } from '@/lib/tracking/attribution'
+import { syncAttributionContext } from '@/lib/tracking/attribution'
 
 const ANON_KEY = 'aumveda_anon_id'
-const SESSION_KEY = 'aumveda_sid'
-const ATTR_KEY = 'aumveda_attr'
+const ATTR_COOKIE_KEY = 'aumveda_attr'
+const CLICK_FLUSH_INTERVAL_MS = 5000
+const CLICK_BATCH_MAX = 20
 
-function getOrCreateId(storage: Storage, key: string, prefix: string): string {
-  try {
-    let val = storage.getItem(key)
-    if (!val) {
-      val = `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`
-      storage.setItem(key, val)
-    }
-    return val
-  } catch {
-    return `${prefix}_${Date.now()}`
-  }
+interface QueuedClick {
+  path: string
+  tag: string
+  label: string
+  href: string | null
+  at: string
 }
 
 function readCookie(name: string): string | null {
@@ -39,13 +35,13 @@ function setCookie(name: string, value: string, maxAgeSec = 31536000) {
 }
 
 function deriveTrafficChannel(params: {
-  utmMedium: string | null
-  utmSource: string | null
-  fbclid: string | null
-  gclid: string | null
-  ttclid: string | null
-  msclkid: string | null
-  referrer: string | null
+  utmMedium?: string | null
+  utmSource?: string | null
+  fbclid?: string | null
+  gclid?: string | null
+  ttclid?: string | null
+  msclkid?: string | null
+  referrer?: string | null
 }): string {
   const med = (params.utmMedium || '').toLowerCase()
   const src = (params.utmSource || '').toLowerCase()
@@ -90,88 +86,71 @@ export function JourneyTracker() {
   const searchParams = useSearchParams()
   const maxScrollRef = useRef(0)
   const clicksRef = useRef(0)
+  const clickBatchRef = useRef<QueuedClick[]>([])
   const enteredAtRef = useRef(Date.now())
   const lastPathRef = useRef<string | null>(null)
 
   useEffect(() => {
-    const sharedAttr = getAttributionContext()
-    const anonId = sharedAttr.anonymousId || getOrCreateId(window.localStorage, ANON_KEY, 'anon')
-    const sessionId = sharedAttr.sessionId || getOrCreateId(window.sessionStorage, SESSION_KEY, 'sess')
+    // Single source of truth for attribution & anonymous/session IDs.
+    const attrCtx = syncAttributionContext()
+    const anonId = attrCtx.anonymousId
+    const sessionId = attrCtx.sessionId || `sess_${Date.now()}`
     setCookie(ANON_KEY, anonId)
 
     const fullPath = searchParams?.toString()
       ? `${pathname}?${searchParams.toString()}`
       : pathname || '/'
 
-    const utmSource = searchParams?.get('utm_source') || null
-    const utmMedium = searchParams?.get('utm_medium') || null
-    const utmCampaign = searchParams?.get('utm_campaign') || null
-    const utmTerm = searchParams?.get('utm_term') || null
-    const utmContent = searchParams?.get('utm_content') || null
-    const utmId = searchParams?.get('utm_id') || null
-    const fbclid = searchParams?.get('fbclid') || null
-    const gclid = searchParams?.get('gclid') || searchParams?.get('gbraid') || searchParams?.get('wbraid') || null
-    const ttclid = searchParams?.get('ttclid') || null
-    const msclkid = searchParams?.get('msclkid') || null
-    const fbp = readCookie('_fbp')
-    const fbc = readCookie('_fbc')
-    const gaClientId = readCookie('_ga')
-    const referrer = document.referrer || null
+    const last = attrCtx.lastTouch
     const trafficChannel = deriveTrafficChannel({
-      utmMedium,
-      utmSource,
-      fbclid,
-      gclid,
-      ttclid,
-      msclkid,
-      referrer,
+      utmMedium: last.utm_medium,
+      utmSource: last.utm_source,
+      fbclid: last.fbclid,
+      gclid: last.gclid || last.gbraid || last.wbraid,
+      ttclid: last.ttclid,
+      msclkid: last.msclkid,
+      referrer: last.referrer,
     })
 
-    // Persist first-touch & last-touch marketing attribution
-    let storedAttr: Record<string, unknown> = {}
-    try {
-      const raw = window.localStorage.getItem(ATTR_KEY)
-      if (raw) storedAttr = JSON.parse(raw)
-    } catch {
-      storedAttr = {}
-    }
-
-    const hasCampaignSignal = Boolean(
-      utmSource || utmMedium || utmCampaign || fbclid || gclid || ttclid || msclkid
-    )
-    const currentTouch = {
-      utmSource,
-      utmMedium,
-      utmCampaign,
-      utmTerm,
-      utmContent,
-      utmId,
-      fbclid,
-      gclid,
-      ttclid,
-      msclkid,
-      fbp,
-      fbc,
-      gaClientId,
-      referrer,
-      landingPath: fullPath,
+    const serverAttrPayload = {
+      utmSource: last.utm_source || null,
+      utmMedium: last.utm_medium || null,
+      utmCampaign: last.utm_campaign || null,
+      utmTerm: last.utm_term || null,
+      utmContent: last.utm_content || null,
+      utmId: searchParams?.get('utm_id') || null,
+      fbclid: last.fbclid || null,
+      gclid: last.gclid || last.gbraid || last.wbraid || null,
+      ttclid: last.ttclid || null,
+      msclkid: last.msclkid || null,
+      fbp: attrCtx.fbp,
+      fbc: attrCtx.fbc,
+      gaClientId: readCookie('_ga'),
+      referrer: last.referrer || null,
+      landingPath: last.landing_page || fullPath,
       trafficChannel,
-      capturedAt: new Date().toISOString(),
+      capturedAt: last.captured_at || attrCtx.occurredAt,
     }
+    setCookie(ATTR_COOKIE_KEY, JSON.stringify(serverAttrPayload), 60 * 60 * 24 * 90)
 
-    const nextAttr = {
-      firstTouch: storedAttr.firstTouch || currentTouch,
-      lastTouch: hasCampaignSignal || !storedAttr.lastTouch ? currentTouch : storedAttr.lastTouch,
-    }
-    try {
-      window.localStorage.setItem(ATTR_KEY, JSON.stringify(nextAttr))
-      setCookie(ATTR_KEY, JSON.stringify(nextAttr.lastTouch), 60 * 60 * 24 * 90)
-    } catch {
-      // ignore storage errors
+    const flushClicks = (useBeacon = false) => {
+      if (clickBatchRef.current.length === 0) return
+      const clicks = clickBatchRef.current.splice(0, clickBatchRef.current.length)
+      sendTrack(
+        {
+          eventName: 'ui_click_batch',
+          anonymousId: anonId,
+          sessionId,
+          pagePath: lastPathRef.current || fullPath,
+          payload: { count: clicks.length, clicks },
+        },
+        useBeacon
+      )
     }
 
     // Flush dwell/scroll/clicks for previous page
     if (lastPathRef.current && lastPathRef.current !== fullPath) {
+      flushClicks(true)
       sendTrack(
         {
           eventName: 'page_exit',
@@ -203,12 +182,12 @@ export function JourneyTracker() {
       payload: {
         path: fullPath,
         title: document.title,
-        ...currentTouch,
-        firstTouch: nextAttr.firstTouch,
-        lastTouch: nextAttr.lastTouch,
+        ...serverAttrPayload,
+        firstTouch: attrCtx.firstTouch,
+        lastTouch: attrCtx.lastTouch,
         device: {
-          timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-          screen: `${window.screen.width}x${window.screen.height}`,
+          timezone: attrCtx.device.timezone,
+          screen: attrCtx.device.screen,
         },
       },
     })
@@ -230,21 +209,20 @@ export function JourneyTracker() {
         target.getAttribute('aria-label') ||
         target.textContent?.trim().slice(0, 60) ||
         target.tagName
-      sendTrack({
-        eventName: 'ui_click',
-        anonymousId: anonId,
-        sessionId,
-        pagePath: fullPath,
-        payload: {
-          path: fullPath,
-          tag: target.tagName.toLowerCase(),
-          label,
-          href: target.getAttribute('href') || null,
-        },
+      clickBatchRef.current.push({
+        path: fullPath,
+        tag: target.tagName.toLowerCase(),
+        label,
+        href: target.getAttribute('href') || null,
+        at: new Date().toISOString(),
       })
+      if (clickBatchRef.current.length >= CLICK_BATCH_MAX) {
+        flushClicks(false)
+      }
     }
 
     const onBeforeUnload = () => {
+      flushClicks(true)
       sendTrack(
         {
           eventName: 'page_exit',
@@ -262,11 +240,13 @@ export function JourneyTracker() {
       )
     }
 
+    const flushTimer = window.setInterval(() => flushClicks(false), CLICK_FLUSH_INTERVAL_MS)
     window.addEventListener('scroll', onScroll, { passive: true })
     window.addEventListener('click', onClick, { passive: true })
     window.addEventListener('beforeunload', onBeforeUnload)
 
     return () => {
+      window.clearInterval(flushTimer)
       window.removeEventListener('scroll', onScroll)
       window.removeEventListener('click', onClick)
       window.removeEventListener('beforeunload', onBeforeUnload)
