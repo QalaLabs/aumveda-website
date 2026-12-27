@@ -9,10 +9,11 @@ import { ScrollProvider } from "./ScrollProvider";
 import { FloatingNav, SectionRail } from "./FloatingNav";
 import { CinematicPreloader } from "./CinematicPreloader";
 import { Reveal } from "@/components/marketing/Reveal";
+import { SERVICES_ITEMS } from "@/lib/services-catalog";
 import type { ProductView } from "@/lib/product-types";
 
 const HERO = "/images/sessions/sound-healing-bowls.jpg";
-const FOUNDERS = "/images/sessions/sound-healing-rainstick.jpg";
+const FOUNDERS = "/marketing/founders-together.png";
 const HERBS = "/images/sessions/lawn-sound-bowls.jpg";
 const MEDITATION = "/images/sessions/courtyard-blindfold-1.jpg";
 const RITUAL = "/images/sessions/candlelit-somatic-release.jpg";
@@ -434,6 +435,12 @@ function HealersSection() {
               <p className="font-body text-sm text-[hsl(var(--av-parchment)/0.65)] leading-relaxed pt-2">
                 CBT-informed coaching, somatic regulation, hypnotherapy, and nervous-system de-escalation for executive burnout and hyperarousal.
               </p>
+              <Link
+                href="/sejal"
+                className="inline-block pt-2 font-body text-xs uppercase tracking-[0.2em] text-[hsl(var(--av-gold-soft))] hover:text-[hsl(var(--av-parchment))] underline underline-offset-4 decoration-[hsl(var(--av-gold)/0.4)] transition-colors"
+              >
+                About Sejal &amp; NFC Card →
+              </Link>
             </div>
           </Reveal>
 
@@ -460,6 +467,12 @@ function HealersSection() {
               <p className="font-body text-sm text-[hsl(var(--av-parchment)/0.65)] leading-relaxed pt-2">
                 Over 25 years of lived Vedic practice, space harmonization, and hand-energized gemstones from Jaipur artisans.
               </p>
+              <Link
+                href="/archana"
+                className="inline-block pt-2 font-body text-xs uppercase tracking-[0.2em] text-[hsl(var(--av-gold-soft))] hover:text-[hsl(var(--av-parchment))] underline underline-offset-4 decoration-[hsl(var(--av-gold)/0.4)] transition-colors"
+              >
+                About Archana &amp; NFC Card →
+              </Link>
             </div>
           </Reveal>
         </div>
@@ -485,6 +498,7 @@ function ServicesSection() {
       p: "Private",
       d: "One-to-one consultations with Sejal or Archana — held online or at our Delhi sanctuary.",
       img: MEDITATION,
+      href: "/services",
     },
     {
       k: "Executive",
@@ -492,6 +506,7 @@ function ServicesSection() {
       p: "High-Pressure Reset",
       d: "Targeted protocol for executive burnout, silent hyperarousal, and somatic dissociation in high-pressure careers.",
       img: RITUAL,
+      href: "/services/executive-nervous-system-burnout-reset",
     },
     {
       k: "Circles",
@@ -499,6 +514,7 @@ function ServicesSection() {
       p: "Shared",
       d: "Live community circles for shared ritual, breath, and reflection — belonging without performance.",
       img: RITUAL,
+      href: "/events",
     },
     {
       k: "Shop",
@@ -506,6 +522,7 @@ function ServicesSection() {
       p: "Curated",
       d: "Hand-curated with generational Jaipur gemstone artisans and energized on our Delhi altar for grounding and presence.",
       img: HERBS,
+      href: "/shop",
     },
   ];
 
@@ -522,50 +539,96 @@ function ServicesSection() {
               Three <span className="italic text-[hsl(var(--av-gold-soft))]">doorways.</span>
             </h2>
           </div>
-          <Link
-            href="/step-1"
-            className="group inline-flex items-center gap-3 text-[11px] uppercase tracking-[0.28em] text-[hsl(var(--av-gold-soft))] transition-colors hover:text-[hsl(var(--av-parchment))]"
-          >
-            <span>Begin Your Journey</span>
-            <span className="inline-block transition-transform duration-300 group-hover:translate-x-1">&rarr;</span>
-          </Link>
+          <div className="flex flex-wrap items-center gap-6">
+            <Link
+              href="/services"
+              className="group inline-flex items-center gap-3 rounded-full border border-[hsl(var(--av-gold)/0.45)] bg-[hsl(var(--av-gold)/0.1)] px-5 py-2.5 text-[11px] uppercase tracking-[0.24em] text-[hsl(var(--av-gold-soft))] transition-all duration-300 hover:border-[hsl(var(--av-gold))] hover:bg-[hsl(var(--av-gold))] hover:text-[hsl(var(--av-ink))]"
+            >
+              <span>Explore All Services</span>
+              <span className="inline-block transition-transform duration-300 group-hover:translate-x-1">&rarr;</span>
+            </Link>
+            <Link
+              href="/step-1"
+              className="group inline-flex items-center gap-3 text-[11px] uppercase tracking-[0.28em] text-[hsl(var(--av-gold-soft))] transition-colors hover:text-[hsl(var(--av-parchment))]"
+            >
+              <span>Begin Your Journey</span>
+              <span className="inline-block transition-transform duration-300 group-hover:translate-x-1">&rarr;</span>
+            </Link>
+          </div>
         </Reveal>
 
         <div className="mt-16 space-y-4">
           {items.map((it, i) => (
-            <Reveal
-              key={it.k}
-              delay={i * 100}
-              className="group grid grid-cols-1 items-center gap-8 rounded-2xl border border-[hsl(var(--av-parchment)/0.12)] bg-[hsl(var(--av-night)/0.5)] backdrop-blur-md p-6 md:p-8 transition-all duration-700 hover:border-[hsl(var(--av-gold)/0.4)] hover:bg-[hsl(var(--av-night)/0.75)] md:grid-cols-12 md:gap-10 shadow-lg"
-            >
-              <div className="relative h-44 overflow-hidden rounded-xl md:col-span-3">
-                <Image
-                  src={it.img}
-                  alt={it.s}
-                  fill
-                  sizes="(max-width: 768px) 100vw, 25vw"
-                  className="object-cover transition-transform duration-[1200ms] group-hover:scale-105"
-                />
-              </div>
-              <div className="md:col-span-3">
-                <div className="font-serif text-3xl text-[hsl(var(--av-parchment))]">
-                  {it.k}
+            <Reveal key={it.k} delay={i * 100}>
+              <Link
+                href={it.href}
+                className="group grid grid-cols-1 items-center gap-8 rounded-2xl border border-[hsl(var(--av-parchment)/0.12)] bg-[hsl(var(--av-night)/0.5)] backdrop-blur-md p-6 md:p-8 transition-all duration-700 hover:border-[hsl(var(--av-gold)/0.4)] hover:bg-[hsl(var(--av-night)/0.75)] md:grid-cols-12 md:gap-10 shadow-lg cursor-pointer"
+              >
+                <div className="relative h-44 overflow-hidden rounded-xl md:col-span-3">
+                  <Image
+                    src={it.img}
+                    alt={it.s}
+                    fill
+                    sizes="(max-width: 768px) 100vw, 25vw"
+                    className="object-cover transition-transform duration-[1200ms] group-hover:scale-105"
+                  />
                 </div>
-                <div className="mt-2 text-[11px] uppercase tracking-[0.24em] text-[hsl(var(--av-gold-soft))]">
-                  {it.s}
+                <div className="md:col-span-3">
+                  <div className="font-serif text-3xl text-[hsl(var(--av-parchment))]">
+                    {it.k}
+                  </div>
+                  <div className="mt-2 text-[11px] uppercase tracking-[0.24em] text-[hsl(var(--av-gold-soft))]">
+                    {it.s}
+                  </div>
                 </div>
-              </div>
-              <p className="text-[14px] leading-[1.9] text-[hsl(var(--av-parchment)/0.7)] md:col-span-4">
-                {it.d}
-              </p>
-              <div className="flex items-center justify-between md:col-span-2 md:justify-end">
-                <span className="grid h-11 w-11 place-items-center rounded-full border border-[hsl(var(--av-parchment)/0.25)] text-[hsl(var(--av-parchment))] transition-all duration-500 group-hover:border-[hsl(var(--av-gold))] group-hover:bg-[hsl(var(--av-gold))] group-hover:text-[hsl(var(--av-ink))]">
-                  &rarr;
-                </span>
-              </div>
+                <p className="text-[14px] leading-[1.9] text-[hsl(var(--av-parchment)/0.7)] md:col-span-4">
+                  {it.d}
+                </p>
+                <div className="flex items-center justify-between md:col-span-2 md:justify-end">
+                  <span className="grid h-11 w-11 place-items-center rounded-full border border-[hsl(var(--av-parchment)/0.25)] text-[hsl(var(--av-parchment))] transition-all duration-500 group-hover:border-[hsl(var(--av-gold))] group-hover:bg-[hsl(var(--av-gold))] group-hover:text-[hsl(var(--av-ink))]">
+                    &rarr;
+                  </span>
+                </div>
+              </Link>
             </Reveal>
           ))}
         </div>
+
+        {/* Individual Modalities & Service Pages */}
+        <Reveal delay={200} className="mt-20">
+          <div className="flex flex-wrap items-baseline justify-between gap-4 border-b border-[hsl(var(--av-parchment)/0.12)] pb-4">
+            <p className="text-[11px] uppercase tracking-[0.26em] text-[hsl(var(--av-gold-soft))]">
+              Individual Modalities &amp; 1:1 Sessions
+            </p>
+            <Link
+              href="/services"
+              className="text-[11px] uppercase tracking-[0.22em] text-[hsl(var(--av-parchment)/0.65)] transition-colors hover:text-[hsl(var(--av-gold-soft))]"
+            >
+              View All {SERVICES_ITEMS.length} Services &rarr;
+            </Link>
+          </div>
+          <div className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {SERVICES_ITEMS.map((srv) => (
+              <Link
+                key={srv.slug}
+                href={`/services/${srv.slug}`}
+                className="group flex items-center justify-between gap-4 rounded-xl border border-[hsl(var(--av-parchment)/0.1)] bg-[hsl(var(--av-night)/0.35)] px-5 py-4 transition-all duration-300 hover:border-[hsl(var(--av-gold)/0.45)] hover:bg-[hsl(var(--av-night)/0.65)]"
+              >
+                <div className="min-w-0">
+                  <div className="font-serif text-lg text-[hsl(var(--av-parchment))] transition-colors group-hover:text-[hsl(var(--av-gold-soft))]">
+                    {srv.title}
+                  </div>
+                  <div className="mt-0.5 truncate text-[11px] uppercase tracking-[0.18em] text-[hsl(var(--av-parchment)/0.5)]">
+                    {srv.healerName}
+                  </div>
+                </div>
+                <span className="shrink-0 text-sm text-[hsl(var(--av-parchment)/0.45)] transition-all duration-300 group-hover:translate-x-1 group-hover:text-[hsl(var(--av-gold-soft))]">
+                  &rarr;
+                </span>
+              </Link>
+            ))}
+          </div>
+        </Reveal>
       </div>
     </section>
   );

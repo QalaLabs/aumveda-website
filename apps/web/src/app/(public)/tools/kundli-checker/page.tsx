@@ -343,6 +343,40 @@ export default function KundliCheckerPage() {
                   title="Get Your Personalized Dosha Remedy Plan — Free"
                   subtitle="Receive a custom Neuro-Vedic remedy guide combining mantra, crystal alignment, and nervous-system regulation from Archana & Sejal Jain."
                   theme="light"
+                  goalLabel="Recommended Remedy Plan"
+                  goals={[
+                    'Dosha Balancing & Mantra Guide (Free)',
+                    'Mangal & Relationship Harmony Protocol',
+                    'Sade Sati & Transit Protection Plan',
+                    '1:1 Vedic Astrology Consultation',
+                  ]}
+                  defaultGoal={
+                    singleResult.doshas.mangalDosha.severity !== 'None'
+                      ? 'Mangal & Relationship Harmony Protocol'
+                      : singleResult.doshas.sadeSati.phase !== 'None'
+                        ? 'Sade Sati & Transit Protection Plan'
+                        : 'Dosha Balancing & Mantra Guide (Free)'
+                  }
+                  customFields={[
+                    {
+                      name: 'concernArea',
+                      label: 'Primary Concern',
+                      type: 'select',
+                      options: ['Marriage Delay / Compatibility', 'Career & Financial Stability', 'Mental Peace & Anxiety', 'General Dosha Check'],
+                      defaultValue: 'Marriage Delay / Compatibility',
+                    },
+                    {
+                      name: 'preferredRemedy',
+                      label: 'Preferred Remedy Style',
+                      type: 'toggle',
+                      options: ['Mantras & Rituals', 'Crystals & Lifestyle'],
+                      defaultValue: 'Mantras & Rituals',
+                    },
+                  ]}
+                  ctaText="Get My Dosha Remedy Plan"
+                  successTitle="Your Personalized Dosha Remedy Plan is on its way!"
+                  primaryOffer={{ label: 'Book Astrology Consultation', href: '/services/vedic-astrology-deep-dive' }}
+                  secondaryOffer={{ label: 'View Remedy Crystals', href: '/shop' }}
                 />
               </div>
             )}
@@ -472,6 +506,39 @@ export default function KundliCheckerPage() {
                   title="Get Your Full Relationship Synastry Report — Free"
                   subtitle="Receive a deep-dive compatibility synthesis covering emotional temperament, communication, and timing from Archana Jain."
                   theme="light"
+                  goalLabel="Recommended Compatibility Plan"
+                  goals={[
+                    'Full Relationship Synastry Report (Free)',
+                    'Nadi / Bhakoot Remedy Guidance',
+                    '1:1 Pre-Marriage Compatibility Consultation',
+                  ]}
+                  defaultGoal={
+                    milanResult.milan.total < 18
+                      ? 'Nadi / Bhakoot Remedy Guidance'
+                      : milanResult.milan.total < 25
+                        ? '1:1 Pre-Marriage Compatibility Consultation'
+                        : 'Full Relationship Synastry Report (Free)'
+                  }
+                  customFields={[
+                    {
+                      name: 'relationshipStage',
+                      label: 'Relationship Stage',
+                      type: 'select',
+                      options: ['Exploring / Talking', 'Committed / Engaged', 'Married'],
+                      defaultValue: 'Exploring / Talking',
+                    },
+                    {
+                      name: 'focusArea',
+                      label: 'Key Focus',
+                      type: 'select',
+                      options: ['Overall Match & Timing', 'Communication & Emotional Bond', 'Family & Long-Term Stability'],
+                      defaultValue: 'Overall Match & Timing',
+                    },
+                  ]}
+                  ctaText="Get My Synastry Report"
+                  successTitle="Your Relationship Synastry Report is on its way!"
+                  primaryOffer={{ label: 'Book Couple Mediation / Match', href: '/services/spiritual-couple-mediation' }}
+                  secondaryOffer={{ label: 'View Harmony Crystals', href: '/shop' }}
                 />
               </div>
             )}

@@ -238,6 +238,34 @@ export default function KundliPage() {
               title="Get Your Full Kundli Report — Free"
               subtitle="Receive your complete birth chart interpretation: planetary strengths, current dasha predictions, yoga analysis, and remedies tailored to your chart."
               theme="light"
+              goalLabel="Recommended Astrology Plan"
+              goals={[
+                'Complete Natal Chart & Dasha Synthesis (Free)',
+                'Career, Wealth & Rajyoga Analysis',
+                'Marriage & Relationship Timing Plan',
+                '1:1 Birth Chart Reading with Archana Jain',
+              ]}
+              defaultGoal="Complete Natal Chart & Dasha Synthesis (Free)"
+              customFields={[
+                {
+                  name: 'primaryQuestion',
+                  label: 'Primary Question Area',
+                  type: 'select',
+                  options: ['Career & Business', 'Marriage & Relationships', 'Health & Vitality', 'Spiritual Growth & Purpose'],
+                  defaultValue: 'Career & Business',
+                },
+                {
+                  name: 'birthTimeAccuracy',
+                  label: 'Birth Time Accuracy',
+                  type: 'select',
+                  options: ['Exact (Birth Certificate)', 'Approximate (±15 mins)', 'Unsure / Needs Rectification'],
+                  defaultValue: 'Exact (Birth Certificate)',
+                },
+              ]}
+              ctaText="Get My Kundli Report"
+              successTitle="Your personalised Kundli report is on its way!"
+              primaryOffer={{ label: 'Book Birth Chart Reading', href: '/services/1-on-1-vedic-astrology-karmic-blueprint' }}
+              secondaryOffer={{ label: 'View Gemstone Remedies', href: '/shop' }}
             />
 
             <div className="p-8 bg-orange-50 rounded-[32px] border border-orange-100 flex flex-col md:flex-row items-center justify-between gap-6">

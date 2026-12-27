@@ -18,6 +18,8 @@ const PUBLIC_ROUTES: {
 }[] = [
   { path: '/', changeFrequency: 'weekly', priority: 1.0 },
   { path: '/about', changeFrequency: 'monthly', priority: 0.8 },
+  { path: '/archana', changeFrequency: 'monthly', priority: 0.8 },
+  { path: '/sejal', changeFrequency: 'monthly', priority: 0.8 },
   { path: '/visionaries', changeFrequency: 'monthly', priority: 0.8 },
   { path: '/services', changeFrequency: 'monthly', priority: 0.8 },
   { path: '/programs', changeFrequency: 'monthly', priority: 0.8 },

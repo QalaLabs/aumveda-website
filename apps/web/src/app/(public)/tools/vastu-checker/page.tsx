@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { ArrowLeft, Home, Compass, CheckCircle2, AlertTriangle, ArrowRight, Sparkles } from 'lucide-react'
 import LeadMagnetCTA from '@/components/LeadMagnetCTA'
+import CompassHelperButton from '@/components/tools/CompassHelperButton'
 import { cn } from '@/lib/utils'
 
 const DIRECTIONS = ['North', 'North-East', 'East', 'South-East', 'South', 'South-West', 'West', 'North-West', 'Center'] as const
@@ -126,6 +127,12 @@ export default function VastuCheckerPage() {
         </div>
 
         <div className="p-8 bg-slate-50 rounded-[40px] space-y-6 mb-10">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-slate-200/70">
+            <p className="text-xs text-slate-600 font-medium">
+              Stand at the center of your space and check each room’s direction.
+            </p>
+            <CompassHelperButton label="Open Phone Compass" className="shrink-0" />
+          </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             {ROOMS.map((room) => (
               <div key={room.id} className="space-y-2">
@@ -216,8 +223,65 @@ export default function VastuCheckerPage() {
               tool="Vastu Checker"
               result={`Vastu Harmony Score: ${result.score}%`}
               title="Get Your Floor-Plan Vastu Remedy Guide — Free"
-              subtitle="Share your score and receive Archana Jain's non-structural Vastu correction checklist for prosperity, sleep, and emotional calm."
+              subtitle="Share your space details and receive Archana Jain's non-structural Vastu correction checklist for prosperity, sleep, and emotional calm."
               theme="light"
+              goalLabel="Recommended Vastu Plan"
+              goals={[
+                'DIY Floor-Plan Remedy Checklist (Free)',
+                'Targeted Non-Demolition Vastu Correction Plan',
+                '1:1 Residential / Commercial Vastu Audit',
+              ]}
+              defaultGoal={
+                result.score >= 85
+                  ? 'DIY Floor-Plan Remedy Checklist (Free)'
+                  : result.score >= 65
+                    ? 'Targeted Non-Demolition Vastu Correction Plan'
+                    : '1:1 Residential / Commercial Vastu Audit'
+              }
+              customFields={[
+                {
+                  name: 'propertyType',
+                  label: 'Property Type',
+                  type: 'toggle',
+                  options: ['House / Apartment', 'Office / Commercial'],
+                  defaultValue: 'House / Apartment',
+                  required: true,
+                },
+                {
+                  name: 'primaryIssue',
+                  label: 'Primary Issue (if faced any)',
+                  type: 'select',
+                  options: [
+                    'None / Preventive Check',
+                    'Sleep & Restlessness',
+                    'Financial Stagnation',
+                    'Relationship Tension',
+                    'Health & Low Energy',
+                    'Career / Business Blockage',
+                  ],
+                  defaultValue: 'None / Preventive Check',
+                },
+                {
+                  name: 'floors',
+                  label: 'Number of Floors',
+                  type: 'number',
+                  placeholder: 'e.g. 1',
+                  defaultValue: '1',
+                  required: true,
+                },
+                {
+                  name: 'rooms',
+                  label: 'Number of Rooms',
+                  type: 'number',
+                  placeholder: 'e.g. 4',
+                  defaultValue: '4',
+                  required: true,
+                },
+              ]}
+              ctaText="Get My Vastu Remedy Guide"
+              successTitle="Your Floor-Plan Vastu Remedy Guide is on its way!"
+              primaryOffer={{ label: 'Book Vastu Consultation', href: '/services/vastu-shastra-consultation' }}
+              secondaryOffer={{ label: 'View Vastu Crystals', href: '/shop' }}
             />
 
             <div className="p-8 bg-emerald-50 rounded-[32px] border border-emerald-100 flex flex-col md:flex-row items-center justify-between gap-6">

@@ -210,6 +210,40 @@ export default function NervousSystemCheckPage() {
               title="Get Your Custom Somatic Reset Audio & Protocol — Free"
               subtitle="Receive Sejal Jain's guided breathwork memo and polyvagal recovery plan tailored to your nervous system state."
               theme="light"
+              goalLabel="Recommended Somatic Plan"
+              goals={[
+                'Fight-or-Flight Regulation Protocol',
+                'Freeze & Burnout Recovery Plan',
+                'Resilience & Peak Flow Maintenance',
+                '1:1 Somatic & Breathwork Session',
+              ]}
+              defaultGoal={
+                result.counts.sympathetic >= result.counts.dorsal && result.counts.sympathetic >= result.counts.ventral
+                  ? 'Fight-or-Flight Regulation Protocol'
+                  : result.counts.dorsal >= result.counts.ventral
+                    ? 'Freeze & Burnout Recovery Plan'
+                    : 'Resilience & Peak Flow Maintenance'
+              }
+              customFields={[
+                {
+                  name: 'topSymptom',
+                  label: 'Most Frequent Symptom',
+                  type: 'select',
+                  options: ['Racing thoughts / Anxiety', 'Fatigue / Emotional numbness', 'Poor sleep / Waking tired', 'Digestive / Physical tension'],
+                  defaultValue: 'Racing thoughts / Anxiety',
+                },
+                {
+                  name: 'dailyPracticeTime',
+                  label: 'Daily Practice Capacity',
+                  type: 'select',
+                  options: ['5 minutes / day', '10–15 minutes / day', '20+ minutes / day'],
+                  defaultValue: '10–15 minutes / day',
+                },
+              ]}
+              ctaText="Get My Somatic Reset Plan"
+              successTitle="Your Custom Somatic Reset Protocol is on its way!"
+              primaryOffer={{ label: 'Book Somatic Session', href: '/services/1-on-1-somatic-nervous-system-session' }}
+              secondaryOffer={{ label: 'Explore Sound Healing', href: '/tools/sound-healing' }}
             />
 
             <div className="flex flex-wrap items-center justify-between gap-4 pt-2">

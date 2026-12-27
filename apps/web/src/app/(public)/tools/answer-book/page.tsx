@@ -129,6 +129,26 @@ export default function AnswerBookPage() {
               title="Get Your Full Guidance Report — Free"
               subtitle="Receive a personalised spiritual guidance document — your question interpreted through Vedic astrology, numerology and intuitive counsel."
               theme="amber"
+              goalLabel="Recommended Guidance Plan"
+              goals={[
+                'Intuitive Guidance & Action Checklist (Free)',
+                '1:1 Life Coaching & Decision Clarity',
+                'Tarot & Angel Card Deep Dive',
+              ]}
+              defaultGoal="Intuitive Guidance & Action Checklist (Free)"
+              customFields={[
+                {
+                  name: 'decisionArea',
+                  label: 'Decision Area',
+                  type: 'select',
+                  options: ['Career / Business', 'Relationship', 'Relocation / Home', 'Personal Calling'],
+                  defaultValue: 'Career / Business',
+                },
+              ]}
+              ctaText="Get My Guidance Report"
+              successTitle="Your Full Guidance Report is on its way!"
+              primaryOffer={{ label: 'Book Life Coaching', href: '/services/life-coaching' }}
+              secondaryOffer={{ label: 'Book Tarot Reading', href: '/services/tarot-intuitive-guidance' }}
             />
 
             <div className="flex flex-col sm:flex-row gap-4">

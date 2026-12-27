@@ -19,7 +19,7 @@ const publicJsonLd = {
       "@id": `${BASE_URL}/#organization`,
       name: "AUMVEDA",
       url: BASE_URL,
-      logo: `${BASE_URL}/images/logo.png`,
+      logo: `${BASE_URL}/logo.png`,
       description:
         "Mother–Daughter Neuro-Vedic Healing Practice bridging ancient Indian wisdom and modern autonomic neuroscience.",
       founder: [

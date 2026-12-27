@@ -216,6 +216,33 @@ export default function ChakraCrystalFinderPage() {
               title="Get Your Personalized Crystal & Ritual Guide — Free"
               subtitle="Receive Archana Jain's cleansing, charging, and daily wearing instructions for your recommended crystal."
               theme="light"
+              goalLabel="Recommended Crystal Plan"
+              goals={[
+                `${primary.name} (${primary.crystal}) Ritual Guide`,
+                'Custom Crystal Pairing & Charging Plan',
+                '1:1 Chakra & Energy Balancing Session',
+              ]}
+              defaultGoal={`${primary.name} (${primary.crystal}) Ritual Guide`}
+              customFields={[
+                {
+                  name: 'wearPreference',
+                  label: 'How You Prefer to Use Crystals',
+                  type: 'select',
+                  options: ['Bracelet / Pendant', 'Raw Stone for Desk / Bedside', 'Meditation / Grid Use'],
+                  defaultValue: 'Bracelet / Pendant',
+                },
+                {
+                  name: 'mainIntention',
+                  label: 'Primary Intention',
+                  type: 'select',
+                  options: ['Calm & Grounding', 'Confidence & Abundance', 'Heart Healing & Love', 'Clarity & Intuition'],
+                  defaultValue: 'Calm & Grounding',
+                },
+              ]}
+              ctaText="Get My Crystal Ritual Guide"
+              successTitle="Your Personalized Crystal & Ritual Guide is on its way!"
+              primaryOffer={{ label: 'Shop Matched Crystals', href: '/shop' }}
+              secondaryOffer={{ label: 'Book Energy Session', href: '/services/life-coaching' }}
             />
 
             <div className="flex flex-wrap items-center justify-between gap-4">

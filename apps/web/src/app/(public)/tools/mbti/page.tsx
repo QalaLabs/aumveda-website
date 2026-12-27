@@ -143,6 +143,26 @@ export default function MBTIPage() {
               title="Get Your Full Personality Report — Free"
               subtitle={`Receive a deep-dive analysis of your ${result} type: career paths, relationship patterns, growth areas and a Vedic psychological overlay.`}
               theme="light"
+              goalLabel="Recommended Coaching Plan"
+              goals={[
+                `${result} Career & Purpose Blueprint`,
+                `${result} Relationship & Communication Guide`,
+                '1:1 Performance & Pattern Coaching',
+              ]}
+              defaultGoal={`${result} Career & Purpose Blueprint`}
+              customFields={[
+                {
+                  name: 'primaryGoal',
+                  label: 'What You Want to Improve',
+                  type: 'select',
+                  options: ['Career Alignment', 'Leadership & Performance', 'Relationship Dynamics', 'Stress & Burnout Patterns'],
+                  defaultValue: 'Career Alignment',
+                },
+              ]}
+              ctaText="Get My Personality Report"
+              successTitle={`Your ${result} Personality Report is on its way!`}
+              primaryOffer={{ label: 'Book Performance Coaching', href: '/services/performance-coaching' }}
+              secondaryOffer={{ label: 'Book Relationship Counselling', href: '/services/relationship-counselling' }}
             />
 
             <div className="flex flex-col sm:flex-row gap-4">

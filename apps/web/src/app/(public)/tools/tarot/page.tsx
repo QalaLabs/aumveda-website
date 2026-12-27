@@ -151,6 +151,34 @@ export default function TarotPage() {
               title="Get Your Full Card Reading — Free"
               subtitle={`Receive a complete interpretation of ${drawn?.name}, including how it applies to love, career, and your spiritual path right now.`}
               theme="dark"
+              goalLabel="Recommended Tarot Plan"
+              goals={[
+                `${drawn?.name ?? 'Card'} Deep Interpretation (Free)`,
+                'Love & Relationship Clarity Reading',
+                'Career & Decision Guidance',
+                '1:1 Live Tarot Session with Archana Jain',
+              ]}
+              defaultGoal={`${drawn?.name ?? 'Card'} Deep Interpretation (Free)`}
+              customFields={[
+                {
+                  name: 'questionCategory',
+                  label: 'Question Category',
+                  type: 'select',
+                  options: ['Love & Relationships', 'Career & Finances', 'Personal Growth', 'Major Life Decision'],
+                  defaultValue: 'Love & Relationships',
+                },
+                {
+                  name: 'timeframe',
+                  label: 'Guidance Timeframe',
+                  type: 'select',
+                  options: ['Immediate (Next 30 days)', 'Next 3–6 months', 'Long-term Path'],
+                  defaultValue: 'Immediate (Next 30 days)',
+                },
+              ]}
+              ctaText="Get My Tarot Reading"
+              successTitle="Your Full Tarot Reading is on its way!"
+              primaryOffer={{ label: 'Book Live Tarot Session', href: '/services/tarot-intuitive-guidance' }}
+              secondaryOffer={{ label: 'Explore Angel Cards', href: '/services/angel-card-reading' }}
             />
 
             <div className="flex gap-4">

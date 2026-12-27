@@ -105,6 +105,33 @@ export default function NumerologyPage() {
               title="Get Your Full Numerology Report — Free"
               subtitle="Receive a detailed breakdown of your life path, lucky numbers, karmic lessons, and the best periods for important decisions."
               theme="light"
+              goalLabel="Recommended Numerology Plan"
+              goals={[
+                `Moolank ${result?.moolank} & Bhagyank ${result?.bhagyank} Full Report`,
+                'Name & Business Number Alignment',
+                'Personal Year & Lucky Dates Forecast',
+                '1:1 Numerology & Life Coaching',
+              ]}
+              defaultGoal={`Moolank ${result?.moolank} & Bhagyank ${result?.bhagyank} Full Report`}
+              customFields={[
+                {
+                  name: 'focusArea',
+                  label: 'Primary Focus Area',
+                  type: 'select',
+                  options: ['Name / Signature Correction', 'Career & Business Timing', 'Relationships & Compatibility', 'Personal Year Forecast'],
+                  defaultValue: 'Career & Business Timing',
+                },
+                {
+                  name: 'fullName',
+                  label: 'Full Name (for Name Number check)',
+                  type: 'text',
+                  placeholder: 'Optional — as used daily',
+                },
+              ]}
+              ctaText="Get My Numerology Report"
+              successTitle="Your Full Numerology Report is on its way!"
+              primaryOffer={{ label: 'Book Life Coaching', href: '/services/life-coaching' }}
+              secondaryOffer={{ label: 'Book Astrology Reading', href: '/services/vedic-astrology-deep-dive' }}
             />
 
             <div className="p-6 bg-slate-900 rounded-[32px] text-center space-y-4">

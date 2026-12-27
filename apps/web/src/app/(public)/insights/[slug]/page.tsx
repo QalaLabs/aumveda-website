@@ -68,7 +68,7 @@ export default function InsightArticlePage({ params }: Params) {
       url: BASE_URL,
       logo: {
         "@type": "ImageObject",
-        url: `${BASE_URL}/images/logo.png`,
+        url: `${BASE_URL}/logo.png`,
       },
     },
     mainEntityOfPage: {

@@ -1,4 +1,8 @@
 import { PrismaClient } from '@prisma/client'
+import { SERVICE_PAGES } from '../../apps/web/src/lib/content/services'
+import { RETREAT_PAGES, retreatPath } from '../../apps/web/src/lib/content/retreats'
+import { PRACTICE_ARTICLES } from '../../apps/web/src/lib/content/articles'
+import { GUIDE_PAGES } from '../../apps/web/src/lib/content/pages'
 
 const prisma = new PrismaClient()
 
@@ -91,15 +95,15 @@ const PAGES = [
   {
     slug: 'retreat',
     title: 'Mussoorie Himalayan Retreat',
-    seoTitle: 'AUMVEDA Mussoorie Retreat',
-    seoDescription: 'Immersive Himalayan Neuro-Vedic healing retreat.',
+    seoTitle: 'AUMVEDA Mussoorie Retreat (23–26 Jan 2027)',
+    seoDescription: 'Zindagi Achhi Hai — 4-day Himalayan wellness retreat in Mussoorie, 23 to 26 January 2027.',
     sections: [
       {
         sectionKey: 'hero',
-        heading: 'Himalayan Neuro-Vedic Immersion',
-        subheading: 'Mussoorie, Uttarakhand — Somatic Reset & Jyotish Alignment.',
+        heading: 'Zindagi Achhi Hai — Mussoorie Retreat',
+        subheading: 'Mussoorie, Uttarakhand — 23 to 26 January 2027.',
         bodyText:
-          'An intimate multi-day residential immersion combining breathwork, Vedic ritual, sattvic nutrition, and 1-on-1 practitioner guidance.',
+          'A four-day, three-night guided wellness retreat combining breathwork, sound healing, reflection, and gentle movement.',
         ctaLabel: 'Enquire for Retreat',
         ctaHref: '/retreat/mussoorie/26-jan',
         sortOrder: 1,
@@ -199,14 +203,14 @@ const PAGES = [
   {
     slug: 'contact',
     title: 'Contact AUMVEDA',
-    seoTitle: 'Contact Us | AUMVEDA',
-    seoDescription: 'Reach the AUMVEDA team for consultations, orders, and retreats.',
+    seoTitle: 'Contact Us',
+    seoDescription: 'Reach Archana and Sejal Jain in Delhi and online for consultations, retreats, and enquiries.',
     sections: [
       {
         sectionKey: 'hero',
         heading: 'Connect With Our Sanctuary',
-        subheading: 'Questions about sessions, crystal orders, or retreats? We are here to help.',
-        bodyText: 'Email noreply@aumveda.co or submit an enquiry form and our team will respond.',
+        subheading: 'Delhi, and online — call or WhatsApp +91 78273 68696.',
+        bodyText: 'Call or message +91 78273 68696 on WhatsApp, or submit an enquiry form and our team will respond.',
         sortOrder: 1,
       },
     ],
@@ -361,7 +365,193 @@ async function main() {
     })
   }
 
-  console.log('Seeded CMS pages, sections, and site facts.')
+  console.log('Seeded core CMS pages, sections, and site facts.')
+
+  // Helper to upsert a content page and its sections into SitePage / PageSection
+  async function upsertCmsContentPage(input: {
+    slug: string
+    title: string
+    seoTitle: string
+    seoDescription: string
+    sections: Array<{
+      sectionKey: string
+      heading: string
+      subheading?: string | null
+      bodyText: string
+      sortOrder: number
+    }>
+  }) {
+    const page = await prisma.sitePage.upsert({
+      where: { slug: input.slug },
+      create: {
+        slug: input.slug,
+        title: input.title,
+        seoTitle: input.seoTitle,
+        seoDescription: input.seoDescription,
+        isPublished: true,
+      },
+      update: {
+        title: input.title,
+        seoTitle: input.seoTitle,
+        seoDescription: input.seoDescription,
+      },
+    })
+
+    for (const sec of input.sections) {
+      await prisma.pageSection.upsert({
+        where: { pageId_sectionKey: { pageId: page.id, sectionKey: sec.sectionKey } },
+        create: { pageId: page.id, ...sec },
+        update: {
+          heading: sec.heading,
+          subheading: sec.subheading ?? null,
+          bodyText: sec.bodyText,
+          sortOrder: sec.sortOrder,
+        },
+      })
+    }
+  }
+
+  // Sync all Service pages
+  for (const svc of SERVICE_PAGES) {
+    const sections = [
+      {
+        sectionKey: 'hero',
+        heading: svc.h1,
+        subheading: svc.shortDesc,
+        bodyText: svc.answer ?? svc.whatItIs,
+        sortOrder: 1,
+      },
+      ...(svc.sections ?? []).map((s, idx) => ({
+        sectionKey: `section_${idx + 1}`,
+        heading: s.heading,
+        bodyText: s.html,
+        sortOrder: idx + 2,
+      })),
+      ...(svc.faqs && svc.faqs.length > 0
+        ? [
+            {
+              sectionKey: 'faqs',
+              heading: 'Questions people ask',
+              bodyText: JSON.stringify(svc.faqs),
+              sortOrder: (svc.sections?.length ?? 0) + 2,
+            },
+          ]
+        : []),
+    ]
+    await upsertCmsContentPage({
+      slug: `services/${svc.slug}`,
+      title: svc.title,
+      seoTitle: svc.metaTitle,
+      seoDescription: svc.metaDescription,
+      sections,
+    })
+  }
+
+  // Sync all Retreat pages
+  for (const r of RETREAT_PAGES) {
+    const slug = retreatPath(r.slug).replace(/^\//, '')
+    const sections = [
+      {
+        sectionKey: 'hero',
+        heading: r.h1,
+        subheading: r.lede,
+        bodyText: r.answer,
+        sortOrder: 1,
+      },
+      ...r.sections.map((s, idx) => ({
+        sectionKey: `section_${idx + 1}`,
+        heading: s.heading,
+        bodyText: s.html,
+        sortOrder: idx + 2,
+      })),
+      {
+        sectionKey: 'faqs',
+        heading: 'Questions people ask',
+        bodyText: JSON.stringify(r.faqs),
+        sortOrder: r.sections.length + 2,
+      },
+    ]
+    await upsertCmsContentPage({
+      slug,
+      title: r.title,
+      seoTitle: r.metaTitle,
+      seoDescription: r.metaDescription,
+      sections,
+    })
+  }
+
+  // Sync all Guide / Training / Daily Dose / Safety / Workshop / Workbook pages
+  for (const g of GUIDE_PAGES) {
+    const slug = g.path.replace(/^\//, '')
+    const sections = [
+      {
+        sectionKey: 'hero',
+        heading: g.h1,
+        subheading: g.lede,
+        bodyText: g.answer,
+        sortOrder: 1,
+      },
+      ...g.sections.map((s, idx) => ({
+        sectionKey: `section_${idx + 1}`,
+        heading: s.heading,
+        bodyText: s.html,
+        sortOrder: idx + 2,
+      })),
+      {
+        sectionKey: 'faqs',
+        heading: 'Questions people ask',
+        bodyText: JSON.stringify(g.faqs),
+        sortOrder: g.sections.length + 2,
+      },
+    ]
+    await upsertCmsContentPage({
+      slug,
+      title: g.title,
+      seoTitle: g.metaTitle,
+      seoDescription: g.metaDescription,
+      sections,
+    })
+  }
+
+  // Sync all Insights articles
+  for (const post of PRACTICE_ARTICLES) {
+    const sections = [
+      {
+        sectionKey: 'hero',
+        heading: post.title,
+        subheading: post.excerpt,
+        bodyText: post.answer ?? post.excerpt,
+        sortOrder: 1,
+      },
+      {
+        sectionKey: 'body',
+        heading: post.title,
+        bodyText: post.body,
+        sortOrder: 2,
+      },
+      ...(post.faqs && post.faqs.length > 0
+        ? [
+            {
+              sectionKey: 'faqs',
+              heading: 'Questions people ask',
+              bodyText: JSON.stringify(post.faqs),
+              sortOrder: 3,
+            },
+          ]
+        : []),
+    ]
+    await upsertCmsContentPage({
+      slug: `insights/${post.slug}`,
+      title: post.title,
+      seoTitle: post.metaTitle ?? post.title,
+      seoDescription: post.metaDescription ?? post.excerpt,
+      sections,
+    })
+  }
+
+  console.log(
+    `Synced ${SERVICE_PAGES.length} services, ${RETREAT_PAGES.length} retreats, ${GUIDE_PAGES.length} guide pages, and ${PRACTICE_ARTICLES.length} insights articles into CMS.`,
+  )
 
   // Seed Practitioners & Service Offerings so every service & page is in DB
   const archana = await prisma.practitionerProfile.upsert({

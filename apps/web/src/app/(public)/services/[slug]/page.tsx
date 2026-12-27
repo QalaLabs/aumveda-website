@@ -17,6 +17,7 @@ import {
   SERVICES_ITEMS,
 } from '@/lib/services-catalog'
 import { AnswerBox, FaqList, JsonLd, Sections } from '@/components/content/ContentBlocks'
+import ServiceInquiryForm from '@/components/services/ServiceInquiryForm'
 import { ORGANIZATION, absoluteUrl, breadcrumbSchema, faqSchema } from '@/lib/content/seo'
 
 interface Props {
@@ -209,6 +210,13 @@ export default function ServiceOrCategoryPage({ params }: Props) {
             </div>
             <Sections sections={service.sections} />
             <FaqList faqs={service.faqs} />
+            <ServiceInquiryForm
+              serviceSlug={service.slug}
+              serviceTitle={service.title}
+              categorySlug={service.categorySlug}
+              healerName={service.healerName}
+              priceInr={service.priceInr}
+            />
           </div>
 
           <aside className="rounded-2xl border border-stone bg-white/90 p-6 self-start space-y-5">

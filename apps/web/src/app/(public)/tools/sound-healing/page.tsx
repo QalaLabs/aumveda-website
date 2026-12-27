@@ -229,6 +229,33 @@ export default function SoundHealingPage() {
           title="Get Your Custom Sound & Breath Prescription — Free"
           subtitle="Receive Sejal Jain's curated Solfeggio listening schedule for deep sleep, anxiety relief, and vagal toning."
           theme="dark"
+          goalLabel="Recommended Sound Plan"
+          goals={[
+            `${selected.title} Listening Schedule`,
+            'Deep Sleep & Vagal Toning Sound Plan',
+            '1:1 Sound Healing Session with Sejal Jain',
+          ]}
+          defaultGoal={`${selected.title} Listening Schedule`}
+          customFields={[
+            {
+              name: 'listeningGoal',
+              label: 'Primary Listening Goal',
+              type: 'select',
+              options: ['Deep Sleep', 'Anxiety & Stress Relief', 'Focus & Clarity', 'Emotional Release'],
+              defaultValue: 'Deep Sleep',
+            },
+            {
+              name: 'preferredFormat',
+              label: 'Listening Setup',
+              type: 'toggle',
+              options: ['Headphones (Binaural)', 'Room Speakers'],
+              defaultValue: 'Headphones (Binaural)',
+            },
+          ]}
+          ctaText="Get My Sound Prescription"
+          successTitle="Your Custom Sound & Breath Prescription is on its way!"
+          primaryOffer={{ label: 'Book Sound Healing Session', href: '/services/sound-therapy-solfeggio' }}
+          secondaryOffer={{ label: 'Try Breathwork Session', href: '/services/somatic-breathwork-trauma-release' }}
         />
 
         <div className="mt-10 p-8 bg-white/5 rounded-[32px] border border-white/10 flex flex-col md:flex-row items-center justify-between gap-6">

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import Link from "next/link";
 import {
   BeginCtaBand,
   EditorialHero,
@@ -13,7 +14,7 @@ export const metadata: Metadata = {
     "Mother–daughter Neuro-Vedic healing. Archana Jain & Sejal Jain — Delhi sanctuary. Rooted in Vedic lineage, nervous-system practice, and hand-curated Jaipur energized crystals.",
 };
 
-const FOUNDERS = "/images/sessions/sound-healing-rainstick.jpg";
+const FOUNDERS = "/marketing/founders-together.png";
 const RITUAL = "/images/sessions/candlelit-somatic-release.jpg";
 
 export default function AboutPage() {
@@ -95,6 +96,12 @@ export default function AboutPage() {
                 sacred consecration — practiced from Delhi and collaborating directly with master
                 Jaipur gemstone artisans. She maps the outer architecture of a life so the inner work has somewhere true to land.
               </p>
+              <Link
+                href="/archana"
+                className="inline-block text-xs uppercase tracking-[0.2em] text-gold hover:text-night underline underline-offset-4 transition-colors"
+              >
+                View Archana&apos;s Profile &amp; NFC Card →
+              </Link>
             </article>
             <article className="space-y-4 border-t border-stone pt-14">
               <p className="text-[11px] uppercase tracking-[0.22em] text-gold">Delhi Sanctuary · Somatics</p>
@@ -107,6 +114,12 @@ export default function AboutPage() {
                 sound therapy, and somatic trauma release — based in Delhi. She works extensively with high-pressure
                 leaders, executives navigating silent hyperarousal, and seekers reconnecting the body with safety.
               </p>
+              <Link
+                href="/sejal"
+                className="inline-block text-xs uppercase tracking-[0.2em] text-gold hover:text-night underline underline-offset-4 transition-colors"
+              >
+                View Sejal&apos;s Profile &amp; NFC Card →
+              </Link>
             </article>
           </div>
         </div>
