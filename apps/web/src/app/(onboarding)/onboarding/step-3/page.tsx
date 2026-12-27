@@ -46,7 +46,7 @@ function ConsentToggle({ id, label, description, checked, onChange }: ConsentTog
 export default function OnboardingStep3() {
   const router = useRouter()
   const [tracking, setTracking] = useState(true)
-  const [marketing, setMarketing] = useState(false)
+  const [marketing, setMarketing] = useState(true)
   const [loading, setLoading] = useState(false)
 
   async function handleNext() {
