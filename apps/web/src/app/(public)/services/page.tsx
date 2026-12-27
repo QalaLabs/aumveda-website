@@ -1,99 +1,22 @@
 "use client";
 
 import React, { useState, useEffect } from 'react';
-import ServiceCard from "@/components/ServiceCard";
+import Link from "next/link";
+import { SERVICE_CATEGORIES, getServicesByCategory } from "@/lib/services-catalog";
 import {
-  BrainCircuit,
-  Sparkles,
-  Music,
-  Wind,
-  Moon,
-  Home,
-  Gem,
-  Layers,
-  CalendarCheck,
   Calendar,
-  Clock,
+  CalendarCheck,
   CheckCircle2,
-  X,
+  Clock,
+  HeartHandshake,
   Loader2,
-  HeartHandshake
+  X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useCart } from "@/lib/cart";
 import { useCartDrawer } from "@/components/cart/CartDrawer";
 import { showSuccess } from "@/utils/toast";
-
-const SEJAL_SERVICES = [
-  {
-    title: "CBT (Reframing System)",
-    shortDesc: "Cognitive Behavioral Re-architecture",
-    whatItIs: "A structured approach to identifying and restructuring the mental frameworks that dictate your emotional reality.",
-    whoItIsFor: "Individuals trapped in negative thought loops, chronic anxiety, or self-limiting belief systems.",
-    outcome: "Cognitive clarity, emotional resilience, and a systematic shift in behavioral patterns.",
-    icon: BrainCircuit,
-  },
-  {
-    title: "Hypnosis & Subconscious Rewiring",
-    shortDesc: "Subconscious Rewiring",
-    whatItIs: "Deep-state trance work designed to bypass the critical conscious mind and plant seeds of transformation directly into the subconscious.",
-    whoItIsFor: "Those struggling with deep-seated habits, phobias, or trauma that conscious effort hasn't resolved.",
-    outcome: "Rapid subconscious alignment and the dissolution of long-standing internal blockages.",
-    icon: Moon,
-  },
-  {
-    title: "Sound Therapy & Solfeggio",
-    shortDesc: "Frequency Regulation",
-    whatItIs: "The use of Solfeggio frequencies and binaural beats to entrain the brain into states of deep healing and coherence.",
-    whoItIsFor: "High-stress professionals and individuals seeking a non-verbal path to nervous system regulation.",
-    outcome: "Profound nervous system harmony and a measurable reduction in cortisol levels.",
-    icon: Music,
-  },
-  {
-    title: "Somatic Breathwork & Trauma Release",
-    shortDesc: "Nervous System Reset",
-    whatItIs: "Active meditation through controlled breathing patterns to release stored somatic tension and oxygenate the cellular body.",
-    whoItIsFor: "High-pressure professionals experiencing executive burnout, silent hyperarousal, or somatic dissociation.",
-    outcome: "Immediate physiological calm, vagal re-regulation, and a renewed sense of grounded clarity.",
-    icon: Wind,
-  }
-];
-
-const ARCHANA_SERVICES = [
-  {
-    title: "Vedic Astrology Deep-Dive",
-    shortDesc: "Vedic + Western Synthesis",
-    whatItIs: "A comprehensive mapping of your soul's blueprint using both ancient Jyotish and modern Western astrological techniques.",
-    whoItIsFor: "Seekers looking for life purpose, timing for major decisions, and understanding karmic patterns.",
-    outcome: "A clear cosmic roadmap and a profound sense of alignment with universal timing.",
-    icon: Sparkles,
-  },
-  {
-    title: "Tarot & Intuitive Guidance",
-    shortDesc: "Intuitive Guidance",
-    whatItIs: "Archetypal divination to tap into the collective unconscious and provide immediate answers to pressing life questions.",
-    whoItIsFor: "Individuals at a crossroads needing immediate clarity or a fresh perspective on a specific situation.",
-    outcome: "Actionable intuitive direction and the peace that comes from spiritual confirmation.",
-    icon: Layers,
-  },
-  {
-    title: "Vastu Shastra Consultation",
-    shortDesc: "Residential + Commercial",
-    whatItIs: "The ancient science of architecture and spatial geometry to align your physical environment with natural laws.",
-    whoItIsFor: "Homeowners and business owners seeking to remove energetic obstacles to prosperity and peace.",
-    outcome: "A harmonized living or working environment that actively supports your growth and success.",
-    icon: Home,
-  },
-  {
-    title: "Crystallomancy & Energetic Alignment",
-    shortDesc: "Vibrational Alignment",
-    whatItIs: "The strategic use of mineral vibrations to amplify intentions and clear stagnant energy from the bio-field.",
-    whoItIsFor: "Those seeking energetic protection, amplified manifestation, or a deeper connection to Earth's frequencies.",
-    outcome: "An amplified energetic state and a cleared, protected personal sanctuary.",
-    icon: Gem,
-  }
-];
 
 const SIGNATURE_PACKAGES = [
   {
@@ -103,8 +26,8 @@ const SIGNATURE_PACKAGES = [
     duration: "60 Minutes",
     price: 4500,
     priceCents: 450000,
-    desc: "Polyvagal regulation, trauma release, breathwork prescription, and custom somatic audio memo.",
-    tag: "Clinical Focus",
+    desc: "Body awareness, grounding, a breathing practice to take home and a personal audio note.",
+    tag: "Body & Breath",
   },
   {
     id: "pkg-4",
@@ -176,7 +99,7 @@ export default function ServicesPage() {
       title: `${selectedService.title} (${selectedService.practitioner})`,
       priceCents: selectedService.priceCents,
       compareAtPriceCents: null,
-      imageUrl: 'https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?auto=format&fit=crop&q=80&w=800',
+      imageUrl: '/images/sessions/sound-healing-bowls.jpg',
       inventoryCount: 10,
       productType: 'service',
       bundle: null,
@@ -284,14 +207,14 @@ export default function ServicesPage() {
         {/* Header */}
         <div className="max-w-3xl space-y-5">
           <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-night text-gold-soft text-[11px] font-body uppercase tracking-[0.24em] border border-[hsl(var(--av-gold)/0.3)]">
-            <HeartHandshake className="w-3.5 h-3.5 text-gold" /> 1:1 Clinical Healing Sanctuary
+            <HeartHandshake className="w-3.5 h-3.5 text-gold" /> 1:1 and Couple Sessions
           </div>
           <h1 className="av-display text-night">
             Sacred Neuro-Vedic <br />
             <span className="italic text-gold">1:1 Consultations</span>
           </h1>
           <p className="av-lede text-mute max-w-[65ch]">
-            Direct 1:1 sessions with Archana Jain (Vedic Astrologer &amp; Vastu Master, Delhi) and Sejal Jain (Somatic Healing Facilitator &amp; Coach, Delhi). Combining deep metaphysical insight, hand-energized Jaipur gemstone craft, and clinical nervous-system regulation. Every session includes an automated pre-session diagnostic brief and calendar synchronization.
+            Direct 1:1 sessions with Archana Jain (Vedic Astrologer &amp; Vastu Consultant, Delhi) and Sejal Jain (Pattern Coach &amp; Wellness Coach, Delhi). Combining deep metaphysical insight with coaching, breath and sound. Every session includes an automated pre-session diagnostic brief and calendar synchronization.
           </p>
         </div>
 
@@ -368,54 +291,40 @@ export default function ServicesPage() {
               In demanding leadership, finance, tech, and entrepreneurial roles, stress rarely manifests as panic. It manifests as silent hyperarousal: shallow upper-chest breathing, chronic jaw or shoulder bracing, hyper-rational detachment, and somatic dissociation from fatigue. You deliver at the highest level outside while feeling internally hollowed.
             </p>
             <p className="font-body text-sm text-[hsl(var(--av-parchment)/0.75)] leading-relaxed">
-              Our executive somatic protocol provides clinical, down-regulatory vagus nerve retraining with Sejal Jain, paired with strategic karmic and directional clarity with Archana Jain. Grounded, non-performative, and strictly private — designed to reset your autonomic baseline so performance ceases to come at the expense of your life.
+              Our executive somatic protocol offers breath and grounding practice with Sejal Jain, paired with strategic karmic and directional clarity with Archana Jain. Grounded, non-performative, and strictly private — designed to reset your autonomic baseline so performance ceases to come at the expense of your life.
             </p>
           </div>
         </div>
 
-        {/* Sejal's Modalities */}
-        <div className="space-y-8">
-          <div className="border-b border-stone pb-4">
-            <span className="av-eyebrow-ink text-gold">Somatic Science</span>
-            <h2 className="av-title text-night text-2xl md:text-3xl mt-1">Sejal Jain — Nervous System & Somatic Modalities</h2>
-          </div>
+        <p className="text-sm text-mute">
+          Want to learn these skills?{" "}
+          <Link href="/training" className="text-gold underline">Learn with us</Link>. Please also read{" "}
+          <Link href="/safety" className="text-gold underline">safety and limits</Link> before booking.
+        </p>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {SEJAL_SERVICES.map((srv, idx) => (
-              <ServiceCard
-                key={idx}
-                title={srv.title}
-                shortDesc={srv.shortDesc}
-                whatItIs={srv.whatItIs}
-                whoItIsFor={srv.whoItIsFor}
-                outcome={srv.outcome}
-                icon={srv.icon}
-              />
-            ))}
+        {SERVICE_CATEGORIES.map((category) => (
+          <div key={category.slug} className="space-y-8">
+            <div className="border-b border-stone pb-4">
+              <span className="av-eyebrow-ink text-gold">{category.healerName}</span>
+              <h2 className="av-title text-night text-2xl md:text-3xl mt-1">
+                <Link href={`/services/${category.slug}`}>{category.name}</Link>
+              </h2>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {getServicesByCategory(category.slug).map((srv) => (
+                <Link
+                  key={srv.slug}
+                  href={`/services/${srv.slug}`}
+                  className="rounded-2xl border border-stone bg-card p-6 transition-colors hover:border-[hsl(var(--av-gold)/0.6)]"
+                >
+                  <p className="text-[11px] uppercase tracking-[0.2em] text-gold">{srv.shortDesc}</p>
+                  <h3 className="mt-2 font-serif text-xl text-night">{srv.title}</h3>
+                  <p className="mt-2 text-[13px] leading-relaxed text-mute">{srv.whatItIs}</p>
+                </Link>
+              ))}
+            </div>
           </div>
-        </div>
-
-        {/* Archana's Modalities */}
-        <div className="space-y-8">
-          <div className="border-b border-stone pb-4">
-            <span className="av-eyebrow-ink text-gold">Vedic Lineage</span>
-            <h2 className="av-title text-night text-2xl md:text-3xl mt-1">Archana Jain — Jyotish & Vastu Modalities</h2>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {ARCHANA_SERVICES.map((srv, idx) => (
-              <ServiceCard
-                key={idx}
-                title={srv.title}
-                shortDesc={srv.shortDesc}
-                whatItIs={srv.whatItIs}
-                whoItIsFor={srv.whoItIsFor}
-                outcome={srv.outcome}
-                icon={srv.icon}
-              />
-            ))}
-          </div>
-        </div>
+        ))}
       </div>
     </div>
   );

@@ -1,11 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@aumveda/db'
 import { sendEmail } from '@/lib/email'
+import { isApprovedCoach } from '@/lib/coach-auth'
 import { z } from 'zod'
 import crypto from 'crypto'
 
 const schema = z.object({
   email: z.string().email(),
+  portal: z.enum(['client', 'coach']).optional().default('client'),
 })
 
 export async function POST(req: NextRequest) {
@@ -17,6 +19,28 @@ export async function POST(req: NextRequest) {
     }
 
     const email = parsed.data.email.toLowerCase().trim()
+    const portal = parsed.data.portal
+
+    if (portal === 'coach') {
+      const existingCoach = await prisma.user.findUnique({
+        where: { email },
+        select: {
+          id: true,
+          role: true,
+          practitionerProfile: { select: { isActive: true } },
+        },
+      })
+
+      if (!isApprovedCoach(existingCoach)) {
+        return NextResponse.json(
+          {
+            error:
+              'This email is not approved for Coach Workspace access. Please submit the coach registration form or wait for admin approval.',
+          },
+          { status: 403 }
+        )
+      }
+    }
 
     // Generate cryptographically secure 6-digit OTP
     const otpCode = crypto.randomInt(100000, 1000000).toString()
@@ -46,7 +70,7 @@ export async function POST(req: NextRequest) {
       })
     } catch (dbErr) {
       console.warn('Prisma user upsert failed in OTP send, falling back for development:', dbErr)
-      if (process.env.NODE_ENV === 'production' && process.env.DEV_BYPASS !== 'true') {
+      if (process.env.NODE_ENV === 'production') {
         throw dbErr
       }
     }
@@ -68,7 +92,7 @@ export async function POST(req: NextRequest) {
       `,
     })
 
-    if (emailResult.simulated && process.env.NODE_ENV === 'production' && process.env.DEV_BYPASS !== 'true') {
+    if (emailResult.simulated && process.env.NODE_ENV === 'production') {
       return NextResponse.json(
         { error: 'Email service is not configured. Please configure SMTP credentials.' },
         { status: 503 }

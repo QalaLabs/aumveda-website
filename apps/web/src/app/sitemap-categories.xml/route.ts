@@ -2,6 +2,8 @@ import { prisma } from '@aumveda/db'
 import { DEMO_PRODUCTS } from '@/lib/product-service'
 import { FALLBACK_COURSES } from '@/lib/lms-data'
 import { SERVICE_CATEGORIES, SERVICES_ITEMS } from '@/lib/services-catalog'
+import { GUIDE_PAGES } from '@/lib/content/pages'
+import { RETREAT_PAGES, retreatPath } from '@/lib/content/retreats'
 
 const BASE_URL =
   process.env.NEXT_PUBLIC_BASE_URL ||
@@ -64,6 +66,12 @@ export async function GET() {
   // Category: Retreats & Events
   addUrl('/retreat/mussoorie/26-jan', '0.9', 'weekly', '/marketing/hero.jpg', 'Zindagi Achhi Hai — Mussoorie Wellness Retreat')
   addUrl('/events', '0.8', 'weekly')
+  for (const page of GUIDE_PAGES) {
+    addUrl(page.path, '0.7', 'monthly')
+  }
+  for (const page of RETREAT_PAGES) {
+    addUrl(retreatPath(page.slug), '0.85', 'monthly')
+  }
 
   // Category: Academy Courses
   addUrl('/courses', '0.8', 'weekly')

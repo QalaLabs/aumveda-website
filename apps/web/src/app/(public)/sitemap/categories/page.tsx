@@ -9,6 +9,7 @@ import {
   HEALERS,
   SERVICE_CATEGORIES,
 } from '@/lib/services-catalog'
+import { RETREAT_PAGES, retreatPath } from '@/lib/content/retreats'
 import {
   BeginCtaBand,
   EditorialHero,
@@ -33,21 +34,11 @@ const RETREATS_CATALOG = [
     meta: '4 Days · 23–26 January 2027 · Guided Self-Discovery, Yoga & Sound Healing',
     href: '/retreat/mussoorie/26-jan',
   },
-  {
-    title: 'C-Suite Sanctuary: Himalayan Peak',
-    meta: 'Ananda, Himalayas · Executive Nervous System & Vedic Immersion',
-    href: '/events',
-  },
-  {
-    title: 'The Emotional Reset: Coastal Stillness',
-    meta: 'Gokarna, India · Solfeggio Sound Therapy & Heart-Center CBT',
-    href: '/events',
-  },
-  {
-    title: 'Corporate Wellness & Sacred Calendar Circles',
-    meta: 'Bespoke organizational immersions & full-moon gatherings',
-    href: '/events',
-  },
+  ...RETREAT_PAGES.map((page) => ({
+    title: page.title,
+    meta: page.metaDescription,
+    href: retreatPath(page.slug),
+  })),
 ]
 
 export default async function CategorySitemapPage() {

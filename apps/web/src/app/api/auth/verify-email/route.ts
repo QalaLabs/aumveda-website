@@ -31,13 +31,13 @@ export async function POST(req: NextRequest) {
       })
     } catch (dbErr) {
       console.warn('Prisma lookup failed in verify-email, applying dev fallback:', dbErr)
-      if (process.env.NODE_ENV !== 'production' || process.env.DEV_BYPASS === 'true') {
+      if (process.env.NODE_ENV !== 'production') {
         return NextResponse.json({ ok: true })
       }
     }
 
     if (!user || !user.verificationToken || !user.verificationTokenExpires) {
-      if (process.env.NODE_ENV !== 'production' || process.env.DEV_BYPASS === 'true') {
+      if (process.env.NODE_ENV !== 'production') {
         return NextResponse.json({ ok: true })
       }
       return NextResponse.json({ error: 'Verification link is invalid or expired' }, { status: 400 })

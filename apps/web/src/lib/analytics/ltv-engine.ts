@@ -66,7 +66,7 @@ export async function rebuildUserLifecycleAndLtv(
     }),
     prisma.serviceBooking.findMany({
       where: { userId },
-      select: { id: true, status: true, feeINR: true, createdAt: true },
+      select: { id: true, orderId: true, status: true, feeINR: true, createdAt: true },
     }),
     prisma.package.findMany({
       where: { userId },
@@ -113,9 +113,8 @@ export async function rebuildUserLifecycleAndLtv(
     if (o.paymentStatus === 'PAID' || o.status === 'PAID' || o.status === 'DELIVERED') {
       revenueItems.push({ sourceType: 'ORDER', sourceId: String(o.id), amountINR, amountCents: o.totalCents, occurredAt })
       activityPoints.push({ occurredAt, triggerSource: 'shop', revenueINR: amountINR })
-    } else if (o.paymentStatus === 'REFUNDED' || o.status === 'REFUNDED') {
-      revenueItems.push({ sourceType: 'REFUND', sourceId: `order-${o.id}`, amountINR: -amountINR, amountCents: -o.totalCents, occurredAt })
     }
+    // Skip REFUNDED orders when their original payment was not counted so they don't subtract from unrelated paid orders.
   }
 
   for (const b of bookings) {
@@ -128,7 +127,8 @@ export async function rebuildUserLifecycleAndLtv(
 
   for (const sb of serviceBookings) {
     const amountINR = toNumber(sb.feeINR)
-    if (sb.status !== 'CANCELLED' && amountINR > 0) {
+    // Ignore service bookings linked to an Order so they are not double-counted with orders.
+    if (!sb.orderId && sb.status !== 'CANCELLED' && amountINR > 0) {
       revenueItems.push({ sourceType: 'SERVICE_BOOKING', sourceId: sb.id, amountINR, amountCents: Math.round(amountINR * 100), occurredAt: sb.createdAt })
     }
     activityPoints.push({ occurredAt: sb.createdAt, triggerSource: 'booking', revenueINR: amountINR })

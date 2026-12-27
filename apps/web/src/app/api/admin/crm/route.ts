@@ -151,7 +151,7 @@ export async function GET(req: NextRequest) {
         take: 30,
       }),
       prisma.order.count({
-        where: { paymentStatus: 'PAID', status: { in: ['PENDING', 'CONFIRMED'] } },
+        where: { paymentStatus: 'PAID', status: { in: ['PENDING', 'CONFIRMED', 'PAID'] } },
       }),
     ])
 
@@ -200,19 +200,24 @@ export async function POST(req: NextRequest) {
       status = 'queued'
     }
   } else if ((data.channel === 'sms' || data.channel === 'whatsapp') && process.env.N8N_WHATSAPP_WEBHOOK) {
-    await fetch(process.env.N8N_WHATSAPP_WEBHOOK, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        channel: data.channel,
-        recipient: data.recipient,
-        message: data.body,
-        templateKey: data.templateKey,
-      }),
-      signal: AbortSignal.timeout(8000),
-    }).catch(() => {
-      status = 'queued'
-    })
+    try {
+      const res = await fetch(process.env.N8N_WHATSAPP_WEBHOOK, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          channel: data.channel,
+          recipient: data.recipient,
+          message: data.body,
+          templateKey: data.templateKey,
+        }),
+        signal: AbortSignal.timeout(8000),
+      })
+      if (!res.ok) {
+        status = 'failed'
+      }
+    } catch {
+      status = 'failed'
+    }
   } else {
     status = 'queued'
   }

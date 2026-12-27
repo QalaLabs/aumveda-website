@@ -22,14 +22,14 @@ export async function POST(
 ) {
   try {
     const session = await getApiSession()
-    if (!session?.user?.id && process.env.NODE_ENV === 'production') {
+    const userId = session?.user?.id
+    if (!userId) {
       return NextResponse.json(
         { success: false, error: 'Authentication required to save journal reflection' },
         { status: 401 },
       )
     }
 
-    const userId = session?.user?.id || 'demo-client-user'
     const body = await req.json().catch(() => null)
     const parsed = reflectionSchema.safeParse(body ?? {})
 

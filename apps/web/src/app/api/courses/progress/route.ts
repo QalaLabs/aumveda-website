@@ -33,10 +33,8 @@ export async function POST(req: NextRequest) {
   const courseIdStr = String(courseId)
 
   const courseModule = await prisma.courseModule.findFirst({
-    where: {
-      OR: [{ id: modIdStr }, { courseId: courseIdStr }],
-    },
-    select: { id: true, courseId: true, durationSec: true },
+    where: { id: modIdStr, courseId: courseIdStr },
+    select: { courseId: true, lessons: { select: { id: true } } },
   })
   if (!courseModule) {
     return NextResponse.json({ success: false, error: 'Module not found' }, { status: 404 })
@@ -46,34 +44,29 @@ export async function POST(req: NextRequest) {
     where: {
       userId_courseId: { userId: session.user.id, courseId: courseModule.courseId },
     },
-    select: { id: true },
+    select: { status: true },
   })
-  if (!enrollment) {
+  if (enrollment?.status !== 'ACTIVE' && enrollment?.status !== 'COMPLETED') {
     return NextResponse.json({ success: false, error: 'Enrollment required' }, { status: 403 })
   }
 
-  const watchedSec =
-    progress != null && courseModule.durationSec
-      ? Math.round((progress / 100) * courseModule.durationSec)
-      : undefined
-
-  // Upsert progress
-  await prisma.lessonProgress.upsert({
-    where: {
-      userId_lessonId: { userId: session.user.id, lessonId: courseModule.id },
-    },
-    create: {
-      userId: session.user.id,
-      lessonId: courseModule.id,
-      isCompleted: status === 'completed' || (progress != null && progress >= 85),
-      completedAt: status === 'completed' || (progress != null && progress >= 85) ? new Date() : null,
-      watchTimeSeconds: watchedSec ?? 0,
-    },
-    update: {
-      ...(watchedSec != null && { watchTimeSeconds: watchedSec }),
-      ...(status === 'completed' || (progress != null && progress >= 85) ? { isCompleted: true, completedAt: new Date() } : {}),
-    },
-  }).catch(() => null)
+  // This player works on whole modules, while progress is stored for each lesson
+  const isCompleted = status === 'completed' || (progress != null && progress >= 85)
+  if (isCompleted) {
+    const userId = session.user.id
+    const completedAt = new Date()
+    const lessonIds = courseModule.lessons.map((l) => l.id)
+    await prisma.$transaction([
+      prisma.lessonProgress.createMany({
+        data: lessonIds.map((lessonId) => ({ userId, lessonId, isCompleted: true, completedAt })),
+        skipDuplicates: true,
+      }),
+      prisma.lessonProgress.updateMany({
+        where: { userId, lessonId: { in: lessonIds }, isCompleted: false },
+        data: { isCompleted: true, completedAt },
+      }),
+    ])
+  }
 
   return NextResponse.json({ success: true })
 }

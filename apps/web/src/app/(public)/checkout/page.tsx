@@ -187,6 +187,8 @@ export default function CheckoutPage() {
       const data = await res.json()
       if (!res.ok) throw new Error(data.error ?? 'Checkout initiation failed')
 
+      const orderTypes = Array.from(new Set(items.map(i => i.productType || 'physical')))
+
       savePendingMetaOrder({
         orderId: String(data.orderId || data.orderNumber),
         orderNumber: data.orderNumber ? String(data.orderNumber) : undefined,
@@ -196,6 +198,7 @@ export default function CheckoutPage() {
         contents,
         numItems,
         paymentMethod: data.paymentMethod || (hasNonPhysical ? 'PREPAID' : paymentMethod),
+        productTypes: orderTypes,
         email: form.customerEmail,
         phone: form.customerPhone || form.phone,
       })
@@ -209,7 +212,8 @@ export default function CheckoutPage() {
 
       clearCart()
       if (typeof window !== 'undefined') localStorage.removeItem('aumveda_order_note')
-      router.push(`/checkout/confirmation?orderId=${data.orderId || data.orderNumber}${data.paymentMethod === 'COD' ? '&method=cod' : ''}`)
+      const typesParam = encodeURIComponent(orderTypes.join(','))
+      router.push(`/checkout/confirmation?orderId=${data.orderId || data.orderNumber}${data.paymentMethod === 'COD' ? '&method=cod' : ''}&types=${typesParam}`)
     } catch (err: any) {
       showError(err.message ?? 'Something went wrong. Please try again.')
     } finally {

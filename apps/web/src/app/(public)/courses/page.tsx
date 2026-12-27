@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useMemo } from 'react'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import Image from 'next/image'
 import {
   BookOpen,
@@ -23,6 +24,7 @@ import { showSuccess, showError } from '@/utils/toast'
 import type { LMSCourseData } from '@/lib/lms-data'
 
 export default function CourseCatalogPage() {
+  const router = useRouter()
   const [courses, setCourses] = useState<LMSCourseData[]>([])
   const [loading, setLoading] = useState(true)
   const [searchQuery, setSearchQuery] = useState('')
@@ -63,6 +65,10 @@ export default function CourseCatalogPage() {
     setEnrollingId(courseId)
     try {
       const res = await fetch(`/api/v1/lms/courses/${courseId}/enroll`, { method: 'POST' })
+      if (res.status === 401) {
+        router.push(`/auth/login?callbackUrl=${encodeURIComponent('/courses')}`)
+        return
+      }
       const data = await res.json()
       if (!res.ok || !data.success) {
         throw new Error(data.error || 'Failed to enroll')

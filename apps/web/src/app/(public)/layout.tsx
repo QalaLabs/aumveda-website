@@ -33,52 +33,8 @@ const publicJsonLd = {
         addressCountry: "IN",
       },
       sameAs: [
-        "https://www.instagram.com/aumveda",
+        "https://www.instagram.com/aumvedahealing",
         "https://www.youtube.com/@aumveda",
-      ],
-    },
-    {
-      "@type": "MedicalBusiness",
-      "@id": `${BASE_URL}/#medicalbusiness`,
-      name: "AUMVEDA Neuro-Vedic Healing Sanctuary",
-      url: BASE_URL,
-      logo: `${BASE_URL}/images/logo.png`,
-      image: `${BASE_URL}/images/og-image.jpg`,
-      description:
-        "Specialized clinical and holistic sanctuary integrating psychological wellness, polyvagal somatic healing, and Vedic astrology consultations.",
-      parentOrganization: { "@id": `${BASE_URL}/#organization` },
-      medicalSpecialty: [
-        "Psychological Wellness",
-        "Somatic Therapy",
-        "Holistic Health",
-        "Vedic Health Consultation",
-      ],
-      address: {
-        "@type": "PostalAddress",
-        addressLocality: "Delhi",
-        addressRegion: "Delhi",
-        addressCountry: "IN",
-      },
-      geo: {
-        "@type": "GeoCoordinates",
-        latitude: 28.6139,
-        longitude: 77.209,
-      },
-      priceRange: "$$$",
-      openingHoursSpecification: [
-        {
-          "@type": "OpeningHoursSpecification",
-          dayOfWeek: [
-            "Monday",
-            "Tuesday",
-            "Wednesday",
-            "Thursday",
-            "Friday",
-            "Saturday",
-          ],
-          opens: "09:00",
-          closes: "19:00",
-        },
       ],
     },
     {
@@ -100,9 +56,9 @@ const publicJsonLd = {
       "@type": "Person",
       "@id": `${BASE_URL}/#archana-jain`,
       name: "Archana Jain",
-      jobTitle: "Master Vedic Astrologer & Cosmic Guide",
+      jobTitle: "Vedic Astrologer & Vastu Consultant",
       description:
-        "Master Vedic Astrologer, Vastu Shastra Consultant, and Co-Founder of AUMVEDA based in Delhi.",
+        "Vedic astrologer, vastu consultant and co-founder of AUMVEDA based in Delhi.",
       worksFor: { "@id": `${BASE_URL}/#organization` },
       homeLocation: {
         "@type": "Place",
@@ -119,9 +75,9 @@ const publicJsonLd = {
       "@type": "Person",
       "@id": `${BASE_URL}/#sejal-jain`,
       name: "Sejal Jain",
-      jobTitle: "Psychological Wellness Practitioner & Polyvagal Somatics Specialist",
+      jobTitle: "Pattern Coach & Wellness Coach",
       description:
-        "Psychological Wellness Practitioner, Polyvagal Somatics Specialist, and Co-Founder of AUMVEDA based in Delhi.",
+        "Pattern coach, wellness coach and co-founder of AUMVEDA based in Delhi.",
       worksFor: { "@id": `${BASE_URL}/#organization` },
       homeLocation: {
         "@type": "Place",
@@ -133,30 +89,6 @@ const publicJsonLd = {
         addressRegion: "Delhi",
         addressCountry: "IN",
       },
-    },
-    {
-      "@type": "BreadcrumbList",
-      "@id": `${BASE_URL}/#breadcrumbs`,
-      itemListElement: [
-        {
-          "@type": "ListItem",
-          position: 1,
-          name: "Home",
-          item: BASE_URL,
-        },
-        {
-          "@type": "ListItem",
-          position: 2,
-          name: "Insights",
-          item: `${BASE_URL}/insights`,
-        },
-        {
-          "@type": "ListItem",
-          position: 3,
-          name: "Somatic Healing",
-          item: `${BASE_URL}/insights/the-high-performing-mans-guide-to-somatic-healing`,
-        },
-      ],
     },
   ],
 };
@@ -205,7 +137,7 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
                 <Link href="/services" className="hover:text-[hsl(var(--av-gold-soft))]">
                   Services
                 </Link>
-                <Link href="/retreat/mussoorie/26-jan" className="hover:text-[hsl(var(--av-gold-soft))]">
+                <Link href="/retreats" className="hover:text-[hsl(var(--av-gold-soft))]">
                   Retreats
                 </Link>
                 <Link href="/tools" className="hover:text-[hsl(var(--av-gold-soft))]">
@@ -213,6 +145,27 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
                 </Link>
                 <Link href="/programs" className="hover:text-[hsl(var(--av-gold-soft))]">
                   Programmes
+                </Link>
+                <Link href="/unwind-rewind" className="hover:text-[hsl(var(--av-gold-soft))]">
+                  Unwind &amp; Rewind
+                </Link>
+                <Link href="/classes" className="hover:text-[hsl(var(--av-gold-soft))]">
+                  Classes
+                </Link>
+                <Link href="/workshops" className="hover:text-[hsl(var(--av-gold-soft))]">
+                  Workshops
+                </Link>
+                <Link href="/thinking-traps" className="hover:text-[hsl(var(--av-gold-soft))]">
+                  Thinking traps
+                </Link>
+                <Link href="/training" className="hover:text-[hsl(var(--av-gold-soft))]">
+                  Learn with us
+                </Link>
+                <Link href="/daily-dose" className="hover:text-[hsl(var(--av-gold-soft))]">
+                  Daily Dose
+                </Link>
+                <Link href="/safety" className="hover:text-[hsl(var(--av-gold-soft))]">
+                  Safety
                 </Link>
                 <Link href="/insights" className="hover:text-[hsl(var(--av-gold-soft))]">
                   Insights

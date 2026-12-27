@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
 import { getApiSession } from '@/lib/session'
-import { submitModuleQuiz } from '@/lib/lms-data'
+import { LmsError, submitModuleQuiz } from '@/lib/lms-data'
 
 export const dynamic = 'force-dynamic'
 
@@ -15,7 +15,10 @@ export async function POST(
 ) {
   try {
     const session = await getApiSession()
-    const userId = session?.user?.id || 'demo-client-user'
+    const userId = session?.user?.id
+    if (!userId) {
+      return NextResponse.json({ success: false, error: 'Please sign in to save your quiz result' }, { status: 401 })
+    }
 
     const body = await req.json().catch(() => null)
     const parsed = quizSubmitSchema.safeParse(body ?? {})
@@ -40,6 +43,9 @@ export async function POST(
       submittedAt: new Date().toISOString(),
     })
   } catch (err: any) {
+    if (err instanceof LmsError) {
+      return NextResponse.json({ success: false, error: err.message }, { status: err.status })
+    }
     console.error('[Quiz Submit Error]:', err)
     return NextResponse.json(
       { success: false, error: err.message || 'Internal Server Error' },

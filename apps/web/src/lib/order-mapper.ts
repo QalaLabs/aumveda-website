@@ -21,6 +21,7 @@ export interface OrderView {
 
 export type OrderItemRow = {
   id: number | string
+  itemType?: string | null
   title?: string | null
   name?: string | null
   quantity: number
@@ -45,8 +46,10 @@ export type OrderRow = {
 
 export function mapOrderItem(item: OrderItemRow): OrderItemView {
   const productType = item.product?.productType ?? 'physical'
+  const itemType = item.itemType?.toUpperCase()
   let type: OrderItemView['type'] = 'PHYSICAL'
-  if (productType === 'course') type = 'COURSE'
+  if (itemType === 'SERVICE' || productType === 'service') type = 'SESSION'
+  else if (itemType === 'COURSE' || productType === 'course') type = 'COURSE'
   else if (productType === 'digital') type = 'MICRO_LEARNING'
   return {
     id: String(item.id),

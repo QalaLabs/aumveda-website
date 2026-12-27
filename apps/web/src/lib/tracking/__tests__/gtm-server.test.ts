@@ -192,10 +192,10 @@ console.log('🧪 Starting GTM Server & Telemetry Deduplication Tests...\n')
     },
   }
 
-  dispatchServerEvent(payload).then((res) => {
+  dispatchServerEvent(payload).then(async (res) => {
     assert.strictEqual(res.eventId, 'evt_portal_test_999')
-    assert.strictEqual(res.success, true)
-    console.log('  ✅ Dispatch pipeline resilience passed.\n')
+    assert.strictEqual(res.success, false, 'success must be false when no tracking endpoint succeeds')
+    console.log('  ✅ Dispatch pipeline failure reporting passed.\n')
     console.log('🎉 ALL 6 GTM SERVER & CAPI DEDUPLICATION TESTS PASSED SUCCESSFULLY!\n')
   })
 }

@@ -591,20 +591,10 @@ function Step8Booking({ data }: StepProps<PortalData>) {
                     type="button"
                     onClick={async () => {
                       await completePortal()
-
-      trackMetaLead({
-        leadSource: 'portal_step8_discovery',
-        tool: 'portal_diagnostic',
-        goal: selectedPractitionerId,
-        result: 'discovery_call_booked',
-        contentName: 'Discovery Call Booking',
-        contentCategory: 'portal_booking',
-        customEventName: 'DiscoveryCallBooked',
-      })
-      trackMetaCompleteRegistration({
-        contentName: 'Aumveda Portal Diagnostic',
-        status: 'completed',
-      })
+                      trackMetaCompleteRegistration({
+                        contentName: 'Aumveda Portal Diagnostic',
+                        status: 'completed',
+                      })
                       router.push('/community')
                     }}
                     className="w-full sm:w-auto px-10 py-3.5 rounded-full bg-[hsl(var(--av-gold))] text-[#1A0F3C] font-semibold hover:bg-[#d4b85a] transition-colors"

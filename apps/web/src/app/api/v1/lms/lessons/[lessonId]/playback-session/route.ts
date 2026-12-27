@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getApiSession } from '@/lib/session'
-import { getLessonById } from '@/lib/lms-data'
+import { getLessonById, GUEST_USER_ID } from '@/lib/lms-data'
 import {
   signPlaybackToken,
   generateForensicHash,
@@ -16,12 +16,12 @@ export async function POST(
 ) {
   try {
     const session = await getApiSession()
-    const userId = session?.user?.id || 'demo-client-user'
+    const userId = session?.user?.id || GUEST_USER_ID
     const userEmail = session?.user?.email || 'dev@aumveda.com'
     const userName = session?.user?.name || 'Dev Seeker'
 
     const lessonId = params.lessonId
-    const lessonInfo = await getLessonById(lessonId, userId)
+    const lessonInfo = await getLessonById(lessonId, session?.user?.id)
 
     if (!lessonInfo) {
       return NextResponse.json(

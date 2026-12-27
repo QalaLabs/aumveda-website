@@ -58,7 +58,7 @@ export async function POST(req: NextRequest) {
       `,
     })
 
-    if (emailResult.simulated && process.env.NODE_ENV === 'production' && process.env.DEV_BYPASS !== 'true') {
+    if (emailResult.simulated && process.env.NODE_ENV === 'production') {
       return NextResponse.json(
         { error: 'Email service is not configured. Please configure SMTP credentials.' },
         { status: 503 }

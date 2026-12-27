@@ -288,6 +288,16 @@ export default function RegisterPage() {
         </Link>
       </p>
 
+      <p className="text-center font-body text-xs text-[hsl(var(--av-mute))] mt-3">
+        Applying as a Coach or Practitioner?{' '}
+        <Link
+          href="/auth/coach-register"
+          className="text-[hsl(var(--av-night))] underline underline-offset-4 decoration-[hsl(var(--av-gold))] rounded-sm font-medium"
+        >
+          Coach Registration
+        </Link>
+      </p>
+
       <p className="text-center font-body text-xs text-[hsl(var(--av-mute))] mt-5 leading-relaxed">
         By creating an account you agree to our{' '}
         <Link

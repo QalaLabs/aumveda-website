@@ -3,7 +3,7 @@ import { z } from 'zod'
 import { prisma } from '@aumveda/db'
 import { getApiSession } from '@/lib/session'
 import { verifyPlaybackToken } from '@/lib/lms-security'
-import { updateLessonProgress, submitModuleQuiz, getLessonById } from '@/lib/lms-data'
+import { updateLessonProgress, submitModuleQuiz, getLessonById, GUEST_USER_ID, LmsError } from '@/lib/lms-data'
 
 export const dynamic = 'force-dynamic'
 
@@ -46,76 +46,29 @@ export async function POST(req: NextRequest) {
       quizAnswers,
     } = parsed.data
 
-    // If signed token is provided, verify it
-    let tokenUserId: string | null = null
-    if (token) {
-      const verified = verifyPlaybackToken(token)
-      if (verified) {
-        tokenUserId = verified.sub
-      }
-    }
-
-    const userId = session?.user?.id || tokenUserId || 'demo-client-user'
-    if (!userId && process.env.NODE_ENV === 'production') {
-      return NextResponse.json(
-        { success: false, error: 'Unauthorized: Valid student session or playback token required' },
-        { status: 401 },
-      )
-    }
+    // A signed playback token identifies the learner if the session cookie is missing
+    const tokenUserId = token ? verifyPlaybackToken(token)?.sub : undefined
+    const userId = session?.user?.id || (tokenUserId !== GUEST_USER_ID ? tokenUserId : undefined)
 
     // 1. Calculate watch progress percentage and 85% completion threshold
     const percentCompleted =
       durationSeconds > 0
         ? Math.min(100, Math.round((watchTimeSeconds / durationSeconds) * 100))
         : 0
-    const isCompleted = percentCompleted >= 85
 
-    // 2. Persist progress into packages/db via Prisma
-    let dbProgressRecord: any = null
-    try {
-      const existing = await prisma.lessonProgress.findUnique({
-        where: { userId_lessonId: { userId, lessonId } },
-      })
-
-      const previouslyCompleted = existing?.isCompleted ?? false
-      const nowCompleted = previouslyCompleted || isCompleted
-      const newMaxWatch = Math.max(existing?.maxWatchTimeSeconds ?? 0, watchTimeSeconds)
-
-      dbProgressRecord = await prisma.lessonProgress.upsert({
-        where: { userId_lessonId: { userId, lessonId } },
-        create: {
-          userId,
-          lessonId,
-          watchTimeSeconds,
-          maxWatchTimeSeconds: watchTimeSeconds,
-          lastPlayedPositionSec: Math.round(lastPositionSec),
-          isCompleted: nowCompleted,
-          completedAt: nowCompleted ? new Date() : null,
-        },
-        update: {
-          watchTimeSeconds: { increment: 4 },
-          maxWatchTimeSeconds: newMaxWatch,
-          lastPlayedPositionSec: Math.round(lastPositionSec),
-          ...(nowCompleted && !previouslyCompleted && {
-            isCompleted: true,
-            completedAt: new Date(),
-          }),
-        },
-      })
-    } catch (dbErr) {
-      console.warn('[LMS Progress DB Upsert Warning]:', (dbErr as any)?.message)
+    // Signed-out visitors can watch free previews, but there is no account to save progress to
+    if (!userId) {
+      return NextResponse.json({ success: true, saved: false, lessonId, percentCompleted, isCompleted: false })
     }
 
-    // Also update in-memory/fallback store
-    const fallbackResult = await updateLessonProgress(
+    // 2. Persist progress
+    const { isCompleted: finalCompleted } = await updateLessonProgress(
       userId,
       lessonId,
       watchTimeSeconds,
       durationSeconds,
       lastPositionSec,
     )
-
-    const finalCompleted = dbProgressRecord?.isCompleted ?? fallbackResult.isCompleted
 
     // 3. Auto-unlock next module upon quiz passing (if quiz submission included)
     let quizResult: {
@@ -223,6 +176,9 @@ export async function POST(req: NextRequest) {
         : 'Watch progress interval recorded',
     })
   } catch (err: any) {
+    if (err instanceof LmsError) {
+      return NextResponse.json({ success: false, error: err.message }, { status: err.status })
+    }
     console.error('[LMS Progress API Error]:', err)
     return NextResponse.json(
       { success: false, error: err.message || 'Internal Server Error' },

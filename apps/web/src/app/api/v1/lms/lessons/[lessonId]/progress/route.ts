@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
 import { getApiSession } from '@/lib/session'
-import { updateLessonProgress, getLessonById } from '@/lib/lms-data'
+import { updateLessonProgress, getLessonById, GUEST_USER_ID, LmsError } from '@/lib/lms-data'
 import { verifyPlaybackToken } from '@/lib/lms-security'
 
 export const dynamic = 'force-dynamic'
@@ -19,8 +19,6 @@ export async function POST(
 ) {
   try {
     const session = await getApiSession()
-    let userId = session?.user?.id || 'demo-client-user'
-
     const body = await req.json().catch(() => null)
     const parsed = progressSchema.safeParse(body ?? {})
 
@@ -33,12 +31,8 @@ export async function POST(
 
     const { token, watchTimeSeconds, lastPositionSec = 0, durationSeconds } = parsed.data
 
-    if (token) {
-      const verified = verifyPlaybackToken(token)
-      if (verified && verified.sub) {
-        userId = verified.sub
-      }
-    }
+    const tokenUserId = token ? verifyPlaybackToken(token)?.sub : undefined
+    const userId = session?.user?.id || (tokenUserId !== GUEST_USER_ID ? tokenUserId : undefined)
 
     const lessonInfo = await getLessonById(params.lessonId, userId)
     if (!lessonInfo) {
@@ -49,6 +43,11 @@ export async function POST(
     }
 
     const duration = durationSeconds || lessonInfo.lesson.durationSeconds || 600
+
+    // Signed-out visitors can watch free previews, but there is no account to save progress to
+    if (!userId) {
+      return NextResponse.json({ success: true, saved: false, lessonId: params.lessonId, isCompleted: false })
+    }
 
     const result = await updateLessonProgress(
       userId,
@@ -67,6 +66,9 @@ export async function POST(
       completionThreshold: '85%',
     })
   } catch (err: any) {
+    if (err instanceof LmsError) {
+      return NextResponse.json({ success: false, error: err.message }, { status: err.status })
+    }
     console.error('[Progress Sync Error]:', err)
     return NextResponse.json(
       { success: false, error: err.message || 'Internal Server Error' },

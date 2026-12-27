@@ -9,7 +9,7 @@ import CosmicNoteCard, { QuietGrounding } from './_components/CosmicNoteCard'
 import ProgressRing from './_components/ProgressRing'
 import CrystalWidget from './_components/CrystalWidget'
 import DailyRitualTracker from './_components/DailyRitualTracker'
-import { getActiveProductsByChakra, DEMO_PRODUCTS } from '@/lib/product-service'
+import { getActiveProductsByChakra } from '@/lib/product-service'
 import type { ProductView } from '@/lib/product-service'
 import PackageStatusCard from './_components/PackageStatusCard'
 
@@ -136,80 +136,26 @@ export default async function DashboardPage() {
         }
       }
     }
-  } catch {
-    // In dev / preview mode, provide rich demo data
-    profile = {
-      progress: 68,
-      streakDays: 7,
-      onboardingDone: true,
-    }
+  } catch (e) {
+    console.error('[DashboardPage] DB error:', e)
     user = {
-      name: session.user.name || 'Aria Sharma',
+      name: session.user.name || 'Seeker',
     }
-    todayDose = {
-      id: 1,
-      title: 'Heart Center Awakening & Somatic Breath',
-      durationSec: 600,
-      promptText:
-        'Place your left hand on your heart and right hand on your belly. Inhale for 4 counts, hold for 4, and exhale with a soft sigh for 6. Feel the warmth spreading through your chest.',
-    }
-    cosmicNote = {
-      title: "This Week's Cosmic Weather: Soft Landings",
-      body:
-        'The cosmos asks for gentleness, not force. Notice where you grip — jaw, shoulders, breath — and loosen one place at a time. Your practice this week is permission to arrive unfinished.',
-      weekOf: new Date(),
-    }
-    nextAppointment = {
-      bookingDatetime: new Date(Date.now() + 86400000 * 2),
-      practitioner: 'Dr. Kabir Veda',
-      zoomLink: 'https://zoom.us/j/demo-sanctuary',
-    }
-    recentJournals = [
-      {
-        id: 101,
-        title: 'Releasing the need to fix everything',
-        mood: 4,
-        createdAt: new Date(Date.now() - 86400000),
-      },
-      {
-        id: 102,
-        title: 'Grounding after morning meditation',
-        mood: 5,
-        createdAt: new Date(Date.now() - 172800000),
-      },
-      {
-        id: 103,
-        title: 'Gentle boundaries with family',
-        mood: 3,
-        createdAt: new Date(Date.now() - 259200000),
-      },
-    ]
-    todayCheckIn = { completedAt: new Date() }
-    packages = [
-      {
-        packageType: '6-Session Somatic & Vedic Healing',
-        sessionsTotal: 6,
-        sessionsUsed: 2,
-        expiresAt: new Date(Date.now() + 86400000 * 60),
-      },
-    ]
-    completedSessionsCount = 2
   }
 
-  let chakra: string | null = 'heart'
+  let chakra: string | null = null
   let chakraProducts: ProductView[] = []
   try {
     const portalData = await prisma.userPortalData.findUnique({
       where: { userId },
       select: { chakraSelected: true },
     })
-    chakra = portalData?.chakraSelected ?? 'heart'
+    chakra = portalData?.chakraSelected ?? null
     if (chakra) {
       chakraProducts = await getActiveProductsByChakra(chakra, 2)
     }
-  } catch {
-    chakra = 'heart'
-    chakraProducts = DEMO_PRODUCTS.slice(0, 2)
+  } catch (e) {
+    console.error('[DashboardPage] Chakra products DB error:', e)
   }
 
   const activePackage = packages.find(

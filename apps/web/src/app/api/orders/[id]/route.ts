@@ -14,13 +14,14 @@ export async function GET(
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 
-  const orderId = parseInt(params.id, 10)
-  if (isNaN(orderId)) {
-    return NextResponse.json({ success: false, error: 'Invalid order id' }, { status: 400 })
-  }
+  const rawId = decodeURIComponent(params.id)
+  const numericId = /^\d+$/.test(rawId) ? parseInt(rawId, 10) : null
 
   const order = await prisma.order.findFirst({
-    where: { id: orderId, userId: session.user.id },
+    where: {
+      userId: session.user.id,
+      ...(numericId !== null ? { id: numericId } : { orderNumber: rawId }),
+    },
     include: {
       items: { include: { product: { select: { images: true, productType: true } } } },
     },

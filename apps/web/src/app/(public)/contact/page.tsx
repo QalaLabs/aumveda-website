@@ -8,10 +8,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Mail, Phone, MapPin, Send, Sparkles, CheckCircle2, ArrowRight, Loader2 } from "lucide-react";
+import { Phone, MapPin, Send, Sparkles, CheckCircle2, ArrowRight, Loader2 } from "lucide-react";
 import { showSuccess, showError } from "@/utils/toast";
 import { trackMetaLead } from "@/lib/tracking/meta-pixel";
 import { useLeadDraft } from "@/hooks/useLeadDraft";
+import { CONTACT_PHONE, CONTACT_PHONE_DISPLAY } from "@/lib/contact";
 
 const SERVICES = [
   { value: "", label: "Select a service…" },
@@ -27,7 +28,18 @@ const SERVICES = [
   { value: "astrology", label: "Astrology — Vedic + Western Synthesis" },
   { value: "tarot", label: "Tarot / Angel Cards — Intuitive Guidance" },
   { value: "vastu", label: "Vastu Shastra — Space Harmonisation" },
-  { value: "crystallomancy", label: "Crystallomancy — Vibrational Alignment" },
+  { value: "relationship", label: "Relationship Counselling" },
+  { value: "couple-mediation", label: "Couple Mediation (Divorce / Separation)" },
+  { value: "performance-coaching", label: "Performance Coaching" },
+  { value: "life-coaching", label: "Life Coaching" },
+  { value: "crystal-ball", label: "Crystal Ball Gazing" },
+  { value: "past-life", label: "Past Life Regression" },
+  { value: "feng-shui", label: "Feng Shui" },
+  { value: "unwind-rewind", label: "Unwind, Rewind and Pause" },
+  { value: "classes", label: "Classes — Morning / Evening" },
+  { value: "learn-tarot", label: "Learn — Tarot Card Reading" },
+  { value: "learn-sound-healing", label: "Learn — Sound Healing" },
+  { value: "learn-breathwork", label: "Learn — Breathwork Facilitation" },
   // Programs
   { value: "21-day-synthesis", label: "The 21-Day Synthesis Program" },
   { value: "cosmic-alignment", label: "The Cosmic Alignment (3-Month)" },
@@ -46,7 +58,19 @@ const SERVICE_PARAM_MAP: Record<string, string> = {
   vastu: "vastu",
   "vastu-consultation": "vastu",
   "vastu-shastra": "vastu",
-  crystallomancy: "crystallomancy",
+  relationship: "relationship",
+  "couple-mediation": "couple-mediation",
+  "performance-coaching": "performance-coaching",
+  "life-coaching": "life-coaching",
+  "crystal-ball": "crystal-ball",
+  "past-life": "past-life",
+  "feng-shui": "feng-shui",
+  "unwind-rewind": "unwind-rewind",
+  classes: "classes",
+  "learn-tarot": "learn-tarot",
+  "learn-sound-healing": "learn-sound-healing",
+  "learn-breathwork": "learn-breathwork",
+  crystallomancy: "crystal-ball",
   cbt: "cbt",
   hypnosis: "hypnosis",
   "sound-therapy": "sound-therapy",
@@ -180,21 +204,24 @@ const Contact = () => {
             <div className="lg:col-span-5 space-y-12">
               <div className="space-y-8">
                 <div className="flex items-start gap-6">
-                  <div className="w-12 h-12 rounded-2xl bg-amber-50 flex items-center justify-center shrink-0">
-                    <Mail className="w-6 h-6 text-amber-600" />
-                  </div>
-                  <div>
-                    <h4 className="font-bold text-slate-900">Email Us</h4>
-                    <p className="text-slate-500">sanctuary@aumveda.app</p>
-                  </div>
-                </div>
-                <div className="flex items-start gap-6">
                   <div className="w-12 h-12 rounded-2xl bg-gold/10 flex items-center justify-center shrink-0">
                     <Phone className="w-6 h-6 text-night" />
                   </div>
                   <div>
                     <h4 className="font-bold text-slate-900">Call Us</h4>
-                    <p className="text-slate-500">+91 98765 43210</p>
+                    <p className="text-slate-500">
+                      <a href={`tel:+${CONTACT_PHONE}`} className="hover:underline">
+                        {CONTACT_PHONE_DISPLAY}
+                      </a>
+                    </p>
+                    <a
+                      href={`https://wa.me/${CONTACT_PHONE}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-sm text-slate-500 underline"
+                    >
+                      Message us on WhatsApp
+                    </a>
                   </div>
                 </div>
                 <div className="flex items-start gap-6">
@@ -202,8 +229,8 @@ const Contact = () => {
                     <MapPin className="w-6 h-6 text-emerald-600" />
                   </div>
                   <div>
-                    <h4 className="font-bold text-slate-900">Visit Our Sanctuary</h4>
-                    <p className="text-slate-500">123 Vedic Lane, Wellness District, Mumbai</p>
+                    <h4 className="font-bold text-slate-900">Where We Work</h4>
+                    <p className="text-slate-500">Delhi, and online</p>
                   </div>
                 </div>
               </div>

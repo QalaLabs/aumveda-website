@@ -28,7 +28,7 @@ async function main() {
       specialties: ['Vedic Astrology', 'Vastu Shastra', 'Planetary Remediation', 'Gemology', 'Dasha Timing'],
       languages: ['English', 'Hindi', 'Gujarati'],
       experienceYears: 18,
-      hourlyRateINR: 3500.0,
+      hourlyRateINR: 4500.0,
       rating: 5.0,
       reviewCount: 142,
       isActive: true,
@@ -42,7 +42,7 @@ async function main() {
       specialties: ['Vedic Astrology', 'Vastu Shastra', 'Planetary Remediation', 'Gemology', 'Dasha Timing'],
       languages: ['English', 'Hindi', 'Gujarati'],
       experienceYears: 18,
-      hourlyRateINR: 3500.0,
+      hourlyRateINR: 4500.0,
       rating: 5.0,
       reviewCount: 142,
       isActive: true,
@@ -59,7 +59,7 @@ async function main() {
       specialties: ['Somatic Experiencing', 'Polyvagal Regulation', 'Inner Child Healing', 'Clinical EFT', 'Biofield Tuning'],
       languages: ['English', 'Hindi'],
       experienceYears: 12,
-      hourlyRateINR: 3500.0,
+      hourlyRateINR: 4500.0,
       rating: 4.98,
       reviewCount: 118,
       isActive: true,
@@ -73,7 +73,7 @@ async function main() {
       specialties: ['Somatic Experiencing', 'Polyvagal Regulation', 'Inner Child Healing', 'Clinical EFT', 'Biofield Tuning'],
       languages: ['English', 'Hindi'],
       experienceYears: 12,
-      hourlyRateINR: 3500.0,
+      hourlyRateINR: 4500.0,
       rating: 4.98,
       reviewCount: 118,
       isActive: true,
@@ -91,7 +91,7 @@ async function main() {
       description: 'Comprehensive 60-minute 1:1 consultation analyzing your Lagna, Moon Nakshatra, Mahadasha timeline, and personalized gemstone/mantra remediation plan.',
       serviceType: ServiceType.ASTROLOGY_ARCHANA,
       durationMinutes: 60,
-      priceINR: 3500.0,
+      priceINR: 4500.0,
       salePriceINR: null,
     },
     {
@@ -113,7 +113,7 @@ async function main() {
       description: 'A 60-minute trauma-informed session utilizing somatic experiencing, vagal toning, and gentle pendulation to shift your physiology from chronic survival into felt safety.',
       serviceType: ServiceType.SOMATIC_SEJAL,
       durationMinutes: 60,
-      priceINR: 3500.0,
+      priceINR: 4500.0,
       salePriceINR: null,
     },
     {
@@ -125,6 +125,28 @@ async function main() {
       serviceType: ServiceType.MENTORSHIP_INTENSIVE,
       durationMinutes: 75,
       priceINR: 4200.0,
+      salePriceINR: null,
+    },
+    {
+      slug: 'executive-nervous-system-burnout-reset',
+      practitionerId: sejal.id,
+      name: 'Executive Nervous System & Burnout Reset',
+      headline: 'Targeted somatic protocol for high-pressure executives and leaders',
+      description: 'A 75-minute clinical somatic protocol for leaders navigating silent hyperarousal, sympathetic overload, and career dissociation.',
+      serviceType: ServiceType.MENTORSHIP_INTENSIVE,
+      durationMinutes: 75,
+      priceINR: 5500.0,
+      salePriceINR: null,
+    },
+    {
+      slug: 'the-dual-synergy-session',
+      practitionerId: archana.id,
+      name: 'The Dual Synergy Session',
+      headline: 'Mother-daughter co-facilitated cosmic astrology and somatic anchoring',
+      description: 'A 90-minute co-facilitated session with Archana & Sejal Jain bridging Vedic astrology timing with nervous system somatic anchoring.',
+      serviceType: ServiceType.DUAL_SYNERGY,
+      durationMinutes: 90,
+      priceINR: 8500.0,
       salePriceINR: null,
     },
   ]
@@ -155,23 +177,23 @@ async function main() {
       isPaid: true,
       priceCents: 299900,
       isPublished: true,
-      totalDurationMinutes: 120,
+      totalDurationMinutes: 55,
       certificateEnabled: true,
-      trailerYoutubeId: 'M7lc1UVf-VE',
+      trailerYoutubeId: 'I7hdt7e9_G4',
       thumbnailUrl: 'https://images.unsplash.com/photo-1506126613408-eca07ce68773?w=800&auto=format&fit=crop&q=80',
       modules: [
         {
           title: 'Foundations of Polyvagal Theory & Safety Mapping',
           description: 'Understanding your autonomic states and recognizing somatic triggers.',
           sortOrder: 1,
-          durationSec: 2520,
+          durationSec: 777,
           isPreview: true,
           lessons: [
             {
               title: 'The 3 States of Your Autonomic Nervous System',
               description: 'Dorsal Vagal, Sympathetic, and Ventral Vagal hierarchies.',
-              youtubeVideoId: 'M7lc1UVf-VE',
-              durationSeconds: 1080,
+              youtubeVideoId: 'I7hdt7e9_G4',
+              durationSeconds: 436,
               sortOrder: 1,
               isFreePreview: true,
               reflectionPrompt: 'Notice where in your body you feel tension right now. Are you in dorsal shutdown or sympathetic mobilization?',
@@ -180,8 +202,8 @@ async function main() {
             {
               title: 'Vagus Nerve Toning & Somatic Reset Drills',
               description: 'Oculocardiac reflex, physiological sighs, and gentle bilateral stimulation.',
-              youtubeVideoId: '86m4RLRzJAw',
-              durationSeconds: 1440,
+              youtubeVideoId: 'eFV0FfMc_uo',
+              durationSeconds: 341,
               sortOrder: 2,
               isFreePreview: false,
               reflectionPrompt: 'Practice the 3 physiological sighs. How does your jaw and diaphragm feel after 2 minutes?',
@@ -210,14 +232,14 @@ async function main() {
           title: 'De-escalating Chronic Freeze & Fight Responses',
           description: 'Titration, somatic boundary building, and emotional discharge.',
           sortOrder: 2,
-          durationSec: 2880,
+          durationSec: 2474,
           isPreview: false,
           lessons: [
             {
               title: 'Titration & Pendulation: Working with Stuck Energy',
               description: 'Safely moving between somatic discomfort and grounded island of safety.',
-              youtubeVideoId: 'kJQP7kiw5Fk',
-              durationSeconds: 1680,
+              youtubeVideoId: 'hr4pv5ke9SU',
+              durationSeconds: 859,
               sortOrder: 1,
               isFreePreview: false,
               reflectionPrompt: 'Locate an anchor of neutral or calm sensation in your body (e.g. soles of your feet).',
@@ -225,8 +247,8 @@ async function main() {
             {
               title: 'Evening Somatic Downregulation for Deep Sleep',
               description: 'Nervous system wind-down ritual for restorative sleep.',
-              youtubeVideoId: 'fJ9rUzIMcZQ',
-              durationSeconds: 1200,
+              youtubeVideoId: 'fDMmukWEUiY',
+              durationSeconds: 1615,
               sortOrder: 2,
               isFreePreview: false,
               reflectionPrompt: 'Log your sleep score before and after implementing this bedtime routine for 3 days.',
@@ -247,23 +269,23 @@ async function main() {
       isPaid: true,
       priceCents: 349900,
       isPublished: true,
-      totalDurationMinutes: 150,
+      totalDurationMinutes: 74,
       certificateEnabled: true,
-      trailerYoutubeId: 'kXYiU_JCYtU',
+      trailerYoutubeId: 'lAWaKExK5qY',
       thumbnailUrl: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=800&auto=format&fit=crop&q=80',
       modules: [
         {
           title: 'The 12 Houses, Ascendant & Soul Blueprint',
           description: 'Understanding the cosmic architecture of your Janma Kundli.',
           sortOrder: 1,
-          durationSec: 4020,
+          durationSec: 3677,
           isPreview: true,
           lessons: [
             {
               title: 'Decoding Your Lagna (Rising Sign) & True Path',
               description: 'Why the Ascendant defines your physical incarnation and purpose.',
-              youtubeVideoId: 'kXYiU_JCYtU',
-              durationSeconds: 1920,
+              youtubeVideoId: 'lAWaKExK5qY',
+              durationSeconds: 1752,
               sortOrder: 1,
               isFreePreview: true,
               reflectionPrompt: 'Look at your Lagna lord placement. What house themes dominate your life challenges?',
@@ -272,8 +294,8 @@ async function main() {
             {
               title: 'The Moon, Nakshatras & Emotional Karma',
               description: 'The 27 Nakshatras and subconscious emotional conditioning.',
-              youtubeVideoId: 'JGwWNGJdvx8',
-              durationSeconds: 2100,
+              youtubeVideoId: 'rKezhS7xoxo',
+              durationSeconds: 1925,
               sortOrder: 2,
               isFreePreview: false,
               reflectionPrompt: 'Which Nakshatra is your Moon in? Reflect on its deity and core symbolic animal.',
@@ -302,14 +324,14 @@ async function main() {
           title: 'Planetary Doshas & Practical Vedic Remedies',
           description: 'Ethical, effective remediation through mantra, gemstone, and karma yoga.',
           sortOrder: 2,
-          durationSec: 2400,
+          durationSec: 738,
           isPreview: false,
           lessons: [
             {
               title: 'Navagraha Balancing through Gems, Mantras & Timing',
               description: 'Safe planetary remediation without negative contraindications.',
-              youtubeVideoId: 'L_LUpnjgPso',
-              durationSeconds: 2400,
+              youtubeVideoId: 'dMmEdsuPRiU',
+              durationSeconds: 738,
               sortOrder: 1,
               isFreePreview: false,
               reflectionPrompt: 'List your current Mahadasha and Antardasha ruler. What remedies suit your chart?',
@@ -330,23 +352,23 @@ async function main() {
       isPaid: true,
       priceCents: 249900,
       isPublished: true,
-      totalDurationMinutes: 100,
+      totalDurationMinutes: 57,
       certificateEnabled: true,
-      trailerYoutubeId: '3JZ_D3ELwOQ',
+      trailerYoutubeId: 'EDZfgRqZRv8',
       thumbnailUrl: 'https://images.unsplash.com/photo-1515377905703-c4788e51af15?w=800&auto=format&fit=crop&q=80',
       modules: [
         {
           title: 'Lower Triad: Root, Sacral & Solar Plexus Grounding',
           description: 'Anchoring stability, sexual energy, and willpower.',
           sortOrder: 1,
-          durationSec: 3300,
+          durationSec: 1478,
           isPreview: true,
           lessons: [
             {
               title: 'Root Chakra: Anchoring Safety in the Physical Body',
               description: 'Muladhara alignment, earth element, and releasing survival dread.',
-              youtubeVideoId: '3JZ_D3ELwOQ',
-              durationSeconds: 1500,
+              youtubeVideoId: 'EDZfgRqZRv8',
+              durationSeconds: 176,
               sortOrder: 1,
               isFreePreview: true,
               reflectionPrompt: 'Chant LAM 21 times while visualizing ruby-red roots extending from the base of your spine.',
@@ -354,8 +376,8 @@ async function main() {
             {
               title: 'Sacral & Solar Plexus: Flow, Creative Fire & Willpower',
               description: 'Svadhishthana and Manipura balancing rituals.',
-              youtubeVideoId: 'CevxZvSJLk8',
-              durationSeconds: 1800,
+              youtubeVideoId: 'NmAHY_tg9Es',
+              durationSeconds: 1302,
               sortOrder: 2,
               isFreePreview: false,
               reflectionPrompt: 'Where do you hold self-doubt in your solar plexus? Notice the sensation.',
@@ -366,14 +388,14 @@ async function main() {
           title: 'Upper Chakras & Biofield Integration',
           description: 'Heart opening, truthful communication, intuition, and transcendence.',
           sortOrder: 2,
-          durationSec: 2100,
+          durationSec: 1917,
           isPreview: false,
           lessons: [
             {
               title: 'Heart, Throat, Third Eye & Crown Harmony',
               description: 'Anahata to Sahasrara energetic bridging.',
-              youtubeVideoId: 'YQHsXMglC9A',
-              durationSeconds: 2100,
+              youtubeVideoId: 'fuC9aB6wmpE',
+              durationSeconds: 1917,
               sortOrder: 1,
               isFreePreview: false,
               reflectionPrompt: 'Place one hand on your heart and one on your throat. Speak your truth aloud.',
@@ -394,23 +416,23 @@ async function main() {
       isPaid: true,
       priceCents: 279900,
       isPublished: true,
-      totalDurationMinutes: 110,
+      totalDurationMinutes: 66,
       certificateEnabled: true,
-      trailerYoutubeId: '9bZkp7q19f0',
+      trailerYoutubeId: 'KB8H1jCKSJM',
       thumbnailUrl: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=800&auto=format&fit=crop&q=80',
       modules: [
         {
           title: 'Vastu Purusha Mandala & The 16 Directions',
           description: 'Grid layout diagnostics and energy center mapping.',
           sortOrder: 1,
-          durationSec: 3900,
+          durationSec: 970,
           isPreview: true,
           lessons: [
             {
               title: 'Diagnosing Energy Blocks in Your Home & Workspace',
               description: 'Identifying Brahmasthan clutters and directional cuts.',
-              youtubeVideoId: '9bZkp7q19f0',
-              durationSeconds: 1800,
+              youtubeVideoId: 'KB8H1jCKSJM',
+              durationSeconds: 400,
               sortOrder: 1,
               isFreePreview: true,
               reflectionPrompt: 'Stand in the center of your living space with a compass. What is located in the North-East zone?',
@@ -418,8 +440,8 @@ async function main() {
             {
               title: 'Remedies Without Demolition: Pyramids, Metals & Plants',
               description: 'Elemental remedies to balance fire, water, earth, air, and space.',
-              youtubeVideoId: 'e-ORhEE9VVg',
-              durationSeconds: 2100,
+              youtubeVideoId: 'Prrd5ZPQGeI',
+              durationSeconds: 570,
               sortOrder: 2,
               isFreePreview: false,
               reflectionPrompt: 'Check your kitchen fire element placement. Is it aligned with the South-East (Agni) zone?',
@@ -430,14 +452,14 @@ async function main() {
           title: 'Vastu for Wealth, Health & Relationship Peace',
           description: 'Advanced zoning for master bedroom, home office, and entrance doors.',
           sortOrder: 2,
-          durationSec: 1680,
+          durationSec: 2972,
           isPreview: false,
           lessons: [
             {
               title: 'The North-East (Ishanya) & South-West (Nairutya) Anchors',
               description: 'Securing stability in relationships and welcoming abundant cosmic energy.',
-              youtubeVideoId: 'ZbZSe6N_BXs',
-              durationSeconds: 1680,
+              youtubeVideoId: 'iN_r_U6BqDw',
+              durationSeconds: 2972,
               sortOrder: 1,
               isFreePreview: false,
               reflectionPrompt: 'Ensure the South-West of your home is the heaviest, highest, and most stable area.',
@@ -458,23 +480,23 @@ async function main() {
       isPaid: true,
       priceCents: 299900,
       isPublished: true,
-      totalDurationMinutes: 115,
+      totalDurationMinutes: 27,
       certificateEnabled: true,
-      trailerYoutubeId: 'RgKAFK5djSk',
+      trailerYoutubeId: 'pAclBdj20ZU',
       thumbnailUrl: 'https://images.unsplash.com/photo-1499209974431-9dddcece7f88?w=800&auto=format&fit=crop&q=80',
       modules: [
         {
           title: 'Meeting Your Inner Child & Healing Attachment Wounds',
           description: 'Somatic dialogues and establishing internalized secure attachment.',
           sortOrder: 1,
-          durationSec: 3480,
+          durationSec: 988,
           isPreview: true,
           lessons: [
             {
               title: 'Reparenting Protocols & Somatic Safety for the Younger Self',
               description: 'Giving your younger self the words, validation, and protection they never received.',
-              youtubeVideoId: 'RgKAFK5djSk',
-              durationSeconds: 1800,
+              youtubeVideoId: 'dMmEdsuPRiU',
+              durationSeconds: 738,
               sortOrder: 1,
               isFreePreview: true,
               reflectionPrompt: 'Write a 3-sentence letter from your present adult self to your 7-year-old self.',
@@ -482,8 +504,8 @@ async function main() {
             {
               title: 'Clinical EFT Tapping Sequences for Core Emotional Beliefs',
               description: 'Tapping on the 9 meridian points to clear "I am not enough" beliefs.',
-              youtubeVideoId: '09R8_2nJtjg',
-              durationSeconds: 1680,
+              youtubeVideoId: 'pAclBdj20ZU',
+              durationSeconds: 250,
               sortOrder: 2,
               isFreePreview: false,
               reflectionPrompt: 'Rate your emotional intensity (0-10) before and after 3 rounds of EFT tapping.',
@@ -494,14 +516,14 @@ async function main() {
           title: 'Boundary Alchemy & Long-Term Integration',
           description: 'Healthy boundary setting without chronic guilt or fawn responses.',
           sortOrder: 2,
-          durationSec: 1500,
+          durationSec: 633,
           isPreview: false,
           lessons: [
             {
               title: 'Saying No Without Guilt: Embodied Boundary Practice',
               description: 'Recognizing somatic "Yes" vs somatic "No" in relationships.',
-              youtubeVideoId: 'OPf0YbXqDm0',
-              durationSeconds: 1500,
+              youtubeVideoId: 'LiUnFJ8P4gM',
+              durationSeconds: 633,
               sortOrder: 1,
               isFreePreview: false,
               reflectionPrompt: 'Practice holding your core upright and saying a firm, gentle "No" into the mirror.',
@@ -991,7 +1013,183 @@ async function main() {
   // ─────────────────────────────────────────────────────────────
   await seedContentBuckets()
 
-  console.log('✅ Seeding complete: All 5 LMS courses, 15 SKUs, practitioner profiles, reference data, and Sejal content buckets populated!')
+  // ─────────────────────────────────────────────────────────────
+  // 7. DAILY DOSES, LIVE CIRCLES & CHALLENGES
+  // ─────────────────────────────────────────────────────────────
+  console.log('👉 Seeding Daily Doses, Live Circles & Challenges...')
+
+  const now = new Date()
+  const dailyDoses = [
+    {
+      slug: 'vagal-sigh-grounding',
+      title: 'Physiological Sigh & Vagal Grounding',
+      chakra: 'Root',
+      audioKey: 'daily-dose-396hz',
+      audioUrl: '/audio/solfeggio/396hz.mp3',
+      promptText:
+        'Take two quick inhales through the nose—a deep breath followed by a sharp top-off—then let out one long, slow sigh through the mouth. Repeat 5 times to signal safety to your vagus nerve.',
+      durationSec: 180,
+      isActive: true,
+      publishDate: new Date(now.getTime() - 4 * 86_400_000),
+    },
+    {
+      slug: 'solar-plexus-boundary-breath',
+      title: 'Manipura Boundary & Confidence Breath',
+      chakra: 'Solar Plexus',
+      audioKey: 'daily-dose-528hz',
+      audioUrl: '/audio/solfeggio/528hz.mp3',
+      promptText:
+        'Place both palms over your solar plexus. Inhale for 4 counts imagining warm golden light expanding your core; exhale for 6 counts releasing external expectations.',
+      durationSec: 240,
+      isActive: true,
+      publishDate: new Date(now.getTime() - 3 * 86_400_000),
+    },
+    {
+      slug: 'heart-coherence-528hz',
+      title: 'Anahata Heart Coherence Practice',
+      chakra: 'Heart',
+      audioKey: 'daily-dose-639hz',
+      audioUrl: '/audio/solfeggio/639hz.mp3',
+      promptText:
+        'Rest one hand on your chest and breathe evenly (5 seconds in, 5 seconds out). Recall one quiet moment of genuine gratitude and let the sensation soften your shoulders.',
+      durationSec: 300,
+      isActive: true,
+      publishDate: new Date(now.getTime() - 2 * 86_400_000),
+    },
+    {
+      slug: 'throat-release-humming',
+      title: 'Vishuddha Bhramari Humming Release',
+      chakra: 'Throat',
+      audioKey: 'daily-dose-741hz',
+      audioUrl: '/audio/solfeggio/741hz.mp3',
+      promptText:
+        'Unclench your jaw and drop your tongue from the roof of your mouth. Inhale deeply and hum softly on the exhale, feeling the vibration soothe your throat and vagal tone.',
+      durationSec: 210,
+      isActive: true,
+      publishDate: new Date(now.getTime() - 86_400_000),
+    },
+    {
+      slug: 'evening-somatic-unwinding',
+      title: 'Evening Nervous System Unwinding',
+      chakra: 'Crown',
+      audioKey: 'daily-dose-963hz',
+      audioUrl: '/audio/solfeggio/963hz.mp3',
+      promptText:
+        'Scan from the crown of your head to your toes. On each exhale, let go of 10% more muscular holding. Remind your body: today is complete, and you are safe to rest.',
+      durationSec: 300,
+      isActive: true,
+      publishDate: now,
+    },
+  ]
+
+  for (const dose of dailyDoses) {
+    await prisma.dailyDose.upsert({
+      where: { slug: dose.slug },
+      update: {
+        title: dose.title,
+        chakra: dose.chakra,
+        audioKey: dose.audioKey,
+        audioUrl: dose.audioUrl,
+        promptText: dose.promptText,
+        durationSec: dose.durationSec,
+        isActive: dose.isActive,
+      },
+      create: dose,
+    })
+  }
+
+  const circleCount = await prisma.liveCircle.count()
+  if (circleCount === 0) {
+    await prisma.liveCircle.createMany({
+      data: [
+        {
+          host: 'Sejal Jain',
+          topic: 'Somatic Nervous System Reset & Polyvagal Q&A Circle',
+          scheduledAt: new Date(now.getTime() + 3 * 86_400_000),
+          zoomLink: 'https://aumveda.co/community',
+          attendeeCount: 0,
+        },
+        {
+          host: 'Archana Jain',
+          topic: 'Monthly Planetary Transits, Moon Nakshatra & Remedies Circle',
+          scheduledAt: new Date(now.getTime() + 7 * 86_400_000),
+          zoomLink: 'https://aumveda.co/community',
+          attendeeCount: 0,
+        },
+      ],
+    })
+  }
+
+  const challengeCount = await prisma.challenge.count()
+  if (challengeCount === 0) {
+    await prisma.challenge.createMany({
+      data: [
+        {
+          title: '7-Day Vagal Tone & Morning Grounding Challenge',
+          durationDays: 7,
+          profileTargets: ['anxious_achiever', 'wounded_warrior', 'silent_sufferer'],
+          chakraTargets: ['Root', 'Heart'],
+          startDate: now,
+        },
+        {
+          title: '21-Day Dinacharya & Cosmic Alignment Challenge',
+          durationDays: 21,
+          profileTargets: ['frozen_heart', 'lost_soul', 'awakening_one'],
+          chakraTargets: ['Solar Plexus', 'Third Eye', 'Crown'],
+          startDate: now,
+        },
+      ],
+    })
+  }
+
+  const reelCount = await prisma.reel.count()
+  if (reelCount === 0) {
+    await prisma.reel.createMany({
+      data: [
+        {
+          title: '60-Second Physiological Sigh for Instant Anxiety Relief',
+          creatorName: 'Sejal Jain',
+          creatorHandle: '@sejal.aumveda',
+          muxAssetId: 'aumveda-reel-sigh-01',
+          healingModality: 'Somatic Breathwork',
+          profileTags: ['anxious_achiever', 'silent_sufferer'],
+          chakraTag: 'heart',
+          durationSeconds: 60,
+          isPublished: true,
+          publishedAt: now,
+          approvedBy: 'admin',
+        },
+        {
+          title: 'North-East Zone Vastu Check for Mental Clarity',
+          creatorName: 'Archana Jain',
+          creatorHandle: '@archana.aumveda',
+          muxAssetId: 'aumveda-reel-vastu-02',
+          healingModality: 'Vastu Shastra',
+          profileTags: ['awakening_one', 'lost_soul'],
+          chakraTag: 'crown',
+          durationSeconds: 75,
+          isPublished: true,
+          publishedAt: now,
+          approvedBy: 'admin',
+        },
+        {
+          title: '3-Minute Somatic Shaking to Discharge Cortisol',
+          creatorName: 'Sejal Jain',
+          creatorHandle: '@sejal.aumveda',
+          muxAssetId: 'aumveda-reel-shaking-03',
+          healingModality: 'Polyvagal Somatic',
+          profileTags: ['frozen_heart', 'wounded_warrior'],
+          chakraTag: 'root',
+          durationSeconds: 180,
+          isPublished: true,
+          publishedAt: now,
+          approvedBy: 'admin',
+        },
+      ],
+    })
+  }
+
+  console.log('✅ Seeding complete: All 5 LMS courses, 15 SKUs, practitioner profiles, reference data, daily doses, circles, challenges, reels, and Sejal content buckets populated!')
 }
 
 main()

@@ -37,6 +37,9 @@ jobs:
       - name: Typecheck (all packages)
         run: pnpm turbo run typecheck
 
+      - name: Run unit tests
+        run: pnpm --filter @aumveda/web test
+
       - name: Lint (all packages)
         run: pnpm turbo run lint
         continue-on-error: true   # ESLint warnings should not block CI initially

@@ -364,7 +364,7 @@ export async function dispatchServerEvent(payload: ServerEventPayload): Promise<
   }
 
   return {
-    success: dispatchedToGtm || metaCapiSuccess === true || ga4Success === true || true,
+    success: dispatchedToGtm || metaCapiSuccess === true || ga4Success === true,
     eventId,
     dispatchedToGtm,
     metaCapiSuccess,

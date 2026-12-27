@@ -16,6 +16,7 @@ interface AdminUser {
   role: string
   createdAt: string
   profile?: { progress: number; streakDays: number; onboardingDone: boolean } | null
+  practitionerProfile?: { isActive: boolean; title: string } | null
 }
 
 const ROLE_COLORS: Record<string, string> = {
@@ -119,9 +120,16 @@ export default function AdminUsersPage() {
                         </Link>
                       </TableCell>
                       <TableCell>
-                        <Badge variant="outline" className={`text-[10px] font-bold ${ROLE_COLORS[user.role] ?? 'text-slate-500'}`}>
-                          {user.role.replace('_', ' ')}
-                        </Badge>
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <Badge variant="outline" className={`text-[10px] font-bold ${ROLE_COLORS[user.role] ?? 'text-slate-500'}`}>
+                            {user.role.replace('_', ' ')}
+                          </Badge>
+                          {user.practitionerProfile && !user.practitionerProfile.isActive && (
+                            <Badge variant="outline" className="text-[10px] font-bold bg-amber-50 text-amber-700 border-amber-200">
+                              coach pending
+                            </Badge>
+                          )}
+                        </div>
                       </TableCell>
                       <TableCell className="text-sm text-slate-600">{user.profile?.progress ?? 0}%</TableCell>
                       <TableCell className="text-xs text-slate-500">{new Date(user.createdAt).toLocaleDateString('en-IN')}</TableCell>

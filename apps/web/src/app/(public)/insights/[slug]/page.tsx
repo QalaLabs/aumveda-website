@@ -3,6 +3,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { BLOG_POSTS } from "@/lib/blog-posts";
 import { BeginCtaBand, EditorialPage } from "@/components/marketing/EditorialShell";
+import { AnswerBox, FaqList, JsonLd } from "@/components/content/ContentBlocks";
+import { absoluteUrl, breadcrumbSchema, faqSchema } from "@/lib/content/seo";
 
 interface Params {
   params: { slug: string };
@@ -15,10 +17,13 @@ export function generateStaticParams() {
 export function generateMetadata({ params }: Params) {
   const post = BLOG_POSTS.find((p) => p.slug === params.slug);
   if (!post) return {};
+  const title = post.metaTitle ?? `${post.title} · Insights`;
+  const description = post.metaDescription ?? post.excerpt;
   return {
-    title: `${post.title} · Insights`,
-    description: post.excerpt,
-    openGraph: { images: [post.image] },
+    title,
+    description,
+    alternates: { canonical: `/insights/${post.slug}` },
+    openGraph: { type: "article", title, description, images: [post.image] },
   };
 }
 
@@ -26,6 +31,12 @@ const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || process.env.NEXT_PUBLIC_APP
 
 function safeJsonLd(data: unknown): string {
   return JSON.stringify(data).replace(/</g, "\\u003c");
+}
+
+/** "Dec 25, 2026" -> "2026-12-25", independent of the server's time zone. */
+function isoDate(date: string): string {
+  const parsed = new Date(`${date} UTC`);
+  return Number.isNaN(parsed.getTime()) ? date : parsed.toISOString().slice(0, 10);
 }
 
 export default function InsightArticlePage({ params }: Params) {
@@ -43,15 +54,14 @@ export default function InsightArticlePage({ params }: Params) {
     "@type": "BlogPosting",
     "@id": `${BASE_URL}/insights/${post.slug}#article`,
     headline: post.title,
-    description: post.excerpt,
-    image: [post.image],
-    datePublished: post.date,
-    dateModified: post.date,
-    author: {
-      "@type": "Person",
-      name: post.author,
-      jobTitle: post.authorRole,
-    },
+    description: post.metaDescription ?? post.excerpt,
+    image: [absoluteUrl(post.image)],
+    datePublished: isoDate(post.date),
+    dateModified: isoDate(post.date),
+    author:
+      post.author === "AUMVEDA"
+        ? { "@type": "Organization", name: "AUMVEDA", url: BASE_URL }
+        : { "@type": "Person", name: post.author, jobTitle: post.authorRole },
     publisher: {
       "@type": "Organization",
       name: "AUMVEDA",
@@ -74,6 +84,18 @@ export default function InsightArticlePage({ params }: Params) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: safeJsonLd(articleJsonLd) }}
       />
+      {post.faqs && (
+        <JsonLd
+          graph={[
+            faqSchema(post.faqs),
+            breadcrumbSchema([
+              ["Home", "/"],
+              ["Insights", "/insights"],
+              [post.title, `/insights/${post.slug}`],
+            ]),
+          ]}
+        />
+      )}
       <article>
         <header className="border-b border-stone">
           <div className="av-content av-gutter pt-28 pb-12 md:pt-36 md:pb-16">
@@ -106,6 +128,11 @@ export default function InsightArticlePage({ params }: Params) {
         </header>
 
         <div className="av-content av-gutter av-section-y">
+          {post.answer && (
+            <div className="max-w-measure mx-auto mb-10">
+              <AnswerBox answer={post.answer} />
+            </div>
+          )}
           <div
             className="prose prose-lg max-w-measure mx-auto
               prose-headings:font-serif prose-headings:font-normal prose-headings:text-night
@@ -116,6 +143,16 @@ export default function InsightArticlePage({ params }: Params) {
               prose-a:text-gold prose-a:no-underline hover:prose-a:text-night"
             dangerouslySetInnerHTML={{ __html: post.body }}
           />
+          {(post.faqs || post.relatedPath) && (
+            <div className="max-w-measure mx-auto mt-14 space-y-8">
+              {post.faqs && <FaqList faqs={post.faqs} />}
+              {post.relatedPath && (
+                <Link href={post.relatedPath} className="text-sm font-medium text-gold underline">
+                  See the related AUMVEDA page →
+                </Link>
+              )}
+            </div>
+          )}
         </div>
       </article>
 

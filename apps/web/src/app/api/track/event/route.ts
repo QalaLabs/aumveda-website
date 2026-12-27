@@ -1,14 +1,74 @@
 import { getServerSession } from 'next-auth'
 import { NextRequest, NextResponse } from 'next/server'
+import { z } from 'zod'
 import { authOptions } from '@/lib/auth'
 import { prisma } from '@aumveda/db'
 import { dispatchServerEvent, generateEventId, ServerEventPayload } from '@/lib/tracking/gtm-server'
 import { extractClientIp, extractMarketingAttribution, parseUserAgent } from '@/lib/analytics/identity'
 
+const BLOCKED_CLIENT_EVENTS = new Set([
+  'purchase',
+  'aumvedapurchase',
+  'purchase.completed',
+  'payment.success',
+  'order.paid',
+])
+
+const trackEventSchema = z.object({
+  name: z.string().max(120).optional(),
+  eventName: z.string().max(120).optional(),
+  payload: z.record(z.unknown()).optional(),
+  customData: z.record(z.unknown()).optional(),
+  user: z
+    .object({
+      clientId: z.string().max(191).optional().nullable(),
+      email: z.string().max(191).optional().nullable(),
+      phone: z.string().max(50).optional().nullable(),
+      firstName: z.string().max(100).optional().nullable(),
+      lastName: z.string().max(100).optional().nullable(),
+      city: z.string().max(100).optional().nullable(),
+      country: z.string().max(100).optional().nullable(),
+      fbp: z.string().max(1000).optional().nullable(),
+      fbc: z.string().max(1000).optional().nullable(),
+    })
+    .passthrough()
+    .optional(),
+  eventId: z.string().max(120).optional(),
+  eventSourceUrl: z.string().max(2000).optional(),
+  anonymousId: z.string().max(191).optional(),
+  sessionId: z.string().max(191).optional(),
+  pagePath: z.string().max(2000).optional(),
+})
+
+const RATE_WINDOW_MS = 60_000
+const RATE_MAX_EVENTS = 60
+const rateBuckets = new Map<string, { count: number; resetAt: number }>()
+
+function isRateLimited(key: string): boolean {
+  const now = Date.now()
+  const entry = rateBuckets.get(key)
+  if (!entry || now > entry.resetAt) {
+    rateBuckets.set(key, { count: 1, resetAt: now + RATE_WINDOW_MS })
+    return false
+  }
+  entry.count += 1
+  return entry.count > RATE_MAX_EVENTS
+}
+
 export async function POST(req: NextRequest) {
   try {
+    const clientIp = extractClientIp(req.headers)
+    if (isRateLimited(clientIp || 'unknown')) {
+      return NextResponse.json({ error: 'Too many events' }, { status: 429 })
+    }
+
     const session = await getServerSession(authOptions)
-    const body = await req.json()
+    const rawBody = await req.json().catch(() => null)
+    const parsed = trackEventSchema.safeParse(rawBody)
+    if (!parsed.success) {
+      return NextResponse.json({ error: 'Invalid event payload' }, { status: 400 })
+    }
+
     const {
       name,
       eventName,
@@ -20,19 +80,23 @@ export async function POST(req: NextRequest) {
       anonymousId: bodyAnonId,
       sessionId: bodySessionId,
       pagePath: bodyPagePath,
-    } = body
+    } = parsed.data
 
     const finalEventName = String(eventName || name || '').trim()
     if (!finalEventName) {
       return NextResponse.json({ error: 'Missing event name' }, { status: 400 })
     }
+    if (BLOCKED_CLIENT_EVENTS.has(finalEventName.toLowerCase())) {
+      return NextResponse.json({ error: 'Server-only event cannot be triggered from client' }, { status: 403 })
+    }
 
     const eventId = String(clientEventId || generateEventId())
-    const userId = session?.user?.id || user?.userId || null
+    // Never trust userId from an unauthenticated client payload.
+    const userId = session?.user?.id || null
     const anonymousId =
       (typeof bodyAnonId === 'string' && bodyAnonId.trim()) ||
       req.cookies.get('aumveda_anon_id')?.value ||
-      user?.clientId ||
+      (typeof user?.clientId === 'string' ? user.clientId : null) ||
       null
     const sessionId =
       (typeof bodySessionId === 'string' && bodySessionId.trim()) ||
@@ -45,12 +109,8 @@ export async function POST(req: NextRequest) {
 
     const userRole =
       (session?.user as { role?: string } | undefined)?.role ||
-      (customData?.userRole as string) ||
       (userId ? 'client' : 'guest')
-    const roleUserId =
-      (customData?.roleUserId as string) ||
-      (userId ? `${userRole}:${userId}` : `guest:${anonymousId || 'anonymous'}`)
-    const clientIp = extractClientIp(req.headers)
+    const roleUserId = userId ? `${userRole}:${userId}` : `guest:${anonymousId || 'anonymous'}`
     const userAgent = req.headers.get('user-agent') || null
     const parsedUa = parseUserAgent(userAgent)
 
@@ -238,6 +298,10 @@ export async function POST(req: NextRequest) {
       eventId: eventRecord.eventId,
     })
   } catch (error: any) {
+    if (error?.name === 'PrismaClientInitializationError') {
+      console.warn('[Track Event API] Database unavailable, skipping persistence')
+      return NextResponse.json({ success: true, skippedDb: true })
+    }
     console.error('[Track Event API] Error:', error)
     return NextResponse.json({ error: 'Failed to record tracking event' }, { status: 500 })
   }

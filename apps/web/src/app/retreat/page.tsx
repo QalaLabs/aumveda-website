@@ -1,5 +1,5 @@
-import { permanentRedirect } from 'next/navigation'
+import { redirect } from 'next/navigation'
 
 export default function RetreatRedirectPage() {
-  permanentRedirect('/retreat/mussoorie/26-jan')
+  redirect('/retreats')
 }

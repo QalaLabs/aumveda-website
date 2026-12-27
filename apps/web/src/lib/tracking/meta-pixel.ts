@@ -709,6 +709,7 @@ export interface PendingMetaOrder {
   contents: MetaContentItem[]
   numItems: number
   paymentMethod: string
+  productTypes?: string[]
   email?: string
   phone?: string
 }

@@ -16,7 +16,10 @@ export async function POST(
 ) {
   try {
     const session = await getApiSession()
-    const userId = session?.user?.id || 'demo-client-user'
+    const userId = session?.user?.id
+    if (!userId) {
+      return NextResponse.json({ success: false, error: 'Please sign in to save your reflection' }, { status: 401 })
+    }
 
     const body = await req.json().catch(() => null)
     const parsed = reflectionSchema.safeParse(body ?? {})

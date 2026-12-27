@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@aumveda/db'
 import { getApiSession } from '@/lib/session'
-import { getLessonById } from '@/lib/lms-data'
+import { getLessonById, GUEST_USER_ID } from '@/lib/lms-data'
 import {
   signPlaybackToken,
   generateForensicHash,
@@ -30,7 +30,7 @@ export async function POST(
       )
     }
 
-    const userId = session?.user?.id || 'demo-client-user'
+    const userId = session?.user?.id || GUEST_USER_ID
     const userEmail = session?.user?.email || 'dev@aumveda.com'
     const userName = session?.user?.name || 'Sacred Seeker'
     const userRole = (session?.user as any)?.role || 'user'
@@ -98,7 +98,7 @@ export async function POST(
 
     // 2. Fallback to cached/seeded curriculum data if not found in DB
     if (!lessonData) {
-      const fallbackInfo = await getLessonById(lessonId, userId)
+      const fallbackInfo = await getLessonById(lessonId, session?.user?.id)
       if (fallbackInfo) {
         lessonData = {
           id: fallbackInfo.lesson.id,

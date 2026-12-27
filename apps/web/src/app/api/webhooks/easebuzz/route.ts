@@ -4,6 +4,7 @@ import { getPaymentProvider } from '@/lib/payment/easebuzz'
 import { syncBookingToGoogleCalendar } from '@/lib/calendar/google-calendar'
 import { generatePreSessionBrief } from '@/lib/briefs/brief-generator'
 import { dispatchServerEvent } from '@/lib/tracking/gtm-server'
+import { appendPurchaseToSheet } from '@/lib/google-sheets'
 
 export const dynamic = 'force-dynamic'
 
@@ -146,6 +147,29 @@ export async function POST(req: NextRequest) {
       }
 
       if (status === 'SUCCESS') {
+        const expectedPaise =
+          typeof order.totalCents === 'number' && order.totalCents > 0
+            ? order.totalCents
+            : Math.round(Number(order.totalAmountINR ?? 0) * 100)
+        const rawPaidAmount = Number(payload.amount ?? payload.net_amount_debit ?? 0)
+        const paidPaise = Math.round(rawPaidAmount * 100)
+
+        if (!Number.isFinite(rawPaidAmount) || paidPaise <= 0 || (expectedPaise > 0 && Math.abs(paidPaise - expectedPaise) > 100)) {
+          console.error(
+            `[Easebuzz Webhook] Amount mismatch for order ${order.id}: expected ${expectedPaise} paise, got ${paidPaise} paise`
+          )
+          await prisma.webhookEventLog
+            .update({
+              where: { eventId },
+              data: { status: 'AMOUNT_MISMATCH', processedAt: new Date() },
+            })
+            .catch(() => null)
+          return NextResponse.json(
+            { error: 'Payment amount does not match order total' },
+            { status: 400 }
+          )
+        }
+
         // Update Order to PAID with transaction identifiers
         await prisma.order.update({
           where: { id: order.id },
@@ -210,7 +234,7 @@ export async function POST(req: NextRequest) {
                 status: 'SCHEDULED',
                 scheduledStartTime: startTime,
                 scheduledEndTime: endTime,
-                feeINR: sItem.totalPriceINR || 3500,
+                feeINR: sItem.totalPriceINR || 4500,
                 orderId: String(order.id),
               },
             })
@@ -342,6 +366,28 @@ export async function POST(req: NextRequest) {
                   }),
                 ]
               : []),
+            appendPurchaseToSheet({
+              purchasedAt: new Date().toISOString(),
+              orderNumber: String(order.orderNumber || orderRef),
+              orderId: String(order.id || orderRef),
+              paymentMethod: 'ONLINE',
+              paymentStatus: 'PAID',
+              gateway,
+              customerName: order.customerName || order.user?.name || null,
+              customerEmail: order.customerEmail || order.user?.email || null,
+              customerPhone: order.customerPhone || null,
+              totalInr,
+              subtotalInr: order.gstBreakdown?.subtotalInr ?? null,
+              discountInr: order.gstBreakdown?.discountInr ?? null,
+              taxInr: order.gstBreakdown?.taxInr ?? null,
+              shippingInr: order.gstBreakdown?.shippingInr ?? null,
+              promoCode: order.gstBreakdown?.promoCode ?? null,
+              items: (order.items || [])
+                .map((item: any) => `${item.name || item.title || 'Item'} x${item.quantity || 1}`)
+                .join(', '),
+              city: order.shippingAddress?.city ?? null,
+              pincode: order.shippingAddress?.pincode ?? null,
+            }),
           ]).catch(() => {})
         } catch (trackErr) {
           console.warn('[Easebuzz Webhook] Meta CAPI dispatch warning:', trackErr)

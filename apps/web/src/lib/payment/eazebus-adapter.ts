@@ -375,8 +375,8 @@ export class EasebuzzDualGateway implements PaymentProvider {
     }
 
     if (!creds) {
-      // In local simulation mode without keys
-      if (raw.simulated) {
+      // Local simulation without keys. Never in production: anyone could post a fake "paid" event.
+      if (raw.simulated && process.env.NODE_ENV !== 'production') {
         return {
           orderId: (raw.udf1 as string) || txnid.replace(/^AUM-/, '').split('-')[0],
           status: status === 'success' ? 'SUCCESS' : 'FAILED',

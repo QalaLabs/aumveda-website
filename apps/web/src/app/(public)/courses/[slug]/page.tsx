@@ -23,12 +23,14 @@ import {
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { showSuccess, showError } from '@/utils/toast'
+import { useCart } from '@/lib/cart/use-cart'
 import type { LMSCourseData } from '@/lib/lms-data'
 
 export default function CourseSyllabusPage() {
   const params = useParams()
   const router = useRouter()
   const slug = params?.slug as string
+  const { addItem } = useCart()
 
   const [course, setCourse] = useState<LMSCourseData | null>(null)
   const [loading, setLoading] = useState(true)
@@ -64,11 +66,31 @@ export default function CourseSyllabusPage() {
     }))
   }
 
+  const handleBuy = () => {
+    if (!course) return
+    addItem({
+      productId: `course_${course.id}` as any,
+      slug: course.slug,
+      title: course.title,
+      priceCents: Math.round((course.salePriceINR ?? course.priceINR) * 100),
+      compareAtPriceCents: course.salePriceINR != null ? Math.round(course.priceINR * 100) : null,
+      imageUrl: course.thumbnailUrl ?? null,
+      inventoryCount: 1, // one enrollment per account
+      productType: 'course',
+      bundle: null,
+    })
+    router.push('/checkout')
+  }
+
   const handleEnroll = async () => {
     if (!course) return
     setEnrolling(true)
     try {
       const res = await fetch(`/api/v1/lms/courses/${course.id}/enroll`, { method: 'POST' })
+      if (res.status === 401) {
+        router.push(`/auth/login?callbackUrl=${encodeURIComponent(`/courses/${course.slug}`)}`)
+        return
+      }
       const data = await res.json()
       if (!res.ok || !data.success) {
         throw new Error(data.error || 'Failed to enroll')
@@ -186,16 +208,11 @@ export default function CourseSyllabusPage() {
                 </Link>
               ) : course.isPaid ? (
                 <Button
-                  onClick={handleEnroll}
-                  disabled={enrolling}
+                  onClick={handleBuy}
                   className="rounded-full bg-[hsl(var(--av-gold))] text-[hsl(var(--av-ink))] hover:bg-[hsl(var(--av-gold-soft))] text-xs uppercase tracking-widest font-medium px-8 h-12 shadow-xl"
                 >
-                  {enrolling ? (
-                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                  ) : (
-                    <Sparkles className="w-4 h-4 mr-2" />
-                  )}
-                  Enroll Now • ₹{course.salePriceINR || course.priceINR}
+                  <Sparkles className="w-4 h-4 mr-2" />
+                  Enroll Now • ₹{course.salePriceINR ?? course.priceINR}
                 </Button>
               ) : (
                 <Button

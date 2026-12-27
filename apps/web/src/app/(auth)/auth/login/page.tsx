@@ -105,11 +105,14 @@ function LoginForm() {
         email: email.toLowerCase().trim(),
         password,
         action: 'password',
+        portal,
         redirect: false,
       })
 
       if (result?.error) {
-        if (result.error.includes('email_not_verified')) {
+        if (result.error.includes('coach_not_approved')) {
+          setError('This email is not approved for Coach Workspace access. Please register as a coach or wait for admin approval.')
+        } else if (result.error.includes('email_not_verified')) {
           setError('Your email is not verified yet. Please check your inbox for a verification link.')
         } else {
           setError('Invalid email or password.')
@@ -138,7 +141,7 @@ function LoginForm() {
       const res = await fetch('/api/auth/otp/send', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email }),
+        body: JSON.stringify({ email, portal }),
       })
 
       const data = await res.json()
@@ -173,11 +176,16 @@ function LoginForm() {
         email: email.toLowerCase().trim(),
         otpCode: otpCode.trim(),
         action: 'otp',
+        portal,
         redirect: false,
       })
 
       if (result?.error) {
-        setError('Invalid or expired verification code.')
+        if (result.error.includes('coach_not_approved')) {
+          setError('This email is not approved for Coach Workspace access. Please register as a coach or wait for admin approval.')
+        } else {
+          setError('Invalid or expired verification code.')
+        }
       } else {
         await handleSuccessfulAuth()
       }
@@ -394,8 +402,9 @@ function LoginForm() {
       {loginMethod === 'otp' && (
         <form onSubmit={handleOTPLogin} className="space-y-5">
           <p className="font-body text-xs text-[hsl(var(--av-mute))] leading-relaxed">
-            Enter your email to receive a 6-digit verification code. Existing members are signed in
-            automatically; new visitors get an account created on the spot.
+            {portal === 'coach'
+              ? 'Enter your approved coach email to receive a 6-digit verification code.'
+              : 'Enter your email to receive a 6-digit verification code. Existing members are signed in automatically; new visitors get an account created on the spot.'}
           </p>
           <div>
             <div className="flex items-center justify-between mb-1.5">
@@ -499,15 +508,27 @@ function LoginForm() {
           </button>
         )}
 
-        <p className="font-body text-sm text-[hsl(var(--av-mute))]">
-          No account?{' '}
-          <Link
-            href="/auth/register"
-            className="text-[hsl(var(--av-night))] underline underline-offset-4 decoration-[hsl(var(--av-stone))] hover:decoration-[hsl(var(--av-gold))] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[hsl(var(--av-gold))] rounded-sm font-medium"
-          >
-            Create one
-          </Link>
-        </p>
+        {portal === 'coach' ? (
+          <p className="font-body text-sm text-[hsl(var(--av-mute))]">
+            Want to join as a coach?{' '}
+            <Link
+              href="/auth/coach-register"
+              className="text-[hsl(var(--av-night))] underline underline-offset-4 decoration-[hsl(var(--av-stone))] hover:decoration-[hsl(var(--av-gold))] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[hsl(var(--av-gold))] rounded-sm font-medium"
+            >
+              Apply for Coach Access
+            </Link>
+          </p>
+        ) : (
+          <p className="font-body text-sm text-[hsl(var(--av-mute))]">
+            No account?{' '}
+            <Link
+              href="/auth/register"
+              className="text-[hsl(var(--av-night))] underline underline-offset-4 decoration-[hsl(var(--av-stone))] hover:decoration-[hsl(var(--av-gold))] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[hsl(var(--av-gold))] rounded-sm font-medium"
+            >
+              Create one
+            </Link>
+          </p>
+        )}
       </div>
     </>
   )

@@ -16,6 +16,8 @@ import {
   SERVICE_CATEGORIES,
   SERVICES_ITEMS,
 } from '@/lib/services-catalog'
+import { AnswerBox, FaqList, JsonLd, Sections } from '@/components/content/ContentBlocks'
+import { ORGANIZATION, absoluteUrl, breadcrumbSchema, faqSchema } from '@/lib/content/seo'
 
 interface Props {
   params: { slug: string }
@@ -45,12 +47,13 @@ export function generateMetadata({ params }: Props): Metadata {
   const service = getServiceBySlug(params.slug)
   if (service) {
     return {
-      title: `${service.title} — ${service.healerName}`,
-      description: `${service.shortDesc}. ${service.whatItIs}`,
+      title: service.metaTitle,
+      description: service.metaDescription,
       alternates: { canonical: `/services/${service.slug}` },
       openGraph: {
-        title: `${service.title} | AUMVEDA`,
-        description: service.whatItIs,
+        title: `${service.metaTitle} | AUMVEDA`,
+        description: service.metaDescription,
+        url: `/services/${service.slug}`,
       },
     }
   }
@@ -116,7 +119,7 @@ export default function ServiceOrCategoryPage({ params }: Props) {
                   <p className="mt-2 text-sm leading-relaxed text-mute">{item.whatItIs}</p>
                 </div>
                 <div className="mt-5 flex items-center justify-between border-t border-stone/60 pt-4 text-xs">
-                  <span className="text-mute">Healer: {item.healerName}</span>
+                  <span className="text-mute">With {item.healerName}</span>
                   <span className="inline-flex items-center gap-1 font-medium text-night group-hover:text-gold">
                     Explore <ArrowRight className="h-3.5 w-3.5" />
                   </span>
@@ -143,8 +146,30 @@ export default function ServiceOrCategoryPage({ params }: Props) {
     <EditorialPage>
       <EditorialHero
         eyebrow={`${service.categoryName} · ${service.healerName}`}
-        title={service.title}
+        title={service.h1}
         lede={service.whatItIs}
+      />
+      <JsonLd
+        graph={[
+          {
+            '@type': 'Service',
+            name: service.title,
+            description: service.metaDescription,
+            url: absoluteUrl(`/services/${service.slug}`),
+            provider: ORGANIZATION,
+            areaServed: 'IN',
+            ...(service.priceInr
+              ? { offers: { '@type': 'Offer', price: service.priceInr, priceCurrency: 'INR' } }
+              : {}),
+          },
+          faqSchema(service.faqs),
+          breadcrumbSchema([
+            ['Home', '/'],
+            ['Services', '/services'],
+            [service.categoryName, `/services/${service.categorySlug}`],
+            [service.title, `/services/${service.slug}`],
+          ]),
+        ]}
       />
 
       <EditorialSection>
@@ -169,18 +194,21 @@ export default function ServiceOrCategoryPage({ params }: Props) {
         </div>
 
         <div className="grid gap-8 lg:grid-cols-3">
-          <div className="space-y-6 lg:col-span-2">
+          <div className="space-y-8 lg:col-span-2">
+            <AnswerBox answer={service.answer} />
             <div className="rounded-2xl border border-stone bg-white/85 p-6">
               <h2 className="font-serif text-lg text-night">Who It Is For</h2>
               <p className="mt-2 text-sm leading-relaxed text-mute">{service.whoItIsFor}</p>
             </div>
             <div className="rounded-2xl border border-stone bg-white/85 p-6">
-              <h2 className="font-serif text-lg text-night">Expected Outcome</h2>
+              <h2 className="font-serif text-lg text-night">What You Can Expect</h2>
               <p className="mt-2 flex items-start gap-2.5 text-sm leading-relaxed text-mute">
                 <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-gold" />
                 <span>{service.outcome}</span>
               </p>
             </div>
+            <Sections sections={service.sections} />
+            <FaqList faqs={service.faqs} />
           </div>
 
           <aside className="rounded-2xl border border-stone bg-white/90 p-6 self-start space-y-5">
@@ -189,7 +217,7 @@ export default function ServiceOrCategoryPage({ params }: Props) {
                 <UserCheck className="h-5 w-5" />
               </span>
               <div>
-                <p className="text-[11px] uppercase tracking-wider text-gold">Attached Healer</p>
+                <p className="text-[11px] uppercase tracking-wider text-gold">With</p>
                 <p className="font-serif text-base text-night">{service.healerName}</p>
               </div>
             </div>
@@ -201,6 +229,14 @@ export default function ServiceOrCategoryPage({ params }: Props) {
                 </span>
                 <span className="font-medium text-night">{service.duration}</span>
               </div>
+            )}
+
+            {!service.priceInr && (
+              <p className="text-sm text-mute">
+                <Link href="/contact" className="text-gold underline">
+                  Ask for the current fee
+                </Link>
+              </p>
             )}
 
             {service.priceInr && (
@@ -216,7 +252,7 @@ export default function ServiceOrCategoryPage({ params }: Props) {
 
             <div className="space-y-2.5 pt-2">
               <Link
-                href="/services"
+                href={service.priceInr ? '/services' : '/contact'}
                 className="flex w-full items-center justify-center gap-2 rounded-full bg-night px-5 py-3 text-xs font-medium text-parchment hover:bg-night/90 transition-colors"
               >
                 Book with {service.healerName}

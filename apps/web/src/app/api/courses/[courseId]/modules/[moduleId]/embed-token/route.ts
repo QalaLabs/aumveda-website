@@ -39,7 +39,7 @@ export async function GET(
     const enrollment = await prisma.courseEnrollment.findUnique({
       where: { userId_courseId: { userId: session.user.id, courseId: courseModule.course.id } },
     })
-    if (!enrollment) {
+    if (enrollment?.status !== 'ACTIVE' && enrollment?.status !== 'COMPLETED') {
       return NextResponse.json(
         { success: false, error: 'Enrollment required for this content' },
         { status: 403 },

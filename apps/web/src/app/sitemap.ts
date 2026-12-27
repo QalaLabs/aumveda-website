@@ -4,6 +4,7 @@ import { BLOG_POSTS } from '@/lib/blog-posts'
 import { DEMO_PRODUCTS } from '@/lib/product-service'
 import { FALLBACK_COURSES } from '@/lib/lms-data'
 import { SERVICE_CATEGORIES, SERVICES_ITEMS } from '@/lib/services-catalog'
+import { GUIDE_PAGES } from '@/lib/content/pages'
 
 const BASE_URL =
   process.env.NEXT_PUBLIC_BASE_URL ||
@@ -20,6 +21,18 @@ const PUBLIC_ROUTES: {
   { path: '/visionaries', changeFrequency: 'monthly', priority: 0.8 },
   { path: '/services', changeFrequency: 'monthly', priority: 0.8 },
   { path: '/programs', changeFrequency: 'monthly', priority: 0.8 },
+  ...GUIDE_PAGES.map((p) => ({
+    path: p.path,
+    changeFrequency: 'monthly' as const,
+    priority: 0.7,
+  })),
+  { path: '/retreats', changeFrequency: 'weekly', priority: 0.9 },
+  { path: '/retreats/open-group', changeFrequency: 'monthly', priority: 0.8 },
+  { path: '/retreats/family', changeFrequency: 'monthly', priority: 0.8 },
+  { path: '/retreats/corporate', changeFrequency: 'monthly', priority: 0.8 },
+  { path: '/retreats/partner', changeFrequency: 'monthly', priority: 0.7 },
+  { path: '/retreats/birthday-and-friends', changeFrequency: 'monthly', priority: 0.7 },
+  { path: '/retreats/weekend-reset', changeFrequency: 'monthly', priority: 0.7 },
   { path: '/retreat/mussoorie/26-jan', changeFrequency: 'weekly', priority: 0.9 },
   { path: '/events', changeFrequency: 'weekly', priority: 0.7 },
   { path: '/courses', changeFrequency: 'weekly', priority: 0.8 },

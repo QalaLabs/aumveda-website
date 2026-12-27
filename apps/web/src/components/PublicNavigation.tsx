@@ -14,7 +14,7 @@ const NAV = [
   { label: "About", path: "/about" },
   { label: "Academy", path: "/courses" },
   { label: "Services", path: "/services" },
-  { label: "Retreats", path: "/retreat/mussoorie/26-jan" },
+  { label: "Retreats", path: "/retreats" },
   { label: "Tools", path: "/tools" },
   { label: "Shop", path: "/shop" },
   { label: "Programmes", path: "/programs" },

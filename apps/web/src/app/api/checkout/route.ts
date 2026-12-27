@@ -4,8 +4,7 @@ import { prisma } from '@aumveda/db'
 import { getApiSession } from '@/lib/session'
 import { getPaymentProvider } from '@/lib/payment/easebuzz'
 import { dispatchServerEvent } from '@/lib/tracking/gtm-server'
-import { DEMO_PRODUCTS } from '@/lib/product-service'
-import { FALLBACK_COURSES } from '@/lib/lms-data'
+import { appendPurchaseToSheet } from '@/lib/google-sheets'
 
 export const dynamic = 'force-dynamic'
 
@@ -30,7 +29,7 @@ async function resolveAuthoritativeItemPrice(item: {
   slug?: string
   title: string
   productType: 'physical' | 'service' | 'course' | 'bundle' | 'digital'
-}): Promise<{ priceCents: number; title: string; numericProductId?: number } | null> {
+}): Promise<{ priceCents: number; title: string; numericProductId?: number; courseId?: string } | null> {
   const idStr = item.productId !== undefined ? String(item.productId).trim() : ''
   const slugStr = item.slug?.trim() || ''
   const numericId = /^\d+$/.test(idStr) ? Number(idStr) : null
@@ -74,22 +73,15 @@ async function resolveAuthoritativeItemPrice(item: {
             ...(slugStr ? [{ slug: slugStr }, { id: slugStr }] : []),
           ],
         },
-        select: { title: true, priceINR: true, salePriceINR: true, isPublished: true },
+        select: { id: true, title: true, priceINR: true, salePriceINR: true, isPublished: true },
       })
       if (dbCourse) {
         if (!dbCourse.isPublished) return null
         const inr = dbCourse.salePriceINR != null ? Number(dbCourse.salePriceINR) : Number(dbCourse.priceINR)
-        return { priceCents: Math.round(inr * 100), title: dbCourse.title }
+        return { priceCents: Math.round(inr * 100), title: dbCourse.title, courseId: dbCourse.id }
       }
     } catch {
       // Fall through to static courses
-    }
-    const fallbackCourse = FALLBACK_COURSES.find(
-      c => (idStr && (c.id === idStr || c.slug === idStr)) || (slugStr && (c.slug === slugStr || c.id === slugStr))
-    )
-    if (fallbackCourse) {
-      const inr = fallbackCourse.salePriceINR != null ? fallbackCourse.salePriceINR : fallbackCourse.priceINR
-      return { priceCents: Math.round(inr * 100), title: fallbackCourse.title }
     }
     return null
   }
@@ -115,13 +107,7 @@ async function resolveAuthoritativeItemPrice(item: {
         return { priceCents: cents, title: dbProduct.title || dbProduct.name || item.title, numericProductId: dbProduct.id }
       }
     } catch {
-      // Fall through to demo catalog
-    }
-    const demoProduct = DEMO_PRODUCTS.find(
-      p => (numericId !== null && Number(p.id) === numericId) || (slugStr && p.slug === slugStr)
-    )
-    if (demoProduct && demoProduct.isActive) {
-      return { priceCents: demoProduct.priceCents, title: demoProduct.title, numericProductId: Number(demoProduct.id) }
+      return null
     }
   }
 
@@ -232,8 +218,19 @@ export async function POST(request: NextRequest) {
         title: resolved.title,
         priceCents: resolved.priceCents,
         resolvedProductId: resolved.numericProductId,
+        courseId: resolved.courseId,
       })
     }
+
+    // The payment webhook enrolls the account on the order, so a course needs a signed-in buyer
+    const hasCourse = resolvedItems.some(i => i.courseId)
+    if (hasCourse && !session?.user?.id) {
+      return NextResponse.json({ error: 'Please sign in to buy a course.' }, { status: 401 })
+    }
+    // order_items.productId is required, so a course line borrows an existing product id
+    const placeholderProduct = hasCourse
+      ? await prisma.product.findFirst({ select: { id: true }, orderBy: { id: 'asc' } }).catch(() => null)
+      : null
 
     let subtotalCents = 0
     let taxCents = 0
@@ -308,12 +305,14 @@ export async function POST(request: NextRequest) {
             create: resolvedItems.map(item => {
               const numId =
                 item.resolvedProductId ??
+                (item.courseId ? placeholderProduct?.id : undefined) ??
                 (typeof item.productId === 'number' ? item.productId : parseInt(String(item.productId || '1'), 10))
               return {
                 productId: isNaN(numId) ? 1 : numId,
+                courseId: item.courseId ?? null,
                 name: item.title,
                 quantity: item.quantity,
-                itemType: item.productType === 'service' ? 'SERVICE' : (item.productType === 'course' ? 'COURSE' : 'PRODUCT'),
+                itemType: item.productType === 'service' ? 'SERVICE' : (item.courseId || item.productType === 'course' ? 'COURSE' : 'PRODUCT'),
                 unitPriceINR: item.priceCents / 100,
                 totalPriceINR: (item.priceCents * item.quantity) / 100,
                 priceCents: item.priceCents,
@@ -325,6 +324,10 @@ export async function POST(request: NextRequest) {
       })
     } catch (dbErr) {
       console.warn('[checkout] Order DB insertion warning (using memory order):', dbErr)
+      // Without a saved order the webhook cannot unlock the course, so do not take the payment
+      if (hasCourse) {
+        return NextResponse.json({ error: 'We could not create your order. Please try again.' }, { status: 503 })
+      }
       order = {
         id: `ord_${orderNumber}`,
         orderNumber,

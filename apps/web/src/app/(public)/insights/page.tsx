@@ -9,6 +9,7 @@ import {
 } from "@/components/marketing/EditorialShell";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/insights" },
   title: "Insights — Field Notes from the Practice",
   description:
     "An editorial journal from AUMVEDA — neuroscience, Vedic craft, and quiet essays from Archana and Sejal.",

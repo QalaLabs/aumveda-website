@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getApiPractitionerSession } from '@/lib/session'
+import { isClinicWideRole } from '@/lib/practitioner-auth'
 import { prisma } from '@aumveda/db'
 import { z } from 'zod'
 
@@ -22,12 +23,20 @@ export async function GET(req: NextRequest) {
 
   const clientId = req.nextUrl.searchParams.get('clientId') || undefined
   const practitionerId = req.nextUrl.searchParams.get('practitionerId') || undefined
+  const isAdmin = isClinicWideRole(session.user.role)
 
   const [assignments, practitioners] = await Promise.all([
     prisma.clientCoachAssignment.findMany({
       where: {
         ...(clientId ? { clientId } : {}),
         ...(practitionerId ? { practitionerId } : {}),
+        ...(!isAdmin
+          ? {
+              practitioner: {
+                OR: [{ userId: session.user.id }, { slug: session.user.role }],
+              },
+            }
+          : {}),
       },
       include: {
         client: {
@@ -64,6 +73,9 @@ export async function POST(req: NextRequest) {
   if (!session) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
+  if (!isClinicWideRole(session.user.role)) {
+    return NextResponse.json({ error: 'Forbidden: only admins can manage coach assignments' }, { status: 403 })
+  }
 
   const body = await req.json().catch(() => ({}))
   const parsed = assignSchema.safeParse(body)
@@ -99,6 +111,9 @@ export async function DELETE(req: NextRequest) {
   const session = await getApiPractitionerSession()
   if (!session) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  }
+  if (!isClinicWideRole(session.user.role)) {
+    return NextResponse.json({ error: 'Forbidden: only admins can remove coach assignments' }, { status: 403 })
   }
 
   const { id } = (await req.json().catch(() => ({}))) as { id?: string }

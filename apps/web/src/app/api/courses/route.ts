@@ -45,7 +45,7 @@ export async function GET() {
       },
     }),
     prisma.courseEnrollment.findMany({
-      where: { userId: session.user.id },
+      where: { userId: session.user.id, status: { in: ['ACTIVE', 'COMPLETED'] } },
       select: { courseId: true },
     }),
     prisma.lessonProgress.findMany({

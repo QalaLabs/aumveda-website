@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { prisma } from '@aumveda/db'
 import { z } from 'zod'
 import { dispatchServerEvent, generateEventId } from '@/lib/tracking/gtm-server'
+import { saveLeadWithTracking } from '@/lib/leads/save-lead'
 
 const schema = z.object({
   name: z.string().min(1).max(100),
@@ -68,86 +68,42 @@ export async function POST(req: NextRequest) {
   const cleanEmail = email.toLowerCase().trim()
 
   try {
-    await prisma.event.create({
-      data: {
-        eventId: leadEventId,
-        anonymousId: anonId,
-        pagePath: sourceUrl ?? null,
-        eventName: 'lead_magnet',
-        payload: {
-          name,
-          email: cleanEmail,
-          phone: phone ?? '',
-          goal: goal ?? '',
-          concerns: concerns ?? [],
-          message: message ?? '',
-          tool: tool ?? 'unknown',
-          result: result ?? '',
-          source: source ?? 'tool_page',
-          ...(metadata ? { metadata: JSON.parse(JSON.stringify(metadata)) } : {}),
-        },
-        source: 'server',
-        ipAddress: clientIp,
-        userAgent,
-      },
-    })
-    await prisma.lead.upsert({
-      where: { externalId: leadEventId },
-      create: {
-        externalId: leadEventId,
-        leadType: source === 'contact' ? 'contact' : 'lead_magnet',
-        status: 'submitted',
+    await saveLeadWithTracking({
+      externalId: leadEventId,
+      leadType: source === 'contact' ? 'contact' : 'lead_magnet',
+      name,
+      email: cleanEmail,
+      phone: phone ?? null,
+      goal: goal ?? null,
+      concerns: concerns ?? [],
+      message: message ?? null,
+      tool: tool ?? 'unknown',
+      result: result ?? null,
+      source: source ?? 'tool_page',
+      pagePath: sourceUrl ?? null,
+      attr,
+      fbp: fbp ?? null,
+      fbc: fbc ?? null,
+      anonymousId: anonId,
+      clientIp,
+      userAgent,
+      formData: body,
+      metadata: metadata ?? undefined,
+      draftId,
+      eventName: 'lead_magnet',
+      eventPayload: {
         name,
         email: cleanEmail,
-        phone: phone ?? null,
-        goal: goal ?? null,
+        phone: phone ?? '',
+        goal: goal ?? '',
         concerns: concerns ?? [],
-        message: message ?? null,
+        message: message ?? '',
         tool: tool ?? 'unknown',
-        result: result ?? null,
+        result: result ?? '',
         source: source ?? 'tool_page',
-        pagePath: sourceUrl ?? null,
-        landingPath: sourceUrl ?? null,
-        utmSource: attr.utmSource,
-        utmMedium: attr.utmMedium,
-        utmCampaign: attr.utmCampaign,
-        utmTerm: attr.utmTerm,
-        utmContent: attr.utmContent,
-        utmId: attr.utmId,
-        fbclid: attr.fbclid,
-        gclid: attr.gclid,
-        ttclid: attr.ttclid,
-        msclkid: attr.msclkid,
-        fbp: fbp ?? attr.fbp,
-        fbc: fbc ?? attr.fbc,
-        gaClientId: attr.gaClientId,
-        referrer: attr.referrer,
-        trafficChannel: attr.trafficChannel,
-        anonymousId: anonId,
-        ipAddress: clientIp,
-        userAgent,
-        formData: JSON.parse(JSON.stringify(body)),
-        metadata: metadata ? JSON.parse(JSON.stringify(metadata)) : undefined,
-      },
-      update: {
-        status: 'submitted',
-        name,
-        email: cleanEmail,
-        phone: phone ?? null,
-        goal: goal ?? null,
-        message: message ?? null,
+        ...(metadata ? { metadata: JSON.parse(JSON.stringify(metadata)) } : {}),
       },
     })
-    if (draftId) {
-      await Promise.all([
-        prisma.event.deleteMany({
-          where: { eventId: draftId, eventName: 'lead_draft' },
-        }),
-        prisma.lead.deleteMany({
-          where: { externalId: draftId, status: 'partial' },
-        }),
-      ])
-    }
   } catch (err) {
     console.error('[leads] DB write error:', err)
     return NextResponse.json({ error: 'Failed to save enquiry' }, { status: 500 })

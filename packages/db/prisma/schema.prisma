@@ -95,7 +95,7 @@ model Session {
   sessionToken String   @unique
   userId       String
   expires      DateTime
-  userAgent    String?
+  userAgent    String?  @db.Text
   ipAddress    String?
   createdAt    DateTime @default(now())
   user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -640,7 +640,7 @@ model Consent {
   value     Boolean
   version   String   @default("v1")
   ipAddress String?
-  userAgent String?
+  userAgent String?  @db.Text
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -662,7 +662,7 @@ model Event {
   source      String   @default("server") // "client" | "server" | "web" | "mobile"
   forwarded   Boolean  @default(false)    // true once dispatched to GTM Server
   ipAddress   String?
-  userAgent   String?
+  userAgent   String?  @db.Text
   createdAt   DateTime @default(now())
 
   @@index([eventName, createdAt])

@@ -1,3 +1,6 @@
+import { PRACTICE_ARTICLES } from '@/lib/content/articles'
+import type { Faq } from '@/lib/content/types'
+
 export interface BlogPost {
   slug: string
   type: 'blog' | 'news' | 'story'
@@ -10,9 +13,15 @@ export interface BlogPost {
   author: string
   authorRole: string
   body: string // HTML-safe markdown-ish text with <p>, <h2>, <strong> tags
+  metaTitle?: string
+  metaDescription?: string
+  answer?: string
+  relatedPath?: string
+  faqs?: Faq[]
 }
 
 export const BLOG_POSTS: BlogPost[] = [
+  ...PRACTICE_ARTICLES,
   {
     slug: 'neuroscience-behind-manifestation',
     type: 'blog',

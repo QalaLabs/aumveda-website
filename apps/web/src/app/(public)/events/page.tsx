@@ -145,9 +145,9 @@ const Events = () => {
         <section className="relative h-[90vh] flex items-center justify-center overflow-hidden rounded-b-[80px] mx-4">
           <div className="absolute inset-0 animate-slow-zoom">
             <img
-              src="/marketing/hero.jpg"
-              alt="Cinematic Nature"
-              className="w-full h-full object-cover grayscale opacity-40"
+              src="/images/sessions/floating-sound-bath-1.jpg"
+              alt="Floating sound bath gathering under evening lights"
+              className="w-full h-full object-cover opacity-50"
             />
           </div>
           <div className="absolute inset-0 bg-gradient-to-b from-slate-900 via-slate-900/40 to-white" />

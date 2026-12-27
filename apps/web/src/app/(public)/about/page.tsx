@@ -13,8 +13,8 @@ export const metadata: Metadata = {
     "Mother–daughter Neuro-Vedic healing. Archana Jain & Sejal Jain — Delhi sanctuary. Rooted in Vedic lineage, nervous-system practice, and hand-curated Jaipur energized crystals.",
 };
 
-const FOUNDERS = "/marketing/founders.jpg";
-const RITUAL = "/marketing/ritual.jpg";
+const FOUNDERS = "/images/sessions/sound-healing-rainstick.jpg";
+const RITUAL = "/images/sessions/candlelit-somatic-release.jpg";
 
 export default function AboutPage() {
   return (
@@ -182,6 +182,32 @@ export default function AboutPage() {
             We will not sell fear, cosmic panic, or endless upsell. We will ask you to
             begin with trust — and earn it with presence.
           </p>
+        </div>
+      </EditorialSection>
+
+      <EditorialSection id="practice" eyebrow="In Practice" title="Moments from our sessions.">
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {[
+            { src: "/images/sessions/sound-healing-bowls.jpg", alt: "Crystal singing bowls sound healing session", label: "Sound Therapy & Bowls" },
+            { src: "/images/sessions/floating-sound-bath-1.jpg", alt: "Evening floating sound bath in pool", label: "Floating Sound Bath" },
+            { src: "/images/sessions/blindfold-meditation-2.jpg", alt: "Blindfold somatic meditation in wooden hall", label: "Blindfold Inner Journey" },
+            { src: "/images/sessions/lawn-meditation-1.jpg", alt: "Outdoor lawn breathwork and meditation", label: "Outdoor Breathwork" },
+            { src: "/images/sessions/courtyard-blindfold-1.jpg", alt: "Courtyard blindfold mindfulness practice", label: "Courtyard Grounding" },
+            { src: "/images/sessions/beach-celebration.jpg", alt: "Retreat group celebrating on the beach at sunset", label: "Retreat Community" },
+          ].map((item) => (
+            <figure key={item.src} className="group space-y-3">
+              <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl border border-stone">
+                <Image
+                  src={item.src}
+                  alt={item.alt}
+                  fill
+                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                  className="object-cover transition-transform duration-500 group-hover:scale-105"
+                />
+              </div>
+              <figcaption className="text-[11px] uppercase tracking-[0.2em] text-mute">{item.label}</figcaption>
+            </figure>
+          ))}
         </div>
       </EditorialSection>
 

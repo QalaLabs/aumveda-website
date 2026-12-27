@@ -9,28 +9,28 @@ const SAMPLE_COURSES = [
     subtitle: 'Rewire chronic stress patterns, activate the vagal brake, and reclaim somatic safety through Neuro-Vedic protocols.',
     description: 'A transformative 7-day experiential journey combining modern polyvagal neuroscience with ancient Vedic pranayama, somatic tremor release, and marma point recalibration. Guided step-by-step by Archana and Sejal Jain.',
     thumbnailUrl: 'https://images.unsplash.com/photo-1506126613408-eca07ce68773?auto=format&fit=crop&w=1200&q=80',
-    trailerYoutubeId: 'M7lc1UVf-VE',
+    trailerYoutubeId: 'I7hdt7e9_G4',
     instructorName: 'Archana & Sejal Jain',
     level: 'ALL_LEVELS' as const,
     priceINR: 0,
     salePriceINR: null,
     isPaid: false,
     isPublished: true,
-    totalDurationMinutes: 72,
+    totalDurationMinutes: 68,
     certificateEnabled: true,
     modules: [
       {
         title: 'Module 1: Foundations of Neuro-Vedic Regulation',
         description: 'Understand the biological architecture of your nervous system and calibrate your somatic baseline.',
         sortOrder: 1,
-        durationSec: 2260,
+        durationSec: 1807,
         isPreview: true,
         lessons: [
           {
             title: '1. Mapping the Vagus Nerve Through the Vedic Lens',
             description: 'Discover how Cranial Nerve X interfaces with the Sushumna Nadi and why ancient sages emphasized the breath-heart connection.',
-            youtubeVideoId: 'M7lc1UVf-VE',
-            durationSeconds: 720,
+            youtubeVideoId: 'I7hdt7e9_G4',
+            durationSeconds: 436,
             sortOrder: 1,
             isFreePreview: true,
             reflectionPrompt: 'Where in your physical body (jaw, throat, belly, shoulders) do you habitually hold unexpressed fight-or-flight tension?',
@@ -38,8 +38,8 @@ const SAMPLE_COURSES = [
           {
             title: '2. Pranayama Protocols for Sympathetic Downregulation',
             description: 'Learn the exact 4-7-8 ratio and Chandra Bhedana (Left Nostril Breathing) to rapidly switch off cortisol surges.',
-            youtubeVideoId: 'M7lc1UVf-VE',
-            durationSeconds: 890,
+            youtubeVideoId: 'LiUnFJ8P4gM',
+            durationSeconds: 633,
             sortOrder: 2,
             isFreePreview: false,
             reflectionPrompt: 'How did your heart rate, breath depth, and internal chatter shift after completing the 5-minute lunar pranayama?',
@@ -47,8 +47,8 @@ const SAMPLE_COURSES = [
           {
             title: '3. Somatic Shaking & Cellular Discharge',
             description: 'Unlock the natural mammalian tremoring reflex to discharge trapped adrenaline from the psoas muscles.',
-            youtubeVideoId: 'M7lc1UVf-VE',
-            durationSeconds: 650,
+            youtubeVideoId: 'dMmEdsuPRiU',
+            durationSeconds: 738,
             sortOrder: 3,
             isFreePreview: false,
             reflectionPrompt: 'What emotions or sensations surfaced when giving your body full permission to shake and unwind without judgment?',
@@ -103,14 +103,14 @@ const SAMPLE_COURSES = [
         title: 'Module 2: Polyvagal Restructuring & Safe Social Engagement',
         description: 'Transition out of functional freeze and establish profound somatic trust in your relationships.',
         sortOrder: 2,
-        durationSec: 2060,
+        durationSec: 2815,
         isPreview: false,
         lessons: [
           {
             title: '4. Thawing the Dorsal Vagal Freeze Response',
             description: 'Gentle micro-movements and orienting exercises to gently thaw dissociation and emotional numbness.',
-            youtubeVideoId: 'M7lc1UVf-VE',
-            durationSeconds: 940,
+            youtubeVideoId: 'eFV0FfMc_uo',
+            durationSeconds: 341,
             sortOrder: 1,
             isFreePreview: false,
             reflectionPrompt: 'What tiny, tangible signal tells you that you have slipped from safety into emotional shutdown or withdrawal?',
@@ -118,8 +118,8 @@ const SAMPLE_COURSES = [
           {
             title: '5. The Sacred Energetic Boundary Ritual',
             description: 'Establish impenetrable energetic containment using aura sealing mantras and somatic posture alignment.',
-            youtubeVideoId: 'M7lc1UVf-VE',
-            durationSeconds: 780,
+            youtubeVideoId: 'hr4pv5ke9SU',
+            durationSeconds: 859,
             sortOrder: 2,
             isFreePreview: false,
             reflectionPrompt: 'Where in your daily life do you need to replace people-pleasing over-giving with a clean, loving boundary?',
@@ -127,8 +127,8 @@ const SAMPLE_COURSES = [
           {
             title: '6. Integration & Living in Ventral Vagal Presence',
             description: 'Daily neuro-vedic maintenance plan to sustain baseline resilience throughout high-demand seasons.',
-            youtubeVideoId: 'M7lc1UVf-VE',
-            durationSeconds: 340,
+            youtubeVideoId: 'fDMmukWEUiY',
+            durationSeconds: 1615,
             sortOrder: 3,
             isFreePreview: false,
             reflectionPrompt: 'Write three non-negotiable daily anchors that return you directly home to your calmest, most centered self.',
@@ -175,28 +175,28 @@ const SAMPLE_COURSES = [
     subtitle: 'Clear karmic imprints, restore energetic velocity, and balance your subtle body with Bija vibrations and crystal therapies.',
     description: 'An immersive deep dive into the seven energetic chakras according to the classical Shat-Chakra-Nirupana and modern somatic psychology. Master diagnostic awareness, sound frequencies, and crystal pairings.',
     thumbnailUrl: 'https://images.unsplash.com/photo-1545205597-3d9d02c29597?auto=format&fit=crop&w=1200&q=80',
-    trailerYoutubeId: 'M7lc1UVf-VE',
+    trailerYoutubeId: 'EDZfgRqZRv8',
     instructorName: 'Archana Jain',
     level: 'BEGINNER' as const,
     priceINR: 1499,
     salePriceINR: 999,
     isPaid: true,
     isPublished: true,
-    totalDurationMinutes: 95,
+    totalDurationMinutes: 71,
     certificateEnabled: true,
     modules: [
       {
         title: 'Module 1: The Lower Triangle (Root, Sacral, Solar Plexus)',
         description: 'Grounding survival instinct, liberating sensual creativity, and building authentic willpower.',
         sortOrder: 1,
-        durationSec: 2800,
+        durationSec: 1728,
         isPreview: true,
         lessons: [
           {
             title: '1. Muladhara: Establishing Earth Safety & Financial Grounding',
             description: 'Awaken the red lotus at the base of the spine. Dissolve scarcity fears with LAM seed resonance.',
-            youtubeVideoId: 'M7lc1UVf-VE',
-            durationSeconds: 920,
+            youtubeVideoId: 'EDZfgRqZRv8',
+            durationSeconds: 176,
             sortOrder: 1,
             isFreePreview: true,
             reflectionPrompt: 'When you contemplate money and shelter, does your body feel rooted like an ancient banyan tree or adrift in wind?',
@@ -204,8 +204,8 @@ const SAMPLE_COURSES = [
           {
             title: '2. Svadhisthana: Fluidity, Sensuality & Creative Release',
             description: 'Unblock emotional rigidity with water element meditation and VAM vibration.',
-            youtubeVideoId: 'M7lc1UVf-VE',
-            durationSeconds: 960,
+            youtubeVideoId: 'NmAHY_tg9Es',
+            durationSeconds: 1302,
             sortOrder: 2,
             isFreePreview: false,
             reflectionPrompt: 'What creative impulse or joyful desire have you withheld from yourself because it felt "unproductive"?',
@@ -213,8 +213,8 @@ const SAMPLE_COURSES = [
           {
             title: '3. Manipura: Igniting Solar Power Without Burnout',
             description: 'Balance the digestive fire (Agni) and cultivate unshakable self-confidence.',
-            youtubeVideoId: 'M7lc1UVf-VE',
-            durationSeconds: 920,
+            youtubeVideoId: 'pAclBdj20ZU',
+            durationSeconds: 250,
             sortOrder: 3,
             isFreePreview: false,
             reflectionPrompt: 'Where do you surrender your personal authority to avoid external confrontation?',
@@ -247,14 +247,14 @@ const SAMPLE_COURSES = [
         title: 'Module 2: The Higher Triangle & Anahata Bridge',
         description: 'Awakening the heart center, clear truthful expression, third-eye intuition, and crown oneness.',
         sortOrder: 2,
-        durationSec: 2900,
+        durationSec: 2550,
         isPreview: false,
         lessons: [
           {
             title: '4. Anahata: Unconditional Self-Compassion & Heart Healing',
             description: 'Dissolve grief and heartbreak through the green ray and YAM frequency.',
-            youtubeVideoId: 'M7lc1UVf-VE',
-            durationSeconds: 980,
+            youtubeVideoId: 'fuC9aB6wmpE',
+            durationSeconds: 1917,
             sortOrder: 1,
             isFreePreview: false,
             reflectionPrompt: 'Who do you need to forgive — including yourself — so your heart can breathe without armor?',
@@ -262,8 +262,8 @@ const SAMPLE_COURSES = [
           {
             title: '5. Vishuddha to Sahasrara: Cosmic Expression & Divine Will',
             description: 'Align your voice with universal truth and open the crown gateway.',
-            youtubeVideoId: 'M7lc1UVf-VE',
-            durationSeconds: 950,
+            youtubeVideoId: 'LiUnFJ8P4gM',
+            durationSeconds: 633,
             sortOrder: 2,
             isFreePreview: false,
             reflectionPrompt: 'What truth has been burning inside you that is now ready to be spoken into existence?',
@@ -293,28 +293,28 @@ const SAMPLE_COURSES = [
     subtitle: 'Decode your soul karma, karmic debts, planetary Dashas, and life purpose through ancient Parashari Jyotish.',
     description: 'Learn to read the sacred geometry of the South and North Indian Kundli chart. Decipher the 12 Bhavas (houses), the 9 Grahas (planets), and understand how current transits trigger life transitions.',
     thumbnailUrl: 'https://images.unsplash.com/photo-1532968961962-8a0cb3a2d4f5?auto=format&fit=crop&w=1200&q=80',
-    trailerYoutubeId: 'M7lc1UVf-VE',
+    trailerYoutubeId: 'lAWaKExK5qY',
     instructorName: 'Sejal Jain',
     level: 'INTERMEDIATE' as const,
     priceINR: 2499,
     salePriceINR: 1499,
     isPaid: true,
     isPublished: true,
-    totalDurationMinutes: 110,
+    totalDurationMinutes: 61,
     certificateEnabled: true,
     modules: [
       {
         title: 'Module 1: The 12 Bhavas (Houses) & Planetary Dignities',
         description: 'Understanding the 12 domains of life from the Lagna (Ascendant) to Moksha.',
         sortOrder: 1,
-        durationSec: 3300,
+        durationSec: 3677,
         isPreview: true,
         lessons: [
           {
             title: '1. The Ascendant (Lagna): Soul Blueprint & Physical Body',
             description: 'Why the Lagna and Lagnesha set the entire karmic trajectory of a human incarnation.',
-            youtubeVideoId: 'M7lc1UVf-VE',
-            durationSeconds: 1100,
+            youtubeVideoId: 'lAWaKExK5qY',
+            durationSeconds: 1752,
             sortOrder: 1,
             isFreePreview: true,
             reflectionPrompt: 'When examining your rising sign traits, what qualities feel most instinctual and effortless to you?',
@@ -322,8 +322,8 @@ const SAMPLE_COURSES = [
           {
             title: '2. The Kendra & Trikona Houses: Auspicious Karmic Pillars',
             description: 'How Houses 1, 4, 7, 10 (Vishnu Sthanas) and 1, 5, 9 (Lakshmi Sthanas) form the pillars of life success.',
-            youtubeVideoId: 'M7lc1UVf-VE',
-            durationSeconds: 1100,
+            youtubeVideoId: 'rKezhS7xoxo',
+            durationSeconds: 1925,
             sortOrder: 2,
             isFreePreview: false,
             reflectionPrompt: 'Which domain of life (home, career, partnerships, devotion) calls for the deepest devotion right now?',
@@ -420,6 +420,16 @@ export async function seedLmsCourses() {
             isPreview: m.isPreview,
           },
         })
+      } else {
+        moduleRow = await prisma.courseModule.update({
+          where: { id: moduleRow.id },
+          data: {
+            description: m.description,
+            sortOrder: m.sortOrder,
+            durationSec: m.durationSec,
+            isPreview: m.isPreview,
+          },
+        })
       }
 
       for (const l of m.lessons) {
@@ -432,6 +442,18 @@ export async function seedLmsCourses() {
             data: {
               moduleId: moduleRow.id,
               title: l.title,
+              description: l.description,
+              youtubeVideoId: l.youtubeVideoId,
+              durationSeconds: l.durationSeconds,
+              sortOrder: l.sortOrder,
+              isFreePreview: l.isFreePreview,
+              reflectionPrompt: l.reflectionPrompt,
+            },
+          })
+        } else {
+          await prisma.courseLesson.update({
+            where: { id: existingLesson.id },
+            data: {
               description: l.description,
               youtubeVideoId: l.youtubeVideoId,
               durationSeconds: l.durationSeconds,

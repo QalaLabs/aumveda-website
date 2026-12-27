@@ -107,11 +107,21 @@ async function proxyToGateway(
 
     const setCookies = upstreamResponse.headers.getSetCookie?.() ?? []
     for (const cookie of setCookies) {
-      responseHeaders.append('set-cookie', cookie)
+      const nameEnd = cookie.indexOf('=')
+      if (nameEnd > 0) {
+        const cookieName = cookie.slice(0, nameEnd).trim()
+        if (ALLOWED_ANALYTICS_COOKIE_NAME.test(cookieName)) {
+          responseHeaders.append('set-cookie', cookie)
+        }
+      }
     }
 
+    const isNullBodyStatus =
+      upstreamResponse.status === 204 || upstreamResponse.status === 304
     const body =
-      method === 'HEAD' ? null : await upstreamResponse.arrayBuffer()
+      method === 'HEAD' || isNullBodyStatus
+        ? null
+        : await upstreamResponse.arrayBuffer()
 
     return new NextResponse(body, {
       status: upstreamResponse.status,

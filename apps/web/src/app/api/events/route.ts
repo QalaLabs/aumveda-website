@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { getApiSession } from '@/lib/session'
+import { getApiSession, getApiPractitionerSession } from '@/lib/session'
+import { canCoachAccessClient } from '@/lib/practitioner-auth'
 import { Prisma, prisma } from '@aumveda/db'
 
 export const dynamic = 'force-dynamic'
@@ -95,11 +96,14 @@ export async function GET(req: NextRequest) {
 
   const { searchParams } = new URL(req.url)
   const requestedUserId = searchParams.get('userId')
-  const callerRole = (session.user as { role?: string }).role
-  const targetUserId =
-    requestedUserId && (callerRole === 'practitioner' || callerRole === 'admin')
-      ? requestedUserId
-      : session.user.id
+  let targetUserId = session.user.id
+  if (requestedUserId && requestedUserId !== session.user.id) {
+    const practSession = await getApiPractitionerSession()
+    if (!practSession || !(await canCoachAccessClient(practSession, requestedUserId))) {
+      return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
+    }
+    targetUserId = requestedUserId
+  }
 
   const limit = Math.min(
     Math.max(parseInt(searchParams.get('limit') || '15', 10) || 15, 1),

@@ -8,6 +8,7 @@ import bcrypt from 'bcryptjs'
 import { headers } from 'next/headers'
 import crypto from 'crypto'
 import type { UserRole } from '@aumveda/types'
+import { isApprovedCoach } from '@/lib/coach-auth'
 
 export const authOptions: NextAuthOptions = {
   adapter: PrismaAdapter(prisma),
@@ -30,7 +31,6 @@ export const authOptions: NextAuthOptions = {
     GoogleProvider({
       clientId: process.env.GOOGLE_CLIENT_ID || '',
       clientSecret: process.env.GOOGLE_CLIENT_SECRET || '',
-      allowDangerousEmailAccountLinking: true,
     }),
 
     EmailProvider({
@@ -54,6 +54,7 @@ export const authOptions: NextAuthOptions = {
         password: { label: 'Password', type: 'password' },
         otpCode: { label: 'OTP Code', type: 'text' },
         action: { label: 'Action', type: 'text' }, // 'password' or 'otp'
+        portal: { label: 'Portal', type: 'text' }, // 'client' or 'coach'
       },
 
       async authorize(credentials) {
@@ -84,44 +85,19 @@ export const authOptions: NextAuthOptions = {
                   otpExpires: true,
                   otpAttempts: true,
                   otpLockedUntil: true,
+                  practitionerProfile: { select: { isActive: true } },
                 },
               })
             } catch (dbErr) {
               console.warn('Prisma DB query failed during OTP check, falling back:', dbErr)
             }
 
-            // Only allow demo fallback when DEV_BYPASS is explicitly enabled in non-production
-            // and no real database user exists for that email.
-            if (!user && process.env.NODE_ENV !== 'production' && process.env.DEV_BYPASS === 'true') {
-              if (email.includes('coach') || email.includes('practitioner')) {
-                return {
-                  id: user?.id || 'dev-coach-id',
-                  email,
-                  name: user?.name || 'Dr. Kabir Veda (Coach)',
-                  image: null,
-                  role: 'practitioner' as UserRole,
-                }
-              } else if (email.includes('admin')) {
-                return {
-                  id: user?.id || 'dev-admin-id',
-                  email,
-                  name: user?.name || 'Aumveda Admin',
-                  image: null,
-                  role: 'admin' as UserRole,
-                }
-              } else {
-                return {
-                  id: user?.id || 'dev-client-id',
-                  email,
-                  name: user?.name || 'Aria Sharma (Client)',
-                  image: null,
-                  role: 'client' as UserRole,
-                }
-              }
-            }
-
             if (!user || !user.otpCode || !user.otpExpires) {
               throw new Error('OTP not requested or invalid')
+            }
+
+            if (credentials.portal === 'coach' && !isApprovedCoach(user)) {
+              throw new Error('coach_not_approved')
             }
 
             if (new Date() > user.otpExpires) {
@@ -202,45 +178,19 @@ export const authOptions: NextAuthOptions = {
                 role: true,
                 passwordHash: true,
                 emailVerified: true,
+                practitionerProfile: { select: { isActive: true } },
               },
             })
           } catch (dbErr) {
             console.warn('Prisma DB query skipped/failed, checking dev mode fallback:', dbErr)
           }
 
-          // Only allow demo fallback when DEV_BYPASS is explicitly enabled in non-production
-          // and no real database user exists for that email.
-          if (!user && process.env.NODE_ENV !== 'production' && process.env.DEV_BYPASS === 'true') {
-            if (email.includes('coach') || email.includes('practitioner')) {
-              return {
-                id: user?.id || 'dev-coach-id',
-                email,
-                name: user?.name || 'Dr. Kabir Veda (Coach)',
-                image: null,
-                role: 'practitioner' as UserRole,
-              }
-            } else if (email.includes('admin')) {
-              return {
-                id: user?.id || 'dev-admin-id',
-                email,
-                name: user?.name || 'Aumveda Admin',
-                image: null,
-                role: 'admin' as UserRole,
-              }
-            } else {
-              // Client Sanctuary member
-              return {
-                id: user?.id || 'dev-client-id',
-                email,
-                name: user?.name || 'Aria Sharma (Client)',
-                image: null,
-                role: 'client' as UserRole,
-              }
-            }
-          }
-
           if (!user) {
             throw new Error('User not found')
+          }
+
+          if (credentials.portal === 'coach' && !isApprovedCoach(user)) {
+            throw new Error('coach_not_approved')
           }
 
           if (!user.passwordHash) {
@@ -343,7 +293,7 @@ export const authOptions: NextAuthOptions = {
 
     async session({ session, token }) {
       if (session.user) {
-        if (token.sessionToken && !token.isDemo && process.env.DEV_BYPASS !== 'true' && process.env.NODE_ENV === 'production') {
+        if (token.sessionToken && !token.isDemo && process.env.NODE_ENV === 'production') {
           // Enforce session database check in production
           try {
             const dbSession = await prisma.session.findUnique({

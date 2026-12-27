@@ -55,6 +55,9 @@ export async function GET(request: NextRequest) {
           profile: {
             select: { progress: true, streakDays: true, onboardingDone: true },
           },
+          practitionerProfile: {
+            select: { isActive: true, title: true },
+          },
         },
         orderBy: { createdAt: 'desc' },
         skip,

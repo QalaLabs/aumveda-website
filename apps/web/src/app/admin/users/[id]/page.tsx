@@ -23,6 +23,18 @@ interface UserDetail {
     timezone: string; avatarUrl: string | null; bio: string | null
     progress: number; streakDays: number; onboardingDone: boolean
   } | null
+  practitionerProfile?: {
+    id: string
+    slug: string
+    name: string
+    title: string
+    bio: string
+    specialties: string[] | null
+    languages: string[] | null
+    experienceYears: number
+    isActive: boolean
+    createdAt: string
+  } | null
   _count: { orders: number; bookings: number }
 }
 
@@ -32,6 +44,7 @@ export default function AdminUserDetailPage() {
   const [user, setUser] = useState<UserDetail | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [updatingCoach, setUpdatingCoach] = useState(false)
 
   const load = useCallback(async () => {
     const id = params?.id
@@ -51,6 +64,24 @@ export default function AdminUserDetailPage() {
   }, [params?.id])
 
   useEffect(() => { load() }, [load])
+
+  async function handleCoachApproval(coachApproved: boolean) {
+    if (!user) return
+    setUpdatingCoach(true)
+    try {
+      const res = await fetch(`/api/admin/users/${user.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ coachApproved }),
+      })
+      if (!res.ok) throw new Error('Failed to update coach status')
+      await load()
+    } catch (err: any) {
+      setError(err.message ?? 'Failed to update coach status')
+    } finally {
+      setUpdatingCoach(false)
+    }
+  }
 
   if (loading) {
     return (
@@ -119,6 +150,71 @@ export default function AdminUserDetailPage() {
             </Card>
           )}
         </div>
+
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between">
+            <div>
+              <CardTitle className="text-lg">Coach / Practitioner Access</CardTitle>
+              <p className="text-xs text-slate-500 mt-0.5">
+                Only approved emails can sign in to the Coach Workspace.
+              </p>
+            </div>
+            <Badge
+              variant="outline"
+              className={
+                user.role === 'practitioner' && (user.practitionerProfile ? user.practitionerProfile.isActive : true)
+                  ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                  : user.practitionerProfile
+                  ? 'bg-amber-50 text-amber-700 border-amber-200'
+                  : 'bg-slate-50 text-slate-600 border-slate-200'
+              }
+            >
+              {user.role === 'practitioner' && (user.practitionerProfile ? user.practitionerProfile.isActive : true)
+                ? 'Approved Coach'
+                : user.practitionerProfile
+                ? 'Pending Approval'
+                : 'Not a Coach'}
+            </Badge>
+          </CardHeader>
+          <CardContent className="space-y-4 text-sm">
+            {user.practitionerProfile && (
+              <div className="space-y-2 border-b border-slate-100 pb-4">
+                <div className="flex justify-between"><span className="text-slate-400">Title</span><span className="font-medium text-slate-900">{user.practitionerProfile.title}</span></div>
+                <div className="flex justify-between"><span className="text-slate-400">Experience</span><span className="text-slate-700">{user.practitionerProfile.experienceYears} years</span></div>
+                {Array.isArray(user.practitionerProfile.specialties) && (
+                  <div className="flex justify-between gap-4"><span className="text-slate-400">Specialties</span><span className="text-right text-slate-700">{user.practitionerProfile.specialties.join(', ')}</span></div>
+                )}
+                {Array.isArray(user.practitionerProfile.languages) && (
+                  <div className="flex justify-between gap-4"><span className="text-slate-400">Languages</span><span className="text-right text-slate-700">{user.practitionerProfile.languages.join(', ')}</span></div>
+                )}
+                <div>
+                  <span className="text-slate-400 block mb-1">Bio</span>
+                  <p className="text-slate-700 leading-relaxed">{user.practitionerProfile.bio}</p>
+                </div>
+              </div>
+            )}
+            <div className="flex gap-3">
+              {user.role === 'practitioner' && (user.practitionerProfile ? user.practitionerProfile.isActive : true) ? (
+                <Button
+                  variant="destructive"
+                  size="sm"
+                  disabled={updatingCoach}
+                  onClick={() => handleCoachApproval(false)}
+                >
+                  {updatingCoach ? 'Updating…' : 'Revoke Coach Access'}
+                </Button>
+              ) : (
+                <Button
+                  size="sm"
+                  disabled={updatingCoach}
+                  onClick={() => handleCoachApproval(true)}
+                >
+                  {updatingCoach ? 'Approving…' : 'Approve as Coach'}
+                </Button>
+              )}
+            </div>
+          </CardContent>
+        </Card>
       </div>
     </div>
   )

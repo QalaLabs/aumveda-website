@@ -82,7 +82,7 @@ export function FloatingNav() {
           <Link href="#services" className="transition-colors hover:text-[hsl(var(--av-gold-soft))]">
             Services
           </Link>
-          <Link href="/retreat/mussoorie/26-jan" className="transition-colors hover:text-[hsl(var(--av-gold-soft))]">
+          <Link href="/retreats" className="transition-colors hover:text-[hsl(var(--av-gold-soft))]">
             Retreats
           </Link>
           <Link href="/tools" className="transition-colors hover:text-[hsl(var(--av-gold-soft))]">
