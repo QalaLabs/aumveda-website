@@ -48,19 +48,46 @@ function ensureSymlink(target, linkPath) {
   }
 }
 
-function dedupeStandalonePackage(standalonePnpmDir, standaloneWebNodeModules, pkgPrefix, pkgName) {
-  const webPkgPath = path.join(standaloneWebNodeModules, pkgName)
-  if (!fs.existsSync(standalonePnpmDir) || !fs.existsSync(webPkgPath)) return
-  const pnpmPkgDir = fs.readdirSync(standalonePnpmDir).find((d) => d.startsWith(pkgPrefix))
-  if (!pnpmPkgDir) return
-  const pnpmPkgPath = path.join(standalonePnpmDir, pnpmPkgDir, 'node_modules', pkgName)
-  if (!fs.existsSync(pnpmPkgPath)) return
+function replaceWithSymlinkIfDuplicate(duplicatePath, canonicalPath, label) {
+  if (!fs.existsSync(duplicatePath)) return
   try {
-    if (fs.realpathSync(webPkgPath) === fs.realpathSync(pnpmPkgPath)) return
-    fs.rmSync(webPkgPath, { recursive: true, force: true })
-    fs.symlinkSync(pnpmPkgPath, webPkgPath, 'dir')
+    if (fs.realpathSync(duplicatePath) === fs.realpathSync(canonicalPath)) return
+    fs.rmSync(duplicatePath, { recursive: true, force: true })
+    fs.symlinkSync(canonicalPath, duplicatePath, 'dir')
   } catch (err) {
-    console.warn(`Warning: failed to deduplicate standalone ${pkgName}:`, err.message)
+    console.warn(`Warning: failed to deduplicate standalone ${label}:`, err.message)
+  }
+}
+
+function dedupeStandalonePackage(standaloneRoot, standalonePnpmDir, standaloneWebNodeModules, pkgPrefix, pkgName) {
+  if (!fs.existsSync(standalonePnpmDir)) return
+  const pnpmEntries = fs.readdirSync(standalonePnpmDir)
+  const pnpmPkgDir = pnpmEntries.find((d) => d.startsWith(pkgPrefix))
+  if (!pnpmPkgDir) return
+  const canonicalPkgPath = path.join(standalonePnpmDir, pnpmPkgDir, 'node_modules', pkgName)
+  if (!fs.existsSync(canonicalPkgPath)) return
+
+  replaceWithSymlinkIfDuplicate(
+    path.join(standaloneRoot, 'node_modules', pkgName),
+    canonicalPkgPath,
+    `root ${pkgName}`
+  )
+  replaceWithSymlinkIfDuplicate(
+    path.join(standaloneWebNodeModules, pkgName),
+    canonicalPkgPath,
+    `web ${pkgName}`
+  )
+
+  // Also deduplicate peer-dependency copies inside .pnpm/*/node_modules/<pkgName>
+  // (e.g. next-auth's peer copy of next/react/react-dom) when Hostinger hbuilds
+  // dereferences symlinks into separate physical directories.
+  for (const entry of pnpmEntries) {
+    if (entry === pnpmPkgDir) continue
+    replaceWithSymlinkIfDuplicate(
+      path.join(standalonePnpmDir, entry, 'node_modules', pkgName),
+      canonicalPkgPath,
+      `${entry}/${pkgName}`
+    )
   }
 }
 
@@ -72,9 +99,9 @@ if (!dev && fs.existsSync(standaloneServer)) {
   const standaloneWebNodeModules = path.join(standaloneDir, 'node_modules')
   // Hostinger hbuilds dereferences pnpm symlinks into duplicate directories, which
   // splits Next.js's AsyncLocalStorage (headers()/cookies() outside request scope).
-  dedupeStandalonePackage(standalonePnpmDir, standaloneWebNodeModules, 'next@', 'next')
-  dedupeStandalonePackage(standalonePnpmDir, standaloneWebNodeModules, 'react@', 'react')
-  dedupeStandalonePackage(standalonePnpmDir, standaloneWebNodeModules, 'react-dom@', 'react-dom')
+  dedupeStandalonePackage(standaloneRoot, standalonePnpmDir, standaloneWebNodeModules, 'next@', 'next')
+  dedupeStandalonePackage(standaloneRoot, standalonePnpmDir, standaloneWebNodeModules, 'react@', 'react')
+  dedupeStandalonePackage(standaloneRoot, standalonePnpmDir, standaloneWebNodeModules, 'react-dom@', 'react-dom')
   const pnpmDir = path.join(__dirname, '../../node_modules/.pnpm')
   if (fs.existsSync(pnpmDir) && !fs.existsSync(path.join(standaloneDir, '.prisma'))) {
     const prismaPkg = fs.readdirSync(pnpmDir).find((d) => d.startsWith('@prisma+client'))
