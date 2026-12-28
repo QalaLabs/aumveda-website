@@ -684,3 +684,131 @@
   letter-spacing: 0;
   margin-top: 0.12em;
 }
+
+.retreat-v2 .offer.px {
+  padding: 0;
+  overflow: hidden;
+  text-align: left;
+  border-width: 3px;
+}
+
+.retreat-v2 .px .px-head {
+  background: #10201C;
+  color: #FFF8E8;
+  padding: 26px 22px 22px;
+  text-align: center;
+}
+
+.retreat-v2 .px .px-head .invite {
+  margin: 0 0 14px;
+  color: #FFC14D;
+  font-size: 13px;
+}
+
+.retreat-v2 .px .px-price {
+  padding: 26px 22px 24px;
+  text-align: center;
+  border-bottom: 2px dashed #E3C583;
+}
+
+.retreat-v2 .px .px-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+}
+
+.retreat-v2 .px .px-row .off-badge {
+  font-size: 15px;
+}
+
+.retreat-v2 .px .px-body {
+  padding: 24px 22px 26px;
+}
+
+.retreat-v2 .px ul {
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+}
+
+.retreat-v2 .px li {
+  position: relative;
+  padding: 12px 0 12px 36px;
+  border-bottom: 1px solid #EBDDBB;
+  line-height: 1.4;
+}
+
+.retreat-v2 .px li::before {
+  content: '\2713';
+  position: absolute;
+  left: 0;
+  top: 11px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #B8285F;
+  color: #fff;
+  font: 800 14px/24px sans-serif;
+  text-align: center;
+}
+
+.retreat-v2 .px .px-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.retreat-v2 .px .px-facts span {
+  background: #F7E8C4;
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.retreat-v2 .px .px-btns {
+  display: grid;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.retreat-v2 .fit {
+  list-style: none;
+  margin: 28px 0 0;
+  padding: 0;
+}
+
+.retreat-v2 .fit li {
+  position: relative;
+  padding: 16px 0 16px 34px;
+  border-top: 1px solid #B9C9BF;
+  font-size: 19px;
+  line-height: 1.45;
+}
+
+.retreat-v2 .fit li:last-child {
+  border-bottom: 1px solid #B9C9BF;
+}
+
+.retreat-v2 .fit li::before {
+  content: '';
+  position: absolute;
+  left: 4px;
+  top: 25px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #B8285F;
+}
+
+.retreat-v2 .fit.onpine li,
+.retreat-v2 .fit.onpine li:last-child {
+  border-color: #2C5246;
+}
+
+.retreat-v2 .fit.onpine li::before {
+  background: #FFC14D;
+}

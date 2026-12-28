@@ -57,43 +57,55 @@ export function RetreatPricingAndAskSection({
         </picture>
         <div className="shade" style={{ background: 'rgba(7,17,14,.6)' }} />
         <div className="wrap" style={{ maxWidth: '720px' }}>
-          <div className="offer">
-            <p className="invite">Invite-only retreat</p>
-            <br />
-            <span className="off-badge big" style={{ lineHeight: 1.15 }}>
-              <span style={{ fontSize: '0.55em' }}>EARLY BIRD</span>
-              <br />
-              10% OFF
-            </span>
-            <p style={{ fontSize: '20px', marginTop: '16px' }}>Four days, three nights, per person</p>
-            <p style={{ fontSize: '30px', marginTop: '8px' }}>
-              <s className="was">₹41,999</s>
-            </p>
-            <p className="d" style={{ fontSize: 'clamp(76px, 22vw, 160px)', lineHeight: 1.2, color: '#B8285F' }}>
-              ₹37,799
-            </p>
-            <p style={{ fontSize: '22px', fontWeight: 800, marginTop: '8px' }}>Early bird discount: you save ₹4,200</p>
-            <p style={{ marginTop: '12px' }}>Your stay, all meals, the whole programme and the 21-day practice.</p>
-            <p style={{ marginTop: '20px', fontWeight: 800, fontSize: '20px' }}>
-              Places are by invitation. To know the venue and get the early bird discount, WhatsApp us or request an invite.
-            </p>
-            <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '12px', marginTop: '14px' }}>
-              <a className="btn go" href="#ask">
-                Request an invite
-              </a>
-              <a
-                className="btn"
-                href={priceWaHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                style={{ background: '#10201C', color: '#FFFFFF' }}
-              >
-                WhatsApp us
-              </a>
+          <div className="offer px">
+            <div className="px-head">
+              <p className="invite">Invite-only retreat</p>
+              <h2 className="d" style={{ fontSize: 'clamp(30px, 7.5vw, 46px)', lineHeight: 1.1 }}>
+                Your Four-Day Experience
+              </h2>
             </div>
-            <p style={{ marginTop: '16px', fontSize: '15px' }}>
-              Rooms are twin sharing. Travel isn&apos;t included, so you come directly to the venue.
-            </p>
+            <div className="px-price">
+              <div className="px-row">
+                <span className="off-badge">EARLY BIRD PRICE</span>
+                <s className="was" style={{ fontSize: '24px' }}>
+                  ₹43,999
+                </s>
+              </div>
+              <p className="d" style={{ fontSize: 'clamp(68px, 19vw, 136px)', lineHeight: 1.15, color: '#B8285F', marginTop: '8px' }}>
+                ₹41,999
+              </p>
+              <p style={{ fontWeight: 700 }}>per person · you save ₹2,000</p>
+            </div>
+            <div className="px-body">
+              <p style={{ fontWeight: 800, fontSize: '20px' }}>Your retreat experience includes:</p>
+              <ul>
+                <li>3 nights of accommodation (twin sharing).</li>
+                <li>All meals during the retreat.</li>
+                <li>Complete four-day programme and experiences.</li>
+                <li>Guided 21-day post-retreat practice.</li>
+              </ul>
+              <div className="px-facts">
+                <span>Maximum 30 participants.</span>
+                <span>Travel to Mussoorie is not included.</span>
+              </div>
+              <p style={{ marginTop: '22px', fontWeight: 800, fontSize: '19px', textAlign: 'center' }}>
+                Request an invite to know more and receive the venue details.
+              </p>
+              <div className="px-btns">
+                <a className="btn go" href="#ask">
+                  Request an invite
+                </a>
+                <a
+                  className="btn"
+                  href={priceWaHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{ background: '#10201C', color: '#FFFFFF' }}
+                >
+                  WhatsApp us
+                </a>
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -152,8 +164,8 @@ export function RetreatPricingAndAskSection({
             Request your invite
           </h2>
           <p style={{ marginTop: '10px', fontSize: '20px' }}>
-            <s className="was">₹41,999</s> <b>₹37,799</b> per person with the 10% early bird discount. You save ₹4,200.
-            Selected guests get the venue details. Fill this in, then send it to us on WhatsApp.
+            <s className="was">₹43,999</s> <b>₹41,999</b> per person as the early bird price. You save ₹2,000. Selected
+            guests get the venue details. Fill this in, then send it to us on WhatsApp.
           </p>
           <div className="form">
             <div ref={nameBoxRef} className={badFields.name ? 'bad' : undefined}>
@@ -211,7 +223,7 @@ export function RetreatPricingAndAskSection({
 
             <fieldset ref={readyBoxRef} className={badFields.ready ? 'bad' : undefined}>
               <legend>
-                ₹37,799 after the 10% early bird discount, stay and meals included. Ready to book if it feels right?{' '}
+                ₹41,999 early bird price, stay and meals included. Ready to book if it feels right?{' '}
                 <span className="req">*</span>
               </legend>
               <div className="opts">

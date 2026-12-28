@@ -77,7 +77,7 @@ export default function RetreatClient() {
       contentName: 'Zindagi Achhi Hai — Mussoorie Retreat 2027',
       contentType: 'product',
       category: 'retreat',
-      value: 37799,
+      value: 41999,
       currency: 'INR',
     })
 
@@ -184,7 +184,7 @@ export default function RetreatClient() {
       nextBad.ready = true
       if (!firstBadEl) {
         firstBadEl = readyBoxRef.current
-        firstLabel = '₹37,799 after the 10% early bird discount, stay and meals included. Ready to book if it feels right?'
+        firstLabel = '₹41,999 early bird price, stay and meals included. Ready to book if it feels right?'
       }
     }
 
@@ -267,15 +267,15 @@ export default function RetreatClient() {
   }
 
   let waMsg =
-    "Hi! I'd like to request an invite, with the venue details and 10% off, for Zindagi Achhi Hai, Mussoorie, 23 to 26 January."
+    "Hi! I'd like to request an invite, with the venue details and the early bird price, for Zindagi Achhi Hai, Mussoorie, 23 to 26 January."
   if (name.trim()) waMsg += `\nFull name: ${name.trim()}`
   if (who) waMsg += `\nWho is coming?: ${who}`
   if (dates) waMsg += `\nCan you be there 23 to 26 January?: ${dates}`
-  if (ready) waMsg += `\nReady to book at \u20b937,799: ${ready}`
+  if (ready) waMsg += `\nReady to book at \u20b941,999: ${ready}`
   const sendHref = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(waMsg)}`
 
   const priceWaHref = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
-    "Hi! I'd like to claim the 10% off for Zindagi Achhi Hai in Mussoorie, 23 to 26 January (₹37,799 instead of ₹41,999)."
+    "Hi! I'd like to claim the early bird price for Zindagi Achhi Hai in Mussoorie, 23 to 26 January (₹41,999 instead of ₹43,999)."
   )}`
 
   return (
@@ -339,7 +339,8 @@ export default function RetreatClient() {
               Achhi Hai<span lang="hi">ज़िंदगी अच्छी है</span>
             </h1>
             <p style={{ fontSize: 'clamp(20px, 5.4vw, 30px)', lineHeight: 1.3, marginTop: '14px', maxWidth: '22em' }}>
-              Four days in the Mussoorie hills to come back to yourself.
+              Four days away from the ordinary. A little self-discovery, a little adventure, new friendships and a whole
+              lot of living.
             </p>
             <p style={{ marginTop: '8px', color: '#FFC14D', fontWeight: 700 }}>
               23 to 26 January 2027{' '}
@@ -349,9 +350,9 @@ export default function RetreatClient() {
               <b>Invite-only.</b> Venue shared with selected guests.
             </p>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '14px', alignItems: 'center', marginTop: '18px' }}>
-              <span className="off-badge">EARLY BIRD 10% OFF</span>
+              <span className="off-badge">EARLY BIRD PRICE</span>
               <a className="btn go" href="#price">
-                <s className="was">₹41,999</s>&nbsp; ₹37,799
+                <s className="was">₹43,999</s>&nbsp; ₹41,999
               </a>
               <a
                 href="#why"
@@ -405,10 +406,16 @@ export default function RetreatClient() {
             gap: '32px 72px',
           }}
         >
-          <p style={{ fontSize: 'clamp(22px, 5.6vw, 30px)', lineHeight: 1.35 }}>
-            Life won&apos;t become perfect in four days. You will look at your patterns, put a few things down, dance
-            with people you met yesterday, and go home with a practice you can keep.
-          </p>
+          <div>
+            <h2 className="d" style={{ fontSize: 'clamp(32px, 8vw, 50px)', lineHeight: 1.1 }}>
+              Life doesn’t need to be perfect for you to experience it fully.
+            </h2>
+            <p style={{ fontSize: 'clamp(20px, 5vw, 24px)', lineHeight: 1.5, marginTop: '18px' }}>
+              Step away from the routines, noise and expectations of everyday life. Make space to understand yourself
+              better, reconnect with your mind and body, meet strangers who might just become friends, try new things,
+              laugh a little louder and live a little more.
+            </p>
+          </div>
           <div
             style={{
               display: 'grid',
@@ -443,38 +450,9 @@ export default function RetreatClient() {
             </p>
           </div>
         </div>
-        <div
-          className="wrap"
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))',
-            gap: '18px',
-            marginTop: '44px',
-          }}
-        >
-          <p>
-            <span className="d" style={{ display: 'block', fontSize: '30px' }}>
-              Discover
-            </span>
-            yourself and your patterns
-          </p>
-          <p>
-            <span className="d" style={{ display: 'block', fontSize: '30px' }}>
-              Connect
-            </span>
-            with people and perspectives
-          </p>
-          <p>
-            <span className="d" style={{ display: 'block', fontSize: '30px' }}>
-              Experience
-            </span>
-            adventure, movement and the unfamiliar
-          </p>
-          <p>
-            <span className="d" style={{ display: 'block', fontSize: '30px' }}>
-              Celebrate
-            </span>
-            life, friendships and joy
+        <div className="wrap" style={{ marginTop: '44px' }}>
+          <p className="d" style={{ fontSize: 'clamp(28px, 7vw, 44px)', lineHeight: 1.2, color: '#B8285F' }}>
+            Four days to pause, explore, connect, dance and celebrate life.
           </p>
         </div>
       </section>
@@ -598,10 +576,12 @@ export default function RetreatClient() {
         <div className="bot">
           <div className="wrap">
             <p className="d slide" style={{ fontSize: 'clamp(38px, 10vw, 84px)' }}>
-              Explore your subconscious.
+              Find Yourself.
+              <br />
+              Lose Yourself.
             </p>
             <p className="d slide" style={{ fontSize: 'clamp(38px, 10vw, 84px)', color: '#FFC14D' }}>
-              Then dance with strangers.
+              Find Your People.
             </p>
             <p style={{ marginTop: '14px', maxWidth: '30em' }}>
               Take your wellbeing seriously. You don&apos;t have to take life too seriously.
@@ -628,8 +608,8 @@ export default function RetreatClient() {
         >
           <div>
             <img
-              src="/retreat/mussoorie/assets/image-931fca3e63.jpg"
-              alt="Sejal Jain leading a session on a beach at sunset"
+              src="/retreat/mussoorie/assets/image-b68ab3a2ac.jpg"
+              alt="Sejal Jain playing crystal singing bowls in a sound healing session"
               loading="lazy"
               style={{
                 display: 'block',
@@ -641,15 +621,28 @@ export default function RetreatClient() {
               }}
             />
             <h3 className="d" style={{ fontSize: '34px', marginTop: '22px' }}>
-              Sejal Jain, AUMVEDA
+              Sejal Jain
             </h3>
+            <p style={{ marginTop: '4px', fontWeight: 700 }}>Founder, AUMVEDA | Certified Pattern Coach</p>
             <p style={{ marginTop: '20px', fontSize: '24px', fontWeight: 700, color: '#B8285F' }}>
               &#8220;I decode it. We rewire it.&#8221;
             </p>
             <p style={{ marginTop: '14px' }}>
-              Sejal Jain is a certified pattern coach and the founder of AUMVEDA, working with sound healing, tarot,
-              astrology and nervous system resets. After leading sessions at other people&apos;s retreats, Sejal is now
-              co-hosting this one with Ashish.
+              Sejal Jain is a Certified Pattern Coach who works at the intersection of behavioural psychology,
+              subconscious transformation and holistic well-being.
+            </p>
+            <p style={{ marginTop: '14px' }}>
+              Certified in Hypnosis, Visualization, Manifestation, Breathwork, Meditation and Sound Healing, she brings
+              together a range of experiential techniques to help people understand their patterns, shift limiting
+              beliefs and develop a more conscious relationship with themselves.
+            </p>
+            <p style={{ marginTop: '14px' }}>
+              Her approach combines inner exploration with practical experiences, encouraging people to move beyond
+              familiar patterns, reconnect with themselves and discover new possibilities.
+            </p>
+            <p style={{ marginTop: '14px' }}>
+              For Sejal, transformation begins with awareness — because once you recognise a pattern, you have the power
+              to change it.
             </p>
             <p style={{ marginTop: '14px' }}>
               <a
@@ -751,6 +744,10 @@ export default function RetreatClient() {
         </div>
         <div id="reels" ref={reelsRef} className="swipe">
           {[
+            { src: '/retreat/mussoorie/assets/video-78727d13a6.mp4', poster: '/retreat/mussoorie/assets/image-93509a4900.jpg', label: 'Testimonial reel 5' },
+            { src: '/retreat/mussoorie/assets/video-dadf0cdb70.mp4', poster: '/retreat/mussoorie/assets/image-ad2bb98e2d.jpg', label: 'Testimonial reel 6' },
+            { src: '/retreat/mussoorie/assets/video-98aa1ff279.mp4', poster: '/retreat/mussoorie/assets/image-8d20fb1469.jpg', label: 'Testimonial reel 7' },
+            { src: '/retreat/mussoorie/assets/video-383035076c.mp4', poster: '/retreat/mussoorie/assets/image-ec09673868.jpg', label: 'Testimonial reel 8' },
             { src: '/retreat/mussoorie/assets/video-9584ae3dce.mp4', poster: '/retreat/mussoorie/assets/image-bb1d7fe824.jpg', label: 'Testimonial reel 1' },
             { src: '/retreat/mussoorie/assets/video-dad455de53.mp4', poster: '/retreat/mussoorie/assets/image-9f2a18db38.jpg', label: 'Testimonial reel 2' },
             { src: '/retreat/mussoorie/assets/video-03ec8a703f.mp4', poster: '/retreat/mussoorie/assets/image-eb9a9fc29d.jpg', label: 'Testimonial reel 3' },
@@ -784,35 +781,63 @@ export default function RetreatClient() {
       </section>
 
       <section style={{ position: 'relative', zIndex: 6, background: '#14332B', padding: '68px 0' }}>
-        <div
-          className="wrap"
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(min(380px, 100%), 1fr))',
-            gap: '32px 72px',
-          }}
-        >
-          <div>
-            <h2 className="d" style={{ fontSize: 'clamp(34px,8vw,64px)' }}>
-              Then 21 days at home
-            </h2>
-            <p style={{ marginTop: '18px' }}>
-              One guided practice of 10 to 20 minutes a day, a weekly group session, a private chat, and a 30-day plan
-              of your own at the end.
-            </p>
-          </div>
-          <div>
-            <h2 className="d" style={{ fontSize: 'clamp(34px,8vw,64px)' }}>
-              Come if
-            </h2>
-            <p style={{ marginTop: '14px' }}>
-              You are good at your work and tired of overthinking. You keep repeating the same pattern and want to know
-              why.
-            </p>
-            <p style={{ marginTop: '14px', color: '#C9D8D0' }}>
-              It isn&apos;t medical or mental health treatment. If you need that now, please see a professional first.
-            </p>
-          </div>
+        <div className="wrap" style={{ maxWidth: '860px' }}>
+          <h2 className="d" style={{ fontSize: 'clamp(34px, 8.5vw, 60px)', lineHeight: 1.08 }}>
+            The Retreat Ends. The Practice Continues.
+          </h2>
+          <p style={{ marginTop: '18px', fontSize: '20px' }}>Coming home is not the end of the experience.</p>
+          <p style={{ marginTop: '18px', fontWeight: 800 }}>For 21 days, continue your journey with:</p>
+          <ul className="fit onpine">
+            <li>Daily guided practices (10–20 minutes).</li>
+            <li>Weekly group check-in sessions.</li>
+            <li>A private support group.</li>
+            <li>A personalised practice plan to help you carry the experience into everyday life.</li>
+          </ul>
+          <p className="d" style={{ marginTop: '26px', fontSize: 'clamp(24px, 6vw, 34px)', lineHeight: 1.25, color: '#FFC14D' }}>
+            Because real change happens when awareness becomes a daily practice.
+          </p>
+        </div>
+      </section>
+
+      <section style={{ position: 'relative', zIndex: 6, background: '#F2F5EF', color: '#10201C', padding: '68px 0' }}>
+        <div className="wrap" style={{ maxWidth: '860px' }}>
+          <h2 className="d" style={{ fontSize: 'clamp(34px, 8.5vw, 60px)', lineHeight: 1.08 }}>
+            This Might Be Your Kind of Retreat If…
+          </h2>
+          <ul className="fit">
+            <li>You’re doing well in life, but your mind rarely switches off.</li>
+            <li>You find yourself repeating the same patterns in relationships or everyday decisions.</li>
+            <li>You want to meet interesting people and make meaningful connections.</li>
+            <li>You enjoy trying new things and stepping outside your comfort zone.</li>
+            <li>You want a break that offers more than just a holiday.</li>
+          </ul>
+          <p style={{ marginTop: '26px', fontSize: '20px' }}>
+            You don’t need to know anyone. You don’t need prior experience with yoga, meditation or healing.
+          </p>
+          <p className="d" style={{ marginTop: '16px', fontSize: 'clamp(24px, 6vw, 34px)', lineHeight: 1.25, color: '#B8285F' }}>
+            Just bring yourself, an open mind and a willingness to participate.
+          </p>
+          <p style={{ marginTop: '22px', fontSize: '15px', color: '#47584F' }}>
+            It isn&apos;t medical or mental health treatment. If you need that now, please see a professional first.
+          </p>
+        </div>
+      </section>
+
+      <section style={{ position: 'relative', zIndex: 6, background: '#B8285F', color: '#FFFFFF', padding: '68px 0' }}>
+        <div className="wrap" style={{ maxWidth: '860px' }}>
+          <h2 className="d" style={{ fontSize: 'clamp(34px, 8.5vw, 60px)', lineHeight: 1.08 }}>
+            Coming Alone? Even Better.
+          </h2>
+          <p style={{ marginTop: '18px', fontSize: '22px', fontWeight: 700 }}>
+            Some of the best friendships begin with a simple hello.
+          </p>
+          <p style={{ marginTop: '16px', fontSize: '20px' }}>
+            Come solo, bring your partner or come with a friend. You’ll meet people, share experiences, discover new
+            perspectives and perhaps leave with friendships you didn’t expect to find.
+          </p>
+          <p className="d" style={{ marginTop: '26px', fontSize: 'clamp(28px, 7vw, 44px)', lineHeight: 1.2, color: '#FFE0A3' }}>
+            You arrive as strangers. You leave with stories.
+          </p>
         </div>
       </section>
 
@@ -884,9 +909,9 @@ export default function RetreatClient() {
 
       <div className="dock" style={{ transform: dockHidden ? 'translateY(110%)' : undefined }}>
         <span style={{ fontSize: '15px', lineHeight: 1.25 }}>
-          <s className="was">₹41,999</s> <b style={{ fontSize: '20px', color: '#FFC14D' }}>₹37,799</b>
+          <s className="was">₹43,999</s> <b style={{ fontSize: '20px', color: '#FFC14D' }}>₹41,999</b>
           <br />
-          Early bird 10% off
+          Early bird price
         </span>
         <a className="btn go" href="#ask">
           Request invite
