@@ -71,6 +71,22 @@ export default function ServiceOrCategoryPage({ params }: Props) {
 
     return (
       <EditorialPage>
+        <JsonLd
+          graph={[
+            {
+              '@type': 'CollectionPage',
+              name: `${category.name} Services`,
+              description: category.description,
+              url: absoluteUrl(`/services/${category.slug}`),
+              publisher: ORGANIZATION,
+            },
+            breadcrumbSchema([
+              ['Home', '/'],
+              ['Services', '/services'],
+              [category.name, `/services/${category.slug}`],
+            ]),
+          ]}
+        />
         <EditorialHero
           eyebrow={`Service Category · ${category.healerName}`}
           title={category.name}
@@ -78,14 +94,21 @@ export default function ServiceOrCategoryPage({ params }: Props) {
         />
 
         <EditorialSection>
-          <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
-            <Link
-              href="/services"
-              className="inline-flex items-center gap-2 text-xs font-medium text-mute hover:text-night"
-            >
-              <ArrowLeft className="h-3.5 w-3.5" />
-              All Services
-            </Link>
+          <div className="mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-stone pb-5">
+            <div className="flex flex-wrap items-center gap-3 text-xs text-mute">
+              <Link
+                href="/services"
+                className="inline-flex items-center gap-1.5 font-medium text-mute transition-colors hover:text-night"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" />
+                All Services
+              </Link>
+              <span aria-hidden="true">/</span>
+              <span className="font-medium text-night">{category.name}</span>
+              <span className="rounded-full border border-stone bg-white/80 px-2.5 py-0.5 text-[11px] text-mute">
+                {items.length} {items.length === 1 ? 'session' : 'sessions'}
+              </span>
+            </div>
             {healer && (
               <Link
                 href={healer.sitemapPath}
@@ -101,32 +124,58 @@ export default function ServiceOrCategoryPage({ params }: Props) {
               <Link
                 key={item.slug}
                 href={`/services/${item.slug}`}
-                className="group flex flex-col justify-between rounded-2xl border border-stone bg-white/85 p-6 transition-all hover:border-gold/60 hover:shadow-md"
+                className="group flex flex-col justify-between rounded-2xl border border-stone bg-white/85 p-6 transition-all duration-200 hover:border-gold/60 hover:bg-white hover:shadow-md"
               >
                 <div>
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[11px] uppercase tracking-wider text-gold">
+                    <span className="text-[11px] uppercase tracking-[0.2em] text-gold">
                       {item.shortDesc}
                     </span>
-                    {item.priceInr && (
-                      <span className="text-xs font-medium text-night">
-                        ₹{item.priceInr.toLocaleString('en-IN')}
-                      </span>
-                    )}
+                    <div className="flex items-center gap-2.5">
+                      {item.duration && (
+                        <span className="inline-flex items-center gap-1 text-xs text-mute">
+                          <Clock className="h-3 w-3 text-gold" />
+                          {item.duration}
+                        </span>
+                      )}
+                      {item.priceInr && (
+                        <span className="font-mono text-xs font-medium text-night tabular-nums">
+                          ₹{item.priceInr.toLocaleString('en-IN')}
+                        </span>
+                      )}
+                    </div>
                   </div>
-                  <h2 className="mt-2 font-serif text-xl text-night group-hover:text-gold transition-colors">
+                  <h2 className="mt-3 font-serif text-xl text-night transition-colors group-hover:text-gold">
                     {item.title}
                   </h2>
                   <p className="mt-2 text-sm leading-relaxed text-mute">{item.whatItIs}</p>
                 </div>
-                <div className="mt-5 flex items-center justify-between border-t border-stone/60 pt-4 text-xs">
+                <div className="mt-6 flex items-center justify-between border-t border-stone/60 pt-4 text-xs">
                   <span className="text-mute">With {item.healerName}</span>
-                  <span className="inline-flex items-center gap-1 font-medium text-night group-hover:text-gold">
-                    Explore <ArrowRight className="h-3.5 w-3.5" />
+                  <span className="inline-flex items-center gap-1 font-medium text-night transition-colors group-hover:text-gold">
+                    Explore <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
                   </span>
                 </div>
               </Link>
             ))}
+          </div>
+
+          <div className="mt-12 border-t border-stone pt-8">
+            <p className="text-[11px] uppercase tracking-[0.22em] text-gold">
+              Other Service Categories
+            </p>
+            <div className="mt-4 flex flex-wrap gap-2.5">
+              {SERVICE_CATEGORIES.filter((c) => c.slug !== category.slug).map((c) => (
+                <Link
+                  key={c.slug}
+                  href={`/services/${c.slug}`}
+                  className="inline-flex items-center gap-2 rounded-full border border-stone bg-white/80 px-4 py-2 text-xs font-medium text-night transition-colors hover:border-gold/60 hover:bg-white"
+                >
+                  <span>{c.name}</span>
+                  <ArrowRight className="h-3 w-3 text-gold" />
+                </Link>
+              ))}
+            </div>
           </div>
         </EditorialSection>
 
