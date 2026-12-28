@@ -186,6 +186,8 @@ function resolveFormTabs(input: SheetLeadInput): { tab: string; row: (string | n
           utmMed,
           utmCamp,
           page,
+          String(meta.dates_ok || ''),
+          String(meta.ready_to_book || ''),
         ],
       },
     ]
@@ -211,6 +213,8 @@ function resolveFormTabs(input: SheetLeadInput): { tab: string; row: (string | n
           utmMed,
           utmCamp,
           page,
+          String(meta.dates_ok || ''),
+          String(meta.ready_to_book || ''),
         ],
       })
     }
@@ -347,10 +351,15 @@ export async function appendLeadToSheets(input: SheetLeadInput): Promise<void> {
 
   const formTabs = resolveFormTabs(input)
 
-  await Promise.allSettled([
+  const results = await Promise.allSettled([
     appendRowsToSheet('All Leads', [allLeadsRow]),
     ...formTabs.map((t) => appendRowsToSheet(t.tab, [t.row])),
   ])
+  for (const res of results) {
+    if (res.status === 'rejected') {
+      console.error('[google-sheets] Failed to sync lead row:', res.reason)
+    }
+  }
 }
 
 export async function appendPurchaseToSheet(purchase: SheetPurchaseInput): Promise<void> {

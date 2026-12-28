@@ -3,7 +3,7 @@
 import Script from 'next/script'
 
 const GTM_ID = process.env.NEXT_PUBLIC_GTM_ID || ''
-const GA4_ID = process.env.NEXT_PUBLIC_GA4_ID || ''
+const GA4_ID = process.env.NEXT_PUBLIC_GA4_ID || 'G-Q333JGPQ4W'
 const GOOGLE_ADS_ID = process.env.NEXT_PUBLIC_GOOGLE_ADS_ID || ''
 
 export function GoogleTags() {

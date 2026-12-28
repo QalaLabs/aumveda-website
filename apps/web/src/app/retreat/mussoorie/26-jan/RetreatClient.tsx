@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { pushDataLayer, trackMetaLead, trackMetaViewContent } from '@/lib/tracking/meta-pixel'
+import { callGtag, pushDataLayer, trackMetaLead, trackMetaViewContent } from '@/lib/tracking/meta-pixel'
 import { useLeadDraft } from '@/hooks/useLeadDraft'
 import { CONTACT_PHONE } from '@/lib/contact'
 import { RetreatDaysSection } from './sections/RetreatDaysSection'
@@ -225,12 +225,34 @@ export default function RetreatClient() {
       result: 'mussoorie-2027-01',
       contentName: 'Zindagi Achhi Hai — Mussoorie Retreat 2027',
       contentCategory: 'retreat_enquiry',
+      value: 41999,
+      currency: 'INR',
       customEventName: 'RetreatEnquiry',
+      metadata: {
+        retreat: 'mussoorie-2027-01',
+        party: who || 'Alone',
+        dates_ok: dates,
+        ready_to_book: ready,
+      },
     })
 
     pushDataLayer('retreat_whatsapp_click', {
+      event_id: meta.eventId,
       retreat: 'mussoorie-2027-01',
       placement: 'invite_form',
+      value: 41999,
+      currency: 'INR',
+      party: who || 'Alone',
+      dates_ok: dates,
+      ready_to_book: ready,
+    })
+
+    callGtag('retreat_whatsapp_click', {
+      event_id: meta.eventId,
+      retreat: 'mussoorie-2027-01',
+      placement: 'invite_form',
+      value: 41999,
+      currency: 'INR',
     })
 
     const body = {
@@ -253,17 +275,73 @@ export default function RetreatClient() {
       fbc: meta.fbc,
     }
 
-    fetch(WEBHOOK_URL, {
+    const payloadJson = JSON.stringify(body)
+
+    fetch('/api/retreat-enquiry', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
+      body: payloadJson,
       keepalive: true,
     })
       .then((res) => {
         if (res.ok) clearDraft()
       })
       .catch(() => {})
+
+    if (WEBHOOK_URL && WEBHOOK_URL !== '/api/retreat-enquiry') {
+      fetch(WEBHOOK_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: payloadJson,
+        keepalive: true,
+      }).catch(() => {})
+    }
     enquiryIdRef.current = newId()
+  }
+
+  function handlePriceWhatsAppClick() {
+    const meta = trackMetaLead({
+      leadSource: 'retreat_page',
+      tool: 'retreat_price_whatsapp',
+      goal: 'price_card_whatsapp',
+      result: 'mussoorie-2027-01',
+      contentName: 'Zindagi Achhi Hai — Mussoorie Retreat 2027',
+      contentCategory: 'retreat_enquiry',
+      value: 41999,
+      currency: 'INR',
+      customEventName: 'RetreatPriceWhatsApp',
+    })
+
+    pushDataLayer('retreat_whatsapp_click', {
+      event_id: meta.eventId,
+      retreat: 'mussoorie-2027-01',
+      placement: 'price_card',
+      value: 41999,
+      currency: 'INR',
+    })
+
+    callGtag('retreat_whatsapp_click', {
+      event_id: meta.eventId,
+      retreat: 'mussoorie-2027-01',
+      placement: 'price_card',
+      value: 41999,
+      currency: 'INR',
+    })
+  }
+
+  function handleCtaClick(placement: string) {
+    pushDataLayer('retreat_cta_click', {
+      retreat: 'mussoorie-2027-01',
+      placement,
+      value: 41999,
+      currency: 'INR',
+    })
+    callGtag('retreat_cta_click', {
+      retreat: 'mussoorie-2027-01',
+      placement,
+      value: 41999,
+      currency: 'INR',
+    })
   }
 
   let waMsg =
@@ -318,6 +396,7 @@ export default function RetreatClient() {
           <a
             className="btn"
             href="#ask"
+            onClick={() => handleCtaClick('header')}
             style={{
               minHeight: '44px',
               padding: '8px 14px',
@@ -843,6 +922,8 @@ export default function RetreatClient() {
 
       <RetreatPricingAndAskSection
         priceWaHref={priceWaHref}
+        onPriceWhatsAppClick={handlePriceWhatsAppClick}
+        onCtaClick={handleCtaClick}
         askRef={askRef}
         nameBoxRef={nameBoxRef}
         datesBoxRef={datesBoxRef}
@@ -913,7 +994,7 @@ export default function RetreatClient() {
           <br />
           Early bird price
         </span>
-        <a className="btn go" href="#ask">
+        <a className="btn go" href="#ask" onClick={() => handleCtaClick('mobile_dock')}>
           Request invite
         </a>
       </div>

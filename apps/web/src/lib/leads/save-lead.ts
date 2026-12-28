@@ -99,7 +99,7 @@ export async function saveLeadWithTracking(input: SaveLeadInput) {
   })
 
   // 2. Best-effort event log & draft cleanup — never fail a saved lead if these error.
-  await Promise.allSettled([
+  const sideEffects = await Promise.allSettled([
     prisma.event.create({
       data: {
         eventId: input.externalId,
@@ -145,6 +145,12 @@ export async function saveLeadWithTracking(input: SaveLeadInput) {
           : undefined,
     }),
   ])
+
+  for (const res of sideEffects) {
+    if (res.status === 'rejected') {
+      console.error('[save-lead] Auxiliary lead side-effect failed:', res.reason)
+    }
+  }
 
   return lead
 }

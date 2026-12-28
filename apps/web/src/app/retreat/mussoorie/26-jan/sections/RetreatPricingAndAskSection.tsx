@@ -4,6 +4,8 @@ import type React from 'react'
 
 interface RetreatPricingAndAskSectionProps {
   priceWaHref: string
+  onPriceWhatsAppClick: () => void
+  onCtaClick: (placement: string) => void
   askRef: React.RefObject<HTMLElement>
   nameBoxRef: React.RefObject<HTMLDivElement>
   datesBoxRef: React.RefObject<HTMLFieldSetElement>
@@ -25,6 +27,8 @@ interface RetreatPricingAndAskSectionProps {
 
 export function RetreatPricingAndAskSection({
   priceWaHref,
+  onPriceWhatsAppClick,
+  onCtaClick,
   askRef,
   nameBoxRef,
   datesBoxRef,
@@ -92,7 +96,7 @@ export function RetreatPricingAndAskSection({
                 Request an invite to know more and receive the venue details.
               </p>
               <div className="px-btns">
-                <a className="btn go" href="#ask">
+                <a className="btn go" href="#ask" onClick={() => onCtaClick('price_card')}>
                   Request an invite
                 </a>
                 <a
@@ -100,6 +104,7 @@ export function RetreatPricingAndAskSection({
                   href={priceWaHref}
                   target="_blank"
                   rel="noopener noreferrer"
+                  onClick={onPriceWhatsAppClick}
                   style={{ background: '#10201C', color: '#FFFFFF' }}
                 >
                   WhatsApp us

@@ -11,6 +11,20 @@ declare global {
     fbq?: (...args: unknown[]) => void
     _fbq?: unknown
     dataLayer?: unknown[]
+    gtag?: (...args: unknown[]) => void
+  }
+}
+
+const GOOGLE_ADS_ID = process.env.NEXT_PUBLIC_GOOGLE_ADS_ID || ''
+const GOOGLE_ADS_LEAD_LABEL = process.env.NEXT_PUBLIC_GOOGLE_ADS_LEAD_LABEL || ''
+const GOOGLE_ADS_PURCHASE_LABEL = process.env.NEXT_PUBLIC_GOOGLE_ADS_PURCHASE_LABEL || ''
+
+export function callGtag(eventName: string, params: Record<string, unknown> = {}) {
+  if (typeof window === 'undefined' || typeof window.gtag !== 'function') return
+  try {
+    window.gtag('event', eventName, params)
+  } catch {
+    // Never let gtag errors affect UI
   }
 }
 
@@ -242,6 +256,24 @@ export function trackMetaLead(params: MetaLeadParams): {
     fbc,
   })
 
+  callGtag('generate_lead', {
+    event_id: eventId,
+    currency: params.currency || 'INR',
+    ...(typeof params.value === 'number' ? { value: params.value } : {}),
+    lead_source: params.leadSource,
+    content_name: params.contentName || params.result || params.tool || params.leadSource,
+    content_category: params.contentCategory || params.goal || 'lead_capture',
+  })
+
+  if (GOOGLE_ADS_ID && GOOGLE_ADS_LEAD_LABEL) {
+    callGtag('conversion', {
+      send_to: `${GOOGLE_ADS_ID}/${GOOGLE_ADS_LEAD_LABEL}`,
+      currency: params.currency || 'INR',
+      ...(typeof params.value === 'number' ? { value: params.value } : {}),
+      transaction_id: eventId,
+    })
+  }
+
   trackClarityEvent(
     customEventName,
     {
@@ -343,6 +375,23 @@ export function trackMetaPurchase(params: MetaPurchaseParams): {
       items,
     },
   })
+
+  callGtag('purchase', {
+    event_id: eventId,
+    transaction_id: params.orderId,
+    value: params.value,
+    currency,
+    items,
+  })
+
+  if (GOOGLE_ADS_ID && GOOGLE_ADS_PURCHASE_LABEL) {
+    callGtag('conversion', {
+      send_to: `${GOOGLE_ADS_ID}/${GOOGLE_ADS_PURCHASE_LABEL}`,
+      value: params.value,
+      currency,
+      transaction_id: params.orderId,
+    })
+  }
 
   trackClarityEvent(
     customEventName,
@@ -528,6 +577,20 @@ export function trackMetaViewContent(params: MetaCartItemParams): string {
         },
       ],
     },
+  })
+  callGtag('view_item', {
+    event_id: eventId,
+    currency: params.currency || 'INR',
+    value: params.value,
+    items: [
+      {
+        item_id: params.contentId,
+        item_name: params.contentName,
+        item_category: params.category || 'sanctuary',
+        price: params.value,
+        quantity: 1,
+      },
+    ],
   })
   trackClarityEvent('ViewContent', {
     content_id: params.contentId,

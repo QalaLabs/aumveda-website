@@ -80,13 +80,17 @@ export async function POST(req: NextRequest) {
       userAgent,
       fbp: parsed.data.fbp ?? null,
       fbc: parsed.data.fbc ?? null,
+      clientId: anonId,
     }
     const customData = {
       contentName: parsed.data.retreat,
       contentCategory: 'retreat_enquiry',
       leadSource: 'retreat_page',
       goal: `${parsed.data.party}_${parsed.data.room}`,
+      value: 41999,
       currency: 'INR',
+      dates_ok: parsed.data.dates_ok,
+      ready_to_book: parsed.data.ready_to_book,
     }
 
     Promise.allSettled([

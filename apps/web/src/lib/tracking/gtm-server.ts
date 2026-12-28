@@ -320,11 +320,13 @@ export async function dispatchServerEvent(payload: ServerEventPayload): Promise<
   let metaCapiSuccess: boolean | undefined
   const metaPixelId =
     process.env.META_PIXEL_ID || process.env.NEXT_PUBLIC_META_PIXEL_ID || '1085181147075446'
-  if (metaPixelId && process.env.META_CAPI_ACCESS_TOKEN) {
+  const metaAccessToken =
+    process.env.META_CAPI_ACCESS_TOKEN || process.env.META_ACCESS_TOKEN
+  if (metaPixelId && metaAccessToken) {
     try {
       const metaPayload = formatMetaCapiPayload(enrichedPayload)
       const capiRes = await fetch(
-        `https://graph.facebook.com/v19.0/${metaPixelId}/events?access_token=${process.env.META_CAPI_ACCESS_TOKEN}`,
+        `https://graph.facebook.com/v19.0/${metaPixelId}/events?access_token=${metaAccessToken}`,
         {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
