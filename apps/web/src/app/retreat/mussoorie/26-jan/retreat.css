@@ -89,6 +89,24 @@
   isolation: isolate;
 }
 
+.retreat-v2 header.full {
+  height: auto;
+  min-height: clamp(580px, 100svh, 860px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: clamp(28px, 5svh, 56px);
+}
+
+.retreat-v2 header.full > .wrap {
+  width: 100%;
+}
+
+.retreat-v2 header.full .bot {
+  position: static;
+  width: 100%;
+}
+
 .retreat-v2 .ph {
   position: absolute;
   inset: 0;
