@@ -209,9 +209,14 @@ export async function getApiSession() {
     }
   }
 
-  const session = await getServerSession(authOptions)
-  if (!session?.user?.id) return null
-  return session
+  try {
+    const session = await getServerSession(authOptions)
+    if (!session?.user?.id) return null
+    return session
+  } catch (err) {
+    console.error('[session] getServerSession failed in getApiSession:', err)
+    return null
+  }
 }
 
 const PRACTITIONER_ROLES = new Set(['practitioner', 'admin', 'super_admin', 'archana', 'sejal'])
