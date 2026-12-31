@@ -266,6 +266,7 @@ model Course {
   enrollments  CourseEnrollment[]
   certificates CourseCertificate[]
   reviews      CourseReview[]
+  orderItems   OrderItem[]
 
   @@map("courses")
 }
@@ -528,7 +529,7 @@ model Order {
 model OrderItem {
   id            Int      @id @default(autoincrement())
   orderId       Int
-  productId     Int
+  productId     Int?
   courseId      String?
   itemType      String   @default("PRODUCT") // "PRODUCT" | "COURSE" | "SERVICE"
   name          String?
@@ -539,11 +540,13 @@ model OrderItem {
   totalPriceINR Decimal? @db.Decimal(10, 2)
   priceCents    Int      // in paise
 
-  order   Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  product Product @relation(fields: [productId], references: [id])
+  order   Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+  course  Course?  @relation(fields: [courseId], references: [id], onDelete: SetNull)
 
   @@index([orderId])
   @@index([productId])
+  @@index([courseId])
   @@map("order_items")
 }
 
@@ -603,7 +606,7 @@ model ServiceOffering {
 model ServiceBooking {
   id                  String           @id @default(cuid())
   bookingReference    String           @unique
-  userId              String
+  userId              String?
   serviceOfferingId   String?
   practitionerName    String           // "Archana Jain", "Sejal Jain", or "Both"
   serviceType         ServiceType
@@ -620,10 +623,11 @@ model ServiceBooking {
   createdAt           DateTime         @default(now())
   updatedAt           DateTime         @updatedAt
 
-  user            User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user            User?            @relation(fields: [userId], references: [id], onDelete: SetNull)
   serviceOffering ServiceOffering? @relation(fields: [serviceOfferingId], references: [id], onDelete: SetNull)
 
   @@index([userId, status])
+  @@index([orderId])
   @@index([scheduledStartTime])
   @@map("service_bookings")
 }
@@ -720,7 +724,7 @@ model DailyDoseCompletion {
   userId      String
   user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   doseId      Int
-  dose        DailyDose @relation(fields: [doseId], references: [id])
+  dose        DailyDose @relation(fields: [doseId], references: [id], onDelete: Cascade)
   completedAt DateTime  @default(now())
 
   @@unique([userId, doseId])
@@ -802,6 +806,7 @@ model DailyDoseOverride {
   source          String?
   createdAt       DateTime @default(now())
 
+  @@index([userId, startsAt])
   @@map("daily_dose_overrides")
 }
 
@@ -820,6 +825,7 @@ model DailyDoseDelivery {
   overrideSource String?
 
   @@unique([userId, date])
+  @@index([userId, deliveryStatus])
   @@map("daily_dose_deliveries")
 }
 
@@ -875,7 +881,7 @@ model InteractionTelemetry {
 model Booking {
   id                String          @id @default(cuid())
   userId            String
-  user              User            @relation(fields: [userId], references: [id])
+  user              User            @relation(fields: [userId], references: [id], onDelete: Cascade)
   practitioner      String
   serviceType       String
   bookingDatetime   DateTime
@@ -889,6 +895,8 @@ model Booking {
   updatedAt         DateTime        @updatedAt
   therapySession    TherapySession?
 
+  @@index([userId, status])
+  @@index([bookingDatetime])
   @@map("bookings")
 }
 
@@ -897,7 +905,7 @@ model TherapySession {
   bookingId                 String?   @unique
   booking                   Booking?  @relation(fields: [bookingId], references: [id], onDelete: Cascade)
   userId                    String
-  user                      User      @relation(fields: [userId], references: [id])
+  user                      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   practitioner              String
   sessionDate               DateTime
   keyThemes                 Json?
@@ -909,13 +917,14 @@ model TherapySession {
   createdAt                 DateTime  @default(now())
   updatedAt                 DateTime  @updatedAt
 
+  @@index([userId, sessionDate])
   @@map("therapy_sessions")
 }
 
 model Package {
   id            String    @id @default(cuid())
   userId        String
-  user          User      @relation(fields: [userId], references: [id])
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   packageType   String
   sessionsTotal Int
   sessionsUsed  Int       @default(0)
@@ -923,6 +932,7 @@ model Package {
   purchasedAt   DateTime  @default(now())
   expiresAt     DateTime?
 
+  @@index([userId])
   @@map("packages")
 }
 
@@ -942,7 +952,7 @@ model CommunityMember {
 model Subscription {
   id                     String   @id @default(cuid())
   userId                 String   @unique
-  user                   User     @relation(fields: [userId], references: [id])
+  user                   User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   plan                   String
   amount                 Decimal  @db.Decimal(10, 2)
   startDate              DateTime @default(now())
@@ -996,9 +1006,9 @@ model Challenge {
 model ChallengeParticipation {
   id            String    @id @default(cuid())
   userId        String
-  user          User      @relation(fields: [userId], references: [id])
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   challengeId   String
-  challenge     Challenge @relation(fields: [challengeId], references: [id])
+  challenge     Challenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
   enrolledAt    DateTime  @default(now())
   daysCompleted Int       @default(0)
   lastCheckInAt DateTime? @db.Date
@@ -1096,6 +1106,7 @@ model Reel {
   approvedBy      String?
   createdAt       DateTime  @default(now())
 
+  @@index([isPublished, createdAt])
   @@map("reels")
 }
 
@@ -1108,6 +1119,8 @@ model ContentView {
   viewedAt          DateTime @default(now())
   completionPercent Float?
 
+  @@index([userId, viewedAt])
+  @@index([contentType, contentId])
   @@map("content_views")
 }
 
@@ -1121,6 +1134,7 @@ model CosmicNote {
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
 
+  @@index([isPublished, weekOf])
   @@map("cosmic_notes")
 }
 
