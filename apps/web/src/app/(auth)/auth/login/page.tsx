@@ -98,6 +98,17 @@ function LoginForm() {
     e.preventDefault()
     setError('')
     setInfo('')
+
+    const trimmedEmail = email.toLowerCase().trim()
+    if (!trimmedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+      setError('Please enter a valid email address.')
+      return
+    }
+    if (!password || password.length < 1) {
+      setError('Please enter your password.')
+      return
+    }
+
     setLoading(true)
 
     try {
@@ -350,7 +361,7 @@ function LoginForm() {
       </div>
 
       {loginMethod === 'password' && (
-        <form onSubmit={handlePasswordLogin} className="space-y-5">
+        <form onSubmit={handlePasswordLogin} noValidate className="space-y-5">
           <div>
             <label className={labelClass} htmlFor="email">
               {portal === 'coach' ? 'Coach / Practitioner Email' : 'Client Email'}

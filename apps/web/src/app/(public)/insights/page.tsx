@@ -28,7 +28,7 @@ export default function InsightsPage() {
             <span className="italic"> Not a blog.</span>
           </>
         }
-        lede="An editorial journal from the practice — Kinfolk quiet, Apple clarity, Aesop patience. Large photography. Long reading. No content farm."
+        lede="Field notes on nervous-system science, Vedic Jyotish, somatic regulation, and grounded daily practice from Archana and Sejal."
       />
 
       {featured && (

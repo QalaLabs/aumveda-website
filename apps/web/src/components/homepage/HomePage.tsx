@@ -41,11 +41,23 @@ function BeginArrow() {
 }
 
 function HeroSection() {
-  const [t, setT] = useState(0);
+  const bgRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    const on = () => setT(window.scrollY);
-    window.addEventListener("scroll", on, { passive: true });
-    return () => window.removeEventListener("scroll", on);
+    let rafId = 0;
+    const onScroll = () => {
+      if (rafId) return;
+      rafId = requestAnimationFrame(() => {
+        rafId = 0;
+        if (bgRef.current) {
+          bgRef.current.style.transform = `translate3d(0, ${window.scrollY * 0.25}px, 0)`;
+        }
+      });
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (rafId) cancelAnimationFrame(rafId);
+    };
   }, []);
 
   return (
@@ -54,8 +66,8 @@ function HeroSection() {
       className="relative min-h-[100svh] w-full overflow-hidden flex flex-col justify-end px-6 pb-20 pt-32 md:justify-center md:px-16 md:pb-0"
     >
       <div
-        className="absolute inset-0 pointer-events-none opacity-40"
-        style={{ transform: `translate3d(0, ${t * 0.25}px, 0)` }}
+        ref={bgRef}
+        className="absolute inset-0 pointer-events-none opacity-40 will-change-transform"
       >
         <Image
           src={HERO}
@@ -983,8 +995,8 @@ export default function HomePage() {
     <>
       <CinematicPreloader />
       <SceneCanvas />
+      <FloatingNav />
       <ScrollProvider rootRef={rootRef}>
-        <FloatingNav />
         <SectionRail />
         <div className="relative z-10 text-[hsl(var(--av-parchment))]">
           <HeroSection />

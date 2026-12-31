@@ -63,23 +63,23 @@ const PublicNavigation = () => {
             : "bg-[hsl(var(--av-parchment)/0.8)] backdrop-blur-md"
       )}
     >
-      <div className="max-w-[1120px] mx-auto px-6 h-16 md:h-20 flex items-center justify-between">
+      <div className="max-w-[1380px] mx-auto px-4 sm:px-6 h-16 md:h-20 flex items-center justify-between gap-4">
         <Link
           href="/"
-          className={cn("group flex items-center gap-3 transition-opacity hover:opacity-85", homeScrolledInk ? "text-[hsl(var(--av-parchment))]" : ink)}
+          className={cn("group flex items-center gap-2.5 shrink-0 transition-opacity hover:opacity-85", homeScrolledInk ? "text-[hsl(var(--av-parchment))]" : ink)}
           aria-label="AUMVEDA home"
         >
           <Image
             src="/logo.png"
-            alt=""
+            alt="AUMVEDA lotus emblem"
             width={36}
             height={36}
-            className="object-contain w-8 h-8 md:w-9 md:h-9 transition-transform duration-500 group-hover:scale-105"
+            className="object-contain w-8 h-8 md:w-9 md:h-9 transition-transform duration-500 group-hover:scale-105 shrink-0"
           />
-          <span className="font-serif text-lg md:text-xl tracking-tight font-medium">AUMVEDA</span>
+          <span className="font-serif text-lg md:text-xl tracking-tight font-medium whitespace-nowrap">AUMVEDA</span>
         </Link>
 
-        <div className="hidden md:flex items-center gap-6">
+        <div className="hidden lg:flex items-center gap-4 xl:gap-6">
           {NAV.map((item) => {
             const isActive = pathname === item.path;
             return (
@@ -87,7 +87,7 @@ const PublicNavigation = () => {
                 key={item.path}
                 href={item.path}
                 className={cn(
-                  "relative font-body text-[13px] tracking-[0.06em] py-1 transition-colors duration-200",
+                  "relative font-body text-[13px] tracking-[0.04em] py-1 whitespace-nowrap transition-colors duration-200",
                   homeScrolledInk
                     ? isActive
                       ? "text-[hsl(var(--av-parchment))] font-medium"
@@ -106,11 +106,11 @@ const PublicNavigation = () => {
           })}
 
           {/* Interconnected Portal Links */}
-          <div className="flex items-center gap-3 pl-3 border-l border-[hsl(var(--av-stone)/0.5)]">
+          <div className="flex items-center gap-2.5 pl-3 border-l border-[hsl(var(--av-stone)/0.5)] shrink-0">
             <Link
               href="/auth/login?portal=client"
               className={cn(
-                "font-body text-[12px] tracking-[0.04em] transition-colors duration-200",
+                "font-body text-[12px] tracking-[0.04em] whitespace-nowrap transition-colors duration-200",
                 homeScrolledInk
                   ? "text-[hsl(var(--av-parchment)/0.75)] hover:text-[hsl(var(--av-gold-soft))]"
                   : "text-[hsl(var(--av-mute))] hover:text-[hsl(var(--av-night))]"
@@ -122,7 +122,7 @@ const PublicNavigation = () => {
             <Link
               href="/auth/login?portal=coach"
               className={cn(
-                "font-body text-[12px] tracking-[0.04em] transition-colors duration-200",
+                "font-body text-[12px] tracking-[0.04em] whitespace-nowrap transition-colors duration-200",
                 homeScrolledInk
                   ? "text-[hsl(var(--av-parchment)/0.75)] hover:text-[hsl(var(--av-gold-soft))]"
                   : "text-[hsl(var(--av-mute))] hover:text-[hsl(var(--av-night))]"
@@ -167,7 +167,7 @@ const PublicNavigation = () => {
           </Link>
         </div>
 
-        <div className="flex items-center gap-2 md:hidden">
+        <div className="flex items-center gap-2 lg:hidden">
           {/* Mobile Cart Trigger */}
           <button
             type="button"

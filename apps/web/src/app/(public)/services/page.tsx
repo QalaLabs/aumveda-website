@@ -114,17 +114,24 @@ export default function ServicesPage() {
     <div className="min-h-screen bg-parchment texture-paper pt-32 pb-24 text-ink-text">
       {/* Booking Slot Modal */}
       {selectedService && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[hsl(var(--av-ink)/0.8)] backdrop-blur-md">
-          <div className="w-full max-w-xl bg-parchment rounded-2xl overflow-hidden shadow-2xl border border-[hsl(var(--av-gold)/0.3)] space-y-6">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="booking-modal-title"
+          className="fixed inset-0 z-[150] flex items-center justify-center p-4 pt-20 sm:pt-4 bg-[hsl(var(--av-ink)/0.8)] backdrop-blur-md overflow-y-auto"
+        >
+          <div className="w-full max-w-xl bg-parchment rounded-2xl overflow-hidden shadow-2xl border border-[hsl(var(--av-gold)/0.3)] space-y-6 my-auto">
             <div className="p-6 bg-night text-parchment flex items-center justify-between border-b border-[hsl(var(--av-parchment)/0.1)]">
               <div className="space-y-1.5">
                 <Badge className="bg-[hsl(var(--av-gold)/0.15)] text-gold-soft border-[hsl(var(--av-gold)/0.3)] text-[10px] uppercase font-body tracking-[0.2em]">
                   Sanctuary Calendar Synced
                 </Badge>
-                <h3 className="font-serif text-xl font-normal text-parchment">{selectedService.title}</h3>
+                <h3 id="booking-modal-title" className="font-serif text-xl font-normal text-parchment">{selectedService.title}</h3>
                 <p className="text-xs text-[hsl(var(--av-parchment)/0.6)] font-body">Practitioner: {selectedService.practitioner} &bull; {selectedService.duration}</p>
               </div>
               <button
+                type="button"
+                aria-label="Close booking modal"
                 onClick={() => setSelectedService(null)}
                 className="text-[hsl(var(--av-parchment)/0.6)] hover:text-parchment p-2 rounded-lg transition-colors"
               >
@@ -133,18 +140,29 @@ export default function ServicesPage() {
             </div>
 
             <div className="p-6 md:p-8 space-y-6">
+              <p className="text-xs text-mute font-body leading-relaxed bg-card/60 border border-stone/60 rounded-xl px-4 py-2.5">
+                No pressure to unpack everything at once — we go at your nervous system&apos;s pace.
+              </p>
+
               {/* Date Picker */}
               <div className="space-y-2">
-                <label className="text-[11px] font-medium text-mute uppercase tracking-[0.24em] flex items-center gap-1.5">
+                <label htmlFor="booking-date" className="text-[11px] font-medium text-mute uppercase tracking-[0.24em] flex items-center gap-1.5">
                   <Calendar className="w-3.5 h-3.5 text-gold" /> Select Consultation Date:
                 </label>
                 <input
+                  id="booking-date"
+                  aria-label="Select Consultation Date"
                   type="date"
                   value={selectedDate}
                   min={new Date().toISOString().split('T')[0]}
                   onChange={e => setSelectedDate(e.target.value)}
                   className="w-full h-11 px-4 rounded-xl border border-stone bg-card text-ink-text text-sm font-body focus:outline-none focus:ring-1 focus:ring-gold"
                 />
+                {(!selectedDate || selectedDate < new Date().toISOString().split('T')[0]) && (
+                  <p role="alert" className="text-xs text-red-600 font-body">
+                    Please choose today or a future consultation date.
+                  </p>
+                )}
               </div>
 
               {/* Slots List */}

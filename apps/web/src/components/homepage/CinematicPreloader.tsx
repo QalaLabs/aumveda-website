@@ -68,22 +68,9 @@ export function CinematicPreloader({
           }}
           className="fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-[hsl(var(--av-ink))] text-[hsl(var(--av-parchment))] overflow-hidden select-none"
         >
-          {/* Ambient Video Background */}
+          {/* Ambient Atmospheric Background (zero-404 poster fallback) */}
           <div className="absolute inset-0 pointer-events-none overflow-hidden">
-            <video
-              ref={videoRef}
-              src="/story/beat0-arrival.mp4"
-              autoPlay
-              muted
-              loop
-              playsInline
-              onLoadedData={() => setVideoLoaded(true)}
-              className={`h-full w-full object-cover transition-opacity duration-1000 scale-105 ${
-                videoLoaded ? 'opacity-40' : 'opacity-0'
-              }`}
-            />
-            {/* Atmospheric Gradient Overlays */}
-            <div className="absolute inset-0 bg-gradient-to-b from-[hsl(var(--av-ink)/0.8)] via-[hsl(var(--av-ink)/0.6)] to-[hsl(var(--av-ink)/0.95)]" />
+            <div className="absolute inset-0 bg-gradient-to-b from-[hsl(var(--av-ink)/0.85)] via-[hsl(var(--av-ink)/0.65)] to-[hsl(var(--av-ink)/0.95)]" />
           </div>
 
           {/* Meditative Pulsing Aura */}
@@ -135,9 +122,9 @@ export function CinematicPreloader({
               transition={{ duration: 1, delay: 0.2 }}
               className="space-y-2"
             >
-              <h1 className="font-serif text-4xl md:text-5xl tracking-[0.14em] text-[hsl(var(--av-parchment))] font-light">
+              <p className="font-serif text-4xl md:text-5xl tracking-[0.14em] text-[hsl(var(--av-parchment))] font-light">
                 AUMVEDA
-              </h1>
+              </p>
               <p className="font-body text-[11px] uppercase tracking-[0.32em] text-[hsl(var(--av-gold-soft))]">
                 Mother–Daughter Neuro-Vedic Healing
               </p>

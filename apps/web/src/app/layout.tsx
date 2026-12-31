@@ -63,8 +63,17 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     siteName: 'AUMVEDA',
+    url: '/',
     title: 'AUMVEDA — Your Daily Dose of Healing',
     description: 'Mother–Daughter Neuro-Vedic Healing. Guided by Archana & Sejal Jain.',
+    images: [
+      {
+        url: '/marketing/founders-together.png',
+        width: 1200,
+        height: 630,
+        alt: 'AUMVEDA — Archana Jain & Sejal Jain',
+      },
+    ],
   },
   twitter: {
     card: 'summary_large_image',

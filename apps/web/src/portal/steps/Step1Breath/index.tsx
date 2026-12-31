@@ -105,6 +105,7 @@ export function Step1Breath(_props: StepProps) {
 
   return (
     <div className="fixed inset-0 bg-[#0B0720] flex flex-col items-center justify-center overflow-hidden select-none">
+      <h1 className="sr-only">AUMVEDA Step 1 — Breath Gateway</h1>
       <AmbientAudio />
 
       {stars.map(star => (

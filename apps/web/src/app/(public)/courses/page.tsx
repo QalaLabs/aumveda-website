@@ -117,8 +117,8 @@ export default function CourseCatalogPage() {
         </p>
 
         {/* Filter & Search Bar */}
-        <div className="pt-8 max-w-3xl mx-auto flex flex-col sm:flex-row items-center gap-4">
-          <div className="relative w-full">
+        <div className="pt-8 max-w-4xl mx-auto flex flex-col md:flex-row items-stretch md:items-center gap-4">
+          <div className="relative flex-1 min-w-[260px]">
             <Search className="w-4 h-4 absolute left-4 top-1/2 -translate-y-1/2 text-[hsl(var(--av-parchment)/0.4)]" />
             <input
               type="text"

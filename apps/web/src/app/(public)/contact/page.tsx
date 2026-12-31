@@ -126,6 +126,7 @@ const Contact = () => {
   const [message, setMessage] = useState("")
   const [submitting, setSubmitting] = useState(false)
   const [submitted, setSubmitted] = useState(false)
+  const [formError, setFormError] = useState("")
 
   const { draftId, clearDraft } = useLeadDraft({
     enabled: !submitted,
@@ -143,6 +144,20 @@ const Contact = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    setFormError("")
+    if (!name.trim()) {
+      setFormError("Please enter your full name.")
+      return
+    }
+    const trimmedEmail = email.trim()
+    if (!trimmedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+      setFormError("Please enter a valid email address.")
+      return
+    }
+    if (!message.trim()) {
+      setFormError("Please enter a brief message before sending.")
+      return
+    }
     setSubmitting(true)
     try {
       const meta = trackMetaLead({
@@ -179,6 +194,7 @@ const Contact = () => {
       setSubmitted(true)
       showSuccess("Your message has been sent to our sanctuary.")
     } catch {
+      setFormError("Could not send your message. Please try again.")
       showError("Could not send your message. Please try again.")
     } finally {
       setSubmitting(false)
@@ -286,7 +302,12 @@ const Contact = () => {
                     </div>
                   </div>
                 ) : (
-                  <form onSubmit={handleSubmit} className="space-y-8">
+                  <form onSubmit={handleSubmit} noValidate className="space-y-8">
+                    {formError && (
+                      <div role="alert" className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                        {formError}
+                      </div>
+                    )}
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                       <div className="space-y-2">
                         <Label htmlFor="name">Full Name</Label>

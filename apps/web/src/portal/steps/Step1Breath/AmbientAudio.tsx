@@ -10,9 +10,9 @@ interface AmbientAudioProps {
 
 export function AmbientAudio({ enabled = true }: AmbientAudioProps) {
   const [muted, setMuted] = useState(true)
-  const [loaded, setLoaded] = useState(false)
-  const audioRef = useRef<HTMLAudioElement | null>(null)
-  const fadeRef = useRef<ReturnType<typeof requestAnimationFrame> | null>(null)
+  const ctxRef = useRef<AudioContext | null>(null)
+  const gainRef = useRef<GainNode | null>(null)
+  const oscRef = useRef<OscillatorNode | null>(null)
 
   useEffect(() => {
     const stored = localStorage.getItem(AUDIO.localStorageKey)
@@ -22,95 +22,78 @@ export function AmbientAudio({ enabled = true }: AmbientAudioProps) {
   }, [])
 
   useEffect(() => {
-    if (!enabled) return
-
-    const audio = new Audio(AUDIO.ambientSrc)
-    audio.loop = true
-    audio.volume = 0
-    audio.muted = true
-    audio.preload = 'none'
-    audioRef.current = audio
-
-    const onCanPlay = () => {
-      setLoaded(true)
-      audio.play().catch(() => {})
-    }
-    audio.addEventListener('canplaythrough', onCanPlay, { once: true })
-    audio.load()
-
     return () => {
-      audio.pause()
-      audio.src = ''
-      audio.removeEventListener('canplaythrough', onCanPlay)
-      if (fadeRef.current) cancelAnimationFrame(fadeRef.current)
-      audioRef.current = null
-    }
-  }, [enabled])
-
-  useEffect(() => {
-    const el = audioRef.current
-    if (!el || !loaded) return
-    const elRef = el
-
-    if (fadeRef.current) cancelAnimationFrame(fadeRef.current)
-
-    if (!muted) {
-      elRef.muted = false
-      const targetVol = 0.3
-      const startVol = elRef.volume
-      const fadeDuration = AUDIO.fadeInMs
-      const startTime = performance.now()
-
-      function fadeIn(now: number) {
-        const elapsed = now - startTime
-        const progress = Math.min(elapsed / fadeDuration, 1)
-        elRef.volume = startVol + (targetVol - startVol) * progress
-        if (progress < 1) {
-          fadeRef.current = requestAnimationFrame(fadeIn)
-        }
+      try {
+        oscRef.current?.stop()
+        ctxRef.current?.close()
+      } catch {
+        // Ignore cleanup errors
       }
-      fadeRef.current = requestAnimationFrame(fadeIn)
-    } else {
-      const startVol = elRef.volume
-      const fadeDuration = AUDIO.fadeOutMs
-      const startTime = performance.now()
-
-      function fadeOut(now: number) {
-        const elapsed = now - startTime
-        const progress = Math.min(elapsed / fadeDuration, 1)
-        elRef.volume = startVol * (1 - progress)
-        if (progress < 1) {
-          fadeRef.current = requestAnimationFrame(fadeOut)
-        } else {
-          elRef.muted = true
-        }
-      }
-      fadeRef.current = requestAnimationFrame(fadeOut)
+      oscRef.current = null
+      gainRef.current = null
+      ctxRef.current = null
     }
-
-    return () => {
-      if (fadeRef.current) cancelAnimationFrame(fadeRef.current)
-    }
-  }, [muted, loaded])
-
-  const toggle = useCallback(() => {
-    setMuted(prev => {
-      const next = !prev
-      try { localStorage.setItem(AUDIO.localStorageKey, String(next)) } catch {}
-      return next
-    })
   }, [])
 
-  if (!loaded) return null
+  const startSynthesizedTone = useCallback(() => {
+    if (typeof window === 'undefined') return
+    const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
+    if (!AudioCtx) return
+
+    if (!ctxRef.current) {
+      const ctx = new AudioCtx()
+      const osc = ctx.createOscillator()
+      const gain = ctx.createGain()
+      osc.type = 'sine'
+      osc.frequency.value = 528
+      gain.gain.value = 0.0001
+      osc.connect(gain)
+      gain.connect(ctx.destination)
+      osc.start()
+      ctxRef.current = ctx
+      oscRef.current = osc
+      gainRef.current = gain
+    }
+
+    if (ctxRef.current.state === 'suspended') {
+      ctxRef.current.resume().catch(() => {})
+    }
+
+    if (gainRef.current && ctxRef.current) {
+      gainRef.current.gain.setTargetAtTime(0.035, ctxRef.current.currentTime, 0.4)
+    }
+  }, [])
+
+  const stopSynthesizedTone = useCallback(() => {
+    if (gainRef.current && ctxRef.current) {
+      gainRef.current.gain.setTargetAtTime(0.0001, ctxRef.current.currentTime, 0.25)
+    }
+  }, [])
+
+  useEffect(() => {
+    if (!enabled) return
+    if (!muted) {
+      startSynthesizedTone()
+    } else {
+      stopSynthesizedTone()
+    }
+  }, [enabled, muted, startSynthesizedTone, stopSynthesizedTone])
+
+  const toggle = () => {
+    const next = !muted
+    setMuted(next)
+    localStorage.setItem(AUDIO.localStorageKey, String(next))
+  }
 
   return (
     <button
       type="button"
       onClick={toggle}
-      aria-label={muted ? 'Unmute ambient sound' : 'Mute ambient sound'}
-      className="fixed bottom-6 right-6 z-50 w-10 h-10 rounded-full bg-white/5 backdrop-blur-sm border border-white/10 flex items-center justify-center text-white/40 hover:text-white/70 hover:bg-white/10 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C9A84C] focus-visible:ring-offset-2 focus-visible:ring-offset-[#1A0F3C]"
+      aria-label={muted ? 'Unmute 528Hz Solfeggio ambient tone' : 'Mute 528Hz Solfeggio ambient tone'}
+      className="fixed bottom-6 right-6 z-40 inline-flex items-center gap-2 rounded-full border border-[#C9A84C]/35 bg-[#120B2E]/80 px-4 py-2 text-xs text-[#F5EFE6] backdrop-blur-md transition-colors hover:border-[#C9A84C]"
     >
-      {muted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
+      {muted ? <VolumeX className="h-4 w-4 text-[#C9A84C]" /> : <Volume2 className="h-4 w-4 text-[#C9A84C]" />}
+      <span className="font-mono tracking-wider">{muted ? '528 Hz Muted' : '528 Hz Playing'}</span>
     </button>
   )
 }

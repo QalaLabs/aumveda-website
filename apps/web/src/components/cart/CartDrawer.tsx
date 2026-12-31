@@ -83,7 +83,7 @@ function CartDrawer({ isOpen, onClose }: { isOpen: boolean; onClose: () => void 
       title: 'Raw Moroccan Selenite Charging Plate',
       priceCents: 139900,
       compareAtPriceCents: 269900,
-      imageUrl: 'https://astrotalk.store/cdn/shop/files/1_670fca98-e011-4412-8c9c-f56fa5d8e960.webp?v=1769072419',
+      imageUrl: '/images/sessions/candlelit-somatic-release.jpg',
       inventoryCount: 40,
       productType: 'physical',
       bundle: null,
@@ -179,7 +179,7 @@ function CartDrawer({ isOpen, onClose }: { isOpen: boolean; onClose: () => void 
 
                   <div className="flex-1 min-w-0">
                     <Link
-                      href={`/shop/${item.slug || ''}`}
+                      href={item.slug?.startsWith('pkg-') ? '/services' : `/shop/${item.slug || ''}`}
                       onClick={onClose}
                       className="font-serif text-sm font-normal text-night truncate block hover:text-gold transition-colors"
                     >

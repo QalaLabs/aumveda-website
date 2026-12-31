@@ -38,6 +38,21 @@ export default function RegisterPage() {
     e.preventDefault()
     setError('')
     setInfo('')
+
+    if (!name.trim()) {
+      setError('Please enter your name.')
+      return
+    }
+    const trimmedEmail = email.toLowerCase().trim()
+    if (!trimmedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+      setError('Please enter a valid email address.')
+      return
+    }
+    if (!password || password.length < 8) {
+      setError('Password must be at least 8 characters long.')
+      return
+    }
+
     setLoading(true)
 
     try {
@@ -226,7 +241,7 @@ export default function RegisterPage() {
         </>
       )}
 
-      <form onSubmit={handleRegister} className="space-y-5">
+      <form onSubmit={handleRegister} noValidate className="space-y-5">
         <div>
           <label className={labelClass} htmlFor="name">
             Name

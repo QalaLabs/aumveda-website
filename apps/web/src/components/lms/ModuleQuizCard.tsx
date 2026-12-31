@@ -35,11 +35,11 @@ export default function ModuleQuizCard({ quiz, onQuizPassed }: ModuleQuizCardPro
           scorePct: quiz.userSubmission.scorePct,
           isPassed: quiz.userSubmission.isPassed,
           correctAnswers: quiz.questions.reduce((acc, q) => {
-            acc[q.id] = q.correctIndex
+            if (typeof q.correctIndex === 'number') acc[q.id] = q.correctIndex
             return acc
           }, {} as Record<string, number>),
           explanations: quiz.questions.reduce((acc, q) => {
-            acc[q.id] = q.explanation
+            if (typeof q.explanation === 'string') acc[q.id] = q.explanation
             return acc
           }, {} as Record<string, string>),
         }

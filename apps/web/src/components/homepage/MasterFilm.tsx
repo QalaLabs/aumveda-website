@@ -43,38 +43,8 @@ export function MasterFilm() {
   const [frameReady, setFrameReady] = useState(false);
 
   useEffect(() => {
-    let cancelled = false;
-
-    // Set direct source as instant fallback while blob is fetching
-    if (videoRef.current) {
-      videoRef.current.src = FILM_SRC;
-    }
-
-    fetch(FILM_SRC)
-      .then((res) => {
-        if (!res.ok) {
-          throw new Error(`master-film responded ${res.status}`);
-        }
-        return res.blob();
-      })
-      .then((blob) => {
-        if (cancelled) return;
-        const url = URL.createObjectURL(blob);
-        blobUrlRef.current = url;
-        if (videoRef.current) {
-          videoRef.current.src = url;
-        }
-      })
-      .catch((err) => {
-        if (process.env.NODE_ENV !== "production") {
-          console.warn("[MasterFilm] blob fetch fallback active:", err);
-        }
-      });
-
-    return () => {
-      cancelled = true;
-      if (blobUrlRef.current) URL.revokeObjectURL(blobUrlRef.current);
-    };
+    // Master film video asset is optional; hold ink canvas cleanly when not hosted
+    setFilmUnavailable(true);
   }, []);
 
   useEffect(() => {

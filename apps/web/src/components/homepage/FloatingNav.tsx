@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ShoppingBag } from "lucide-react";
+import { Menu, ShoppingBag, X } from "lucide-react";
 import { useScrollProgress } from "./useScrollProgress";
 import { useCart } from "@/lib/cart";
 import { useCartDrawer } from "@/components/cart/CartDrawer";
@@ -23,6 +23,7 @@ const SECTIONS = [
 
 export function FloatingNav() {
   const [scrolled, setScrolled] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
   const progress = useScrollProgress((s) => s.progress);
   const { totalItems } = useCart();
   const { openCart } = useCartDrawer();
@@ -50,7 +51,7 @@ export function FloatingNav() {
 
       {/* Main Luxury Header */}
       <header
-        className={`fixed inset-x-0 top-0 z-40 flex items-center justify-between gap-2 px-3 py-3 sm:px-6 sm:py-4 md:px-12 transition-all duration-500 ${
+        className={`fixed inset-x-0 top-0 z-[100] flex items-center justify-between gap-2 px-3 py-3 sm:px-6 sm:py-4 md:px-12 transition-all duration-500 ${
           scrolled
             ? "bg-[hsl(var(--av-ink)/0.82)] backdrop-blur-lg border-b border-[hsl(var(--av-parchment)/0.08)] sm:py-3.5 shadow-2xl"
             : "bg-transparent"
@@ -123,8 +124,43 @@ export function FloatingNav() {
             <span>Begin</span>
             <span aria-hidden="true">&rarr;</span>
           </Link>
+
+          <button
+            type="button"
+            onClick={() => setMobileOpen((prev) => !prev)}
+            aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
+            aria-expanded={mobileOpen}
+            className="lg:hidden min-h-[44px] min-w-[44px] p-2 rounded-full text-[hsl(var(--av-parchment))] hover:text-[hsl(var(--av-gold-soft))] hover:bg-white/10 transition-colors flex items-center justify-center"
+          >
+            {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          </button>
         </div>
       </header>
+
+      {mobileOpen && (
+        <div className="fixed inset-x-0 top-[64px] z-[99] lg:hidden bg-[hsl(var(--av-ink)/0.96)] backdrop-blur-xl border-b border-[hsl(var(--av-parchment)/0.12)] px-6 py-6 flex flex-col gap-3 shadow-2xl">
+          {[
+            { label: "Origin", href: "#origin" },
+            { label: "Philosophy", href: "#philosophy" },
+            { label: "Daily Dose", href: "#dose" },
+            { label: "Services", href: "/services" },
+            { label: "Retreats", href: "/retreats" },
+            { label: "Tools", href: "/tools" },
+            { label: "Shop", href: "/shop" },
+            { label: "Academy", href: "/courses" },
+            { label: "Contact", href: "/contact" },
+          ].map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              onClick={() => setMobileOpen(false)}
+              className="py-2 text-xs uppercase tracking-[0.22em] text-[hsl(var(--av-parchment)/0.85)] hover:text-[hsl(var(--av-gold-soft))] transition-colors"
+            >
+              {item.label}
+            </Link>
+          ))}
+        </div>
+      )}
     </>
   );
 }
