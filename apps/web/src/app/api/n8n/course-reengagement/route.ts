@@ -3,7 +3,7 @@ import { prisma } from '@aumveda/db'
 
 function verifyAuth(req: NextRequest): boolean {
   const secret = process.env.N8N_WEBHOOK_SECRET
-  if (!secret) return true
+  if (!secret) return false
   const authHeader = req.headers.get('authorization')
   return authHeader === `Bearer ${secret}`
 }

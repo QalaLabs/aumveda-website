@@ -52,8 +52,24 @@ async function dispatchWithRetry(url: string, payload: unknown, attempt = 1): Pr
  * a failed notification must not block the client's completed-portal experience, but it
  * is logged so it can be replayed manually if n8n is unreachable.
  */
+function verifyAuth(req: NextRequest): boolean {
+  const secret = process.env.N8N_WEBHOOK_SECRET || process.env.CRON_SECRET
+  if (!secret) return false
+  const authHeader = req.headers.get('authorization')
+  return authHeader === `Bearer ${secret}`
+}
+
 export async function POST(req: NextRequest) {
-  const body = (await req.json()) as Partial<PortalCompletedPayload>
+  if (!verifyAuth(req)) {
+    return NextResponse.json({ ok: false, error: 'Unauthorized' }, { status: 401 })
+  }
+
+  let body: Partial<PortalCompletedPayload>
+  try {
+    body = (await req.json()) as Partial<PortalCompletedPayload>
+  } catch {
+    return NextResponse.json({ ok: false, error: 'Invalid JSON body' }, { status: 400 })
+  }
 
   if (!body.sessionId) {
     return NextResponse.json({ ok: false, error: 'sessionId is required' }, { status: 400 })

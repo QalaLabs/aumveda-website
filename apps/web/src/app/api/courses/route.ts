@@ -6,53 +6,56 @@ import { r2PublicUrl } from '@/lib/r2'
 export const dynamic = 'force-dynamic'
 
 export async function GET() {
-  const session = await getApiSession()
-  if (!session?.user?.id) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-  }
+  try {
+    const session = await getApiSession()
+    const userId = session?.user?.id ?? null
 
-  const [published, enrollments, progressRows] = await Promise.all([
-    prisma.course.findMany({
-      where: { isPublished: true },
-      orderBy: { createdAt: 'asc' },
-      select: {
-        id: true,
-        slug: true,
-        title: true,
-        description: true,
-        thumbnailKey: true,
-        thumbnailUrl: true,
-        isPaid: true,
-        priceCents: true,
-        modules: {
-          orderBy: { sortOrder: 'asc' },
-          select: {
-            id: true,
-            title: true,
-            durationSec: true,
-            isPreview: true,
-            sortOrder: true,
-            lessons: {
-              select: {
-                id: true,
-                title: true,
-                durationSeconds: true,
-                isFreePreview: true,
+    const [published, enrollments, progressRows] = await Promise.all([
+      prisma.course.findMany({
+        where: { isPublished: true },
+        orderBy: { createdAt: 'asc' },
+        select: {
+          id: true,
+          slug: true,
+          title: true,
+          description: true,
+          thumbnailKey: true,
+          thumbnailUrl: true,
+          isPaid: true,
+          priceCents: true,
+          modules: {
+            orderBy: { sortOrder: 'asc' },
+            select: {
+              id: true,
+              title: true,
+              durationSec: true,
+              isPreview: true,
+              sortOrder: true,
+              lessons: {
+                select: {
+                  id: true,
+                  title: true,
+                  durationSeconds: true,
+                  isFreePreview: true,
+                },
               },
             },
           },
         },
-      },
-    }),
-    prisma.courseEnrollment.findMany({
-      where: { userId: session.user.id, status: { in: ['ACTIVE', 'COMPLETED'] } },
-      select: { courseId: true },
-    }),
-    prisma.lessonProgress.findMany({
-      where: { userId: session.user.id },
-      select: { lessonId: true, isCompleted: true, watchTimeSeconds: true },
-    }),
-  ])
+      }),
+      userId
+        ? prisma.courseEnrollment.findMany({
+            where: { userId, status: { in: ['ACTIVE', 'COMPLETED'] } },
+            select: { courseId: true },
+          })
+        : Promise.resolve([]),
+      userId
+        ? prisma.lessonProgress.findMany({
+            where: { userId },
+            select: { lessonId: true, isCompleted: true, watchTimeSeconds: true },
+          })
+        : Promise.resolve([]),
+    ])
 
   const enrolledSet = new Set(enrollments.map((e: { courseId: string }) => e.courseId))
   const progressByLesson = new Map(progressRows.map((p: { lessonId: string; isCompleted: boolean; watchTimeSeconds: number }) => [p.lessonId, p]))
@@ -110,7 +113,11 @@ export async function GET() {
 
   return NextResponse.json({
     success: true,
-    user: { id: session.user.id, email: session.user.email ?? '' },
+    user: session?.user ? { id: session.user.id, email: session.user.email ?? '' } : null,
     courses,
   })
+  } catch (err) {
+    console.warn('[api/courses] Failed to load courses:', err)
+    return NextResponse.json({ success: true, user: null, courses: [], degraded: true })
+  }
 }

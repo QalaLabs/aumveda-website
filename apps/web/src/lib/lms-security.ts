@@ -1,6 +1,13 @@
 import { createHmac, timingSafeEqual } from 'crypto'
 
-const JWT_SECRET = process.env.COURSE_JWT_SECRET || process.env.NEXTAUTH_SECRET || 'aumveda-lms-secure-jwt-key-2026'
+function getJwtSecret(): string {
+  const secret = process.env.COURSE_JWT_SECRET || process.env.NEXTAUTH_SECRET
+  if (secret) return secret
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error('COURSE_JWT_SECRET or NEXTAUTH_SECRET must be set in production')
+  }
+  return 'aumveda-lms-dev-only-key'
+}
 const SEP = '.'
 
 function b64url(data: string): string {
@@ -32,7 +39,7 @@ export function signPlaybackToken(
     exp: now + ttlSec,
   }
   const data = b64url(JSON.stringify(fullPayload))
-  const sig = createHmac('sha256', JWT_SECRET).update(data).digest('base64url')
+  const sig = createHmac('sha256', getJwtSecret()).update(data).digest('base64url')
   return `${data}${SEP}${sig}`
 }
 
@@ -47,7 +54,7 @@ export function verifyPlaybackToken(token: string): PlaybackTokenPayload | null 
     const sig = token.slice(idx + 1)
     if (!data || !sig) return null
 
-    const expected = createHmac('sha256', JWT_SECRET).update(data).digest('base64url')
+    const expected = createHmac('sha256', getJwtSecret()).update(data).digest('base64url')
     const expectedBuf = Buffer.from(expected)
     const sigBuf = Buffer.from(sig)
     if (sigBuf.length !== expectedBuf.length || !timingSafeEqual(sigBuf, expectedBuf)) {
@@ -70,7 +77,7 @@ export function verifyPlaybackToken(token: string): PlaybackTokenPayload | null 
  */
 export function generateForensicHash(studentId: string, email: string): string {
   const raw = `${studentId}:${email}:aumveda_forensic_salt`
-  const hash = createHmac('sha256', JWT_SECRET).update(raw).digest('hex')
+  const hash = createHmac('sha256', getJwtSecret()).update(raw).digest('hex')
   return `AV-HASH-${hash.slice(0, 10).toUpperCase()}`
 }
 

@@ -6,7 +6,7 @@ import { getDailyDoseEmailHtml } from '@/lib/notifications/email-templates'
 
 function isAuthorized(req: NextRequest): boolean {
   const secret = process.env.CRON_SECRET || process.env.N8N_WEBHOOK_SECRET
-  if (!secret) return true // Allow local dev
+  if (!secret) return false
   const authHeader = req.headers.get('authorization')
   return authHeader === `Bearer ${secret}`
 }
@@ -32,50 +32,62 @@ export async function GET(req: NextRequest) {
     const doseAudio = dose?.audioUrl || 'https://assets.aumveda.com/audio/daily-dose-default.mp3'
     const ritualUrl = `${process.env.NEXT_PUBLIC_APP_URL || 'https://app.aumveda.com'}/daily-dose/${doseSlug}`
 
-    // 2. Query users with verified accounts or phone/email
-    const users = await prisma.user.findMany({
-      select: {
-        id: true,
-        name: true,
-        email: true,
-        phone: true,
-        dominantChakra: true,
-      },
-      take: 150,
-    })
-
+    // 2. Paginate through users in batches of 150 using cursor pagination
+    let totalRecipients = 0
     let pushCount = 0
     let emailCount = 0
+    let cursorId: string | undefined
 
-    for (const user of users) {
-      const firstName = user.name?.split(' ')[0] || 'Seeker'
+    while (true) {
+      const users = await prisma.user.findMany({
+        select: {
+          id: true,
+          name: true,
+          email: true,
+          phone: true,
+          dominantChakra: true,
+        },
+        orderBy: { id: 'asc' },
+        take: 150,
+        ...(cursorId ? { cursor: { id: cursorId }, skip: 1 } : {}),
+      })
 
-      // A. Device Push Notification Hit
-      await sendDeviceNotification({
-        userId: user.id,
-        title: `✨ Your Daily Dose is Ready (${doseChakra})`,
-        body: `${firstName}, begin your sacred morning practice: ${doseTitle}`,
-        clickActionUrl: ritualUrl,
-      }).catch((err) => console.warn('[Daily Dose Push Error]:', err))
-      pushCount++
+      if (users.length === 0) break
+      totalRecipients += users.length
+      cursorId = users[users.length - 1].id
 
-      // B. Email Hit
-      if (user.email) {
-        const html = getDailyDoseEmailHtml({
-          name: firstName,
-          chakra: doseChakra,
-          title: doseTitle,
-          audioUrl: doseAudio,
-          ritualUrl,
-        })
+      for (const user of users) {
+        const firstName = user.name?.split(' ')[0] || 'Seeker'
 
-        await sendEmail({
-          to: user.email,
-          subject: `✨ Morning Alignment: ${doseTitle} • Aumveda Daily Dose`,
-          html,
-        }).catch((err) => console.warn('[Daily Dose Email Error]:', err))
-        emailCount++
+        // A. Device Push Notification Hit
+        await sendDeviceNotification({
+          userId: user.id,
+          title: `✨ Your Daily Dose is Ready (${doseChakra})`,
+          body: `${firstName}, begin your sacred morning practice: ${doseTitle}`,
+          clickActionUrl: ritualUrl,
+        }).catch((err) => console.warn('[Daily Dose Push Error]:', err))
+        pushCount++
+
+        // B. Email Hit
+        if (user.email) {
+          const html = getDailyDoseEmailHtml({
+            name: firstName,
+            chakra: doseChakra,
+            title: doseTitle,
+            audioUrl: doseAudio,
+            ritualUrl,
+          })
+
+          await sendEmail({
+            to: user.email,
+            subject: `✨ Morning Alignment: ${doseTitle} • Aumveda Daily Dose`,
+            html,
+          }).catch((err) => console.warn('[Daily Dose Email Error]:', err))
+          emailCount++
+        }
       }
+
+      if (users.length < 150) break
     }
 
     // 3. Log event audit record in DB
@@ -98,7 +110,7 @@ export async function GET(req: NextRequest) {
       success: true,
       doseTitle,
       doseChakra,
-      recipients: users.length,
+      recipients: totalRecipients,
       pushCount,
       emailCount,
     })

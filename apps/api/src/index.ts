@@ -28,8 +28,13 @@ async function bootstrap() {
     credentials: true,
   })
 
+  const cookieSecret = process.env.NEXTAUTH_SECRET
+  if (!cookieSecret && process.env.NODE_ENV === 'production') {
+    throw new Error('NEXTAUTH_SECRET must be set in production')
+  }
+
   await app.register(cookie, {
-    secret: process.env.NEXTAUTH_SECRET ?? 'dev-cookie-secret',
+    secret: cookieSecret ?? 'dev-cookie-secret',
   })
 
   await app.register(rateLimit, {

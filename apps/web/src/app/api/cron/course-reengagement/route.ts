@@ -6,7 +6,7 @@ import { getCourseReengagementEmailHtml } from '@/lib/notifications/email-templa
 
 function isAuthorized(req: NextRequest): boolean {
   const secret = process.env.CRON_SECRET || process.env.N8N_WEBHOOK_SECRET
-  if (!secret) return true
+  if (!secret) return false
   const authHeader = req.headers.get('authorization')
   return authHeader === `Bearer ${secret}`
 }

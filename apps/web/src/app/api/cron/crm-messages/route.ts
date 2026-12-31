@@ -24,6 +24,15 @@ export async function POST(req: NextRequest) {
   let sent = 0
   let failed = 0
 
+function escapeHtml(text: string): string {
+  return text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
+}
+
   for (const msg of queued) {
     let nextStatus: 'sent' | 'failed' = 'failed'
 
@@ -32,7 +41,7 @@ export async function POST(req: NextRequest) {
         const res = await sendEmail({
           to: msg.recipient,
           subject: msg.subject || 'Update from AUMVEDA',
-          html: `<p>${msg.body.replace(/\n/g, '<br />')}</p>`,
+          html: `<p>${escapeHtml(msg.body).replace(/\n/g, '<br />')}</p>`,
           text: msg.body,
         })
         if (!res.simulated) {

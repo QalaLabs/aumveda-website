@@ -54,13 +54,13 @@ async function resolveAuthoritativeItemPrice(item: {
       if (dbService) {
         if (!dbService.isActive) return null
         const inr = dbService.salePriceINR != null ? Number(dbService.salePriceINR) : Number(dbService.priceINR)
-        return { priceCents: Math.round(inr * 100), title: item.title || dbService.name }
+        return { priceCents: Math.round(inr * 100), title: dbService.name }
       }
     } catch {
       // Fall through to static service catalog if DB lookup fails
     }
     const staticService = SERVICE_CATALOG[slugStr] || SERVICE_CATALOG[strippedId]
-    if (staticService) return { priceCents: staticService.priceCents, title: item.title || staticService.title }
+    if (staticService) return { priceCents: staticService.priceCents, title: staticService.title }
     return null
   }
 
@@ -227,10 +227,6 @@ export async function POST(request: NextRequest) {
     if (hasCourse && !session?.user?.id) {
       return NextResponse.json({ error: 'Please sign in to buy a course.' }, { status: 401 })
     }
-    // order_items.productId is required, so a course line borrows an existing product id
-    const placeholderProduct = hasCourse
-      ? await prisma.product.findFirst({ select: { id: true }, orderBy: { id: 'asc' } }).catch(() => null)
-      : null
 
     let subtotalCents = 0
     let taxCents = 0
@@ -244,7 +240,7 @@ export async function POST(request: NextRequest) {
       subtotalCents += lineSubtotal
 
       let gstRate = 0.03
-      if (item.productType === 'service' || item.productType === 'course') {
+      if (item.productType === 'service' || item.productType === 'course' || item.productType === 'digital') {
         gstRate = 0.18
       } else {
         physicalItemsCount += item.quantity
@@ -303,16 +299,20 @@ export async function POST(request: NextRequest) {
           },
           items: {
             create: resolvedItems.map(item => {
-              const numId =
+              const itemType = item.productType === 'service' ? 'SERVICE' : (item.courseId || item.productType === 'course' ? 'COURSE' : 'PRODUCT')
+              const parsedProductId =
                 item.resolvedProductId ??
-                (item.courseId ? placeholderProduct?.id : undefined) ??
-                (typeof item.productId === 'number' ? item.productId : parseInt(String(item.productId || '1'), 10))
+                (itemType === 'PRODUCT' && typeof item.productId === 'number'
+                  ? item.productId
+                  : itemType === 'PRODUCT' && typeof item.productId === 'string' && /^\d+$/.test(item.productId)
+                    ? parseInt(item.productId, 10)
+                    : null)
               return {
-                productId: isNaN(numId) ? 1 : numId,
+                productId: itemType === 'PRODUCT' ? parsedProductId : null,
                 courseId: item.courseId ?? null,
                 name: item.title,
                 quantity: item.quantity,
-                itemType: item.productType === 'service' ? 'SERVICE' : (item.courseId || item.productType === 'course' ? 'COURSE' : 'PRODUCT'),
+                itemType,
                 unitPriceINR: item.priceCents / 100,
                 totalPriceINR: (item.priceCents * item.quantity) / 100,
                 priceCents: item.priceCents,
@@ -323,17 +323,8 @@ export async function POST(request: NextRequest) {
         include: { items: true },
       })
     } catch (dbErr) {
-      console.warn('[checkout] Order DB insertion warning (using memory order):', dbErr)
-      // Without a saved order the webhook cannot unlock the course, so do not take the payment
-      if (hasCourse) {
-        return NextResponse.json({ error: 'We could not create your order. Please try again.' }, { status: 503 })
-      }
-      order = {
-        id: `ord_${orderNumber}`,
-        orderNumber,
-        totalAmountINR: totalCents / 100,
-        totalCents,
-      }
+      console.error('[checkout] Order DB insertion failed:', dbErr)
+      return NextResponse.json({ error: 'We could not create your order. Please try again.' }, { status: 503 })
     }
 
     // If Pay on Delivery (COD), skip Easebuzz redirect and confirm directly
@@ -446,14 +437,10 @@ export async function POST(request: NextRequest) {
       })
     } catch (paymentErr: unknown) {
       console.error('[checkout] Easebuzz initiation exception:', paymentErr)
-      return NextResponse.json({
-        success: true,
-        orderId: order.id || order.orderNumber,
-        orderNumber: order.orderNumber,
-        paymentUrl: `${returnUrl}&simulated=true`,
-        totalInr: totalCents / 100,
-        note: 'Payment gateway in simulated mode.',
-      })
+      return NextResponse.json(
+        { success: false, error: 'Unable to initiate payment gateway. Please try again.' },
+        { status: 502 },
+      )
     }
   } catch (err: unknown) {
     console.error('[checkout] Unexpected error:', err)

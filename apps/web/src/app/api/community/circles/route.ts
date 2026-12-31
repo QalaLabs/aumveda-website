@@ -60,28 +60,28 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ ok: false, error: 'Circle not found' }, { status: 404 })
     }
 
-    // Idempotent: only the first RSVP for this user+circle increments the counters.
-    const existing = await prisma.liveCircleRSVP.findUnique({
-      where: { userId_circleId: { userId, circleId: circle.id } },
-    })
-    if (existing) {
-      return NextResponse.json({ ok: true, data: { circle, alreadyRsvped: true } })
-    }
+    const result = await prisma.$transaction(async (tx) => {
+      const existing = await tx.liveCircleRSVP.findUnique({
+        where: { userId_circleId: { userId, circleId: circle.id } },
+      })
+      if (existing) {
+        return { circle, alreadyRsvped: true }
+      }
 
-    const [, updatedCircle] = await Promise.all([
-      prisma.liveCircleRSVP.create({ data: { userId, circleId: circle.id } }),
-      prisma.liveCircle.update({
+      await tx.liveCircleRSVP.create({ data: { userId, circleId: circle.id } })
+      const updatedCircle = await tx.liveCircle.update({
         where: { id: circle.id },
         data: { attendeeCount: { increment: 1 } },
-      }),
-      prisma.communityMember.upsert({
+      })
+      await tx.communityMember.upsert({
         where: { userId },
         create: { userId, circlesAttended: 1, lastActiveAt: new Date() },
         update: { circlesAttended: { increment: 1 }, lastActiveAt: new Date() },
-      }),
-    ])
+      })
+      return { circle: updatedCircle, alreadyRsvped: false }
+    })
 
-    return NextResponse.json({ ok: true, data: { circle: updatedCircle } })
+    return NextResponse.json({ ok: true, data: result })
   } catch (err) {
     console.error('[POST /api/community/circles]', err)
     return NextResponse.json({ ok: false, error: 'Failed to RSVP' }, { status: 500 })

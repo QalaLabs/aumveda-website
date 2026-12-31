@@ -29,47 +29,75 @@ export async function POST(
       return NextResponse.json({ ok: false, error: 'Challenge not found' }, { status: 404 })
     }
 
-    const existing = await prisma.challengeParticipation.findUnique({
-      where: { userId_challengeId: { userId, challengeId } },
+    const now = new Date()
+    const today = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()))
+
+    const result = await prisma.$transaction(async (tx) => {
+      const existing = await tx.challengeParticipation.findUnique({
+        where: { userId_challengeId: { userId, challengeId } },
+      })
+      if (!existing) {
+        return { kind: 'not_enrolled' as const }
+      }
+      if (existing.completedAt) {
+        return { kind: 'already_complete' as const, participation: existing }
+      }
+      if (existing.lastCheckInAt && existing.lastCheckInAt.getTime() >= today.getTime()) {
+        return { kind: 'already_checked_in' as const, participation: existing }
+      }
+
+      const daysCompleted = Math.min(existing.daysCompleted + 1, challenge.durationDays)
+      const nowComplete = daysCompleted >= challenge.durationDays
+
+      const claimed = await tx.challengeParticipation.updateMany({
+        where: {
+          userId,
+          challengeId,
+          completedAt: null,
+          OR: [{ lastCheckInAt: null }, { lastCheckInAt: { lt: today } }],
+        },
+        data: {
+          daysCompleted,
+          lastCheckInAt: today,
+          completedAt: nowComplete ? new Date() : null,
+        },
+      })
+
+      if (claimed.count === 0) {
+        const latest = await tx.challengeParticipation.findUnique({
+          where: { userId_challengeId: { userId, challengeId } },
+        })
+        return { kind: 'already_checked_in' as const, participation: latest }
+      }
+
+      if (nowComplete) {
+        await tx.communityMember.upsert({
+          where: { userId },
+          create: { userId, challengesCompleted: 1, lastActiveAt: new Date() },
+          update: { challengesCompleted: { increment: 1 }, lastActiveAt: new Date() },
+        })
+      }
+
+      const participation = await tx.challengeParticipation.findUnique({
+        where: { userId_challengeId: { userId, challengeId } },
+      })
+      return { kind: 'ok' as const, participation }
     })
-    if (!existing) {
+
+    if (result.kind === 'not_enrolled') {
       return NextResponse.json(
         { ok: false, error: 'Not enrolled in this challenge' },
         { status: 400 }
       )
     }
-
-    if (existing.completedAt) {
-      return NextResponse.json({ ok: true, data: { participation: existing, alreadyComplete: true } })
+    if (result.kind === 'already_complete') {
+      return NextResponse.json({ ok: true, data: { participation: result.participation, alreadyComplete: true } })
+    }
+    if (result.kind === 'already_checked_in') {
+      return NextResponse.json({ ok: true, data: { participation: result.participation, alreadyCheckedInToday: true } })
     }
 
-    const today = new Date()
-    today.setHours(0, 0, 0, 0)
-    if (existing.lastCheckInAt && existing.lastCheckInAt.getTime() === today.getTime()) {
-      return NextResponse.json({ ok: true, data: { participation: existing, alreadyCheckedInToday: true } })
-    }
-
-    const daysCompleted = Math.min(existing.daysCompleted + 1, challenge.durationDays)
-    const nowComplete = daysCompleted >= challenge.durationDays
-
-    const participation = await prisma.challengeParticipation.update({
-      where: { userId_challengeId: { userId, challengeId } },
-      data: {
-        daysCompleted,
-        lastCheckInAt: today,
-        completedAt: nowComplete ? new Date() : null,
-      },
-    })
-
-    if (nowComplete) {
-      await prisma.communityMember.upsert({
-        where: { userId },
-        create: { userId, challengesCompleted: 1, lastActiveAt: new Date() },
-        update: { challengesCompleted: { increment: 1 }, lastActiveAt: new Date() },
-      })
-    }
-
-    return NextResponse.json({ ok: true, data: { participation } })
+    return NextResponse.json({ ok: true, data: { participation: result.participation } })
   } catch (err) {
     console.error('[POST /api/community/challenges/[id]/check-in]', err)
     return NextResponse.json({ ok: false, error: 'Failed to check in' }, { status: 500 })

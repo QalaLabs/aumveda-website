@@ -16,6 +16,13 @@ export async function POST(
 ) {
   try {
     const session = await getApiSession()
+    if (!session?.user?.id && process.env.NODE_ENV === 'production') {
+      return NextResponse.json(
+        { success: false, error: 'Authentication required to access lesson playback' },
+        { status: 401 },
+      )
+    }
+
     const userId = session?.user?.id || GUEST_USER_ID
     const userEmail = session?.user?.email || 'dev@aumveda.com'
     const userName = session?.user?.name || 'Dev Seeker'

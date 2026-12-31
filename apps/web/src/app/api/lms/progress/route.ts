@@ -46,27 +46,52 @@ export async function POST(req: NextRequest) {
       quizAnswers,
     } = parsed.data
 
-    // A signed playback token identifies the learner if the session cookie is missing
-    const tokenUserId = token ? verifyPlaybackToken(token)?.sub : undefined
+    // A signed playback token identifies the learner if the session cookie is missing,
+    // and must be bound to the same lessonId.
+    const tokenPayload = token ? verifyPlaybackToken(token) : null
+    const tokenUserId =
+      tokenPayload && tokenPayload.lessonId === lessonId ? tokenPayload.sub : undefined
     const userId = session?.user?.id || (tokenUserId !== GUEST_USER_ID ? tokenUserId : undefined)
-
-    // 1. Calculate watch progress percentage and 85% completion threshold
-    const percentCompleted =
-      durationSeconds > 0
-        ? Math.min(100, Math.round((watchTimeSeconds / durationSeconds) * 100))
-        : 0
 
     // Signed-out visitors can watch free previews, but there is no account to save progress to
     if (!userId) {
+      const percentCompleted =
+        durationSeconds > 0
+          ? Math.min(100, Math.round((watchTimeSeconds / durationSeconds) * 100))
+          : 0
       return NextResponse.json({ success: true, saved: false, lessonId, percentCompleted, isCompleted: false })
     }
+
+    const lessonInfo = await getLessonById(lessonId, userId)
+    if (!lessonInfo) {
+      return NextResponse.json({ success: false, error: 'Lesson not found' }, { status: 404 })
+    }
+
+    const hasAccess =
+      !lessonInfo.course.isPaid ||
+      lessonInfo.course.enrolled ||
+      lessonInfo.module.isPreview ||
+      lessonInfo.lesson.isFreePreview
+
+    if (!hasAccess) {
+      return NextResponse.json(
+        { success: false, error: 'Course enrollment required to record progress' },
+        { status: 403 },
+      )
+    }
+
+    const authoritativeDuration = lessonInfo.lesson.durationSeconds || durationSeconds || 600
+    const percentCompleted =
+      authoritativeDuration > 0
+        ? Math.min(100, Math.round((watchTimeSeconds / authoritativeDuration) * 100))
+        : 0
 
     // 2. Persist progress
     const { isCompleted: finalCompleted } = await updateLessonProgress(
       userId,
       lessonId,
       watchTimeSeconds,
-      durationSeconds,
+      authoritativeDuration,
       lastPositionSec,
     )
 

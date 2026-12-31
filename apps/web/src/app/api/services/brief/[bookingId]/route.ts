@@ -10,6 +10,9 @@ export async function GET(
 ) {
   try {
     const session = await getApiSession()
+    if (!session?.user?.id) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+    }
     const { bookingId } = params
 
     if (!bookingId) {

@@ -31,7 +31,9 @@ export async function POST(
 
     const { token, watchTimeSeconds, lastPositionSec = 0, durationSeconds } = parsed.data
 
-    const tokenUserId = token ? verifyPlaybackToken(token)?.sub : undefined
+    const tokenPayload = token ? verifyPlaybackToken(token) : null
+    const tokenUserId =
+      tokenPayload && tokenPayload.lessonId === params.lessonId ? tokenPayload.sub : undefined
     const userId = session?.user?.id || (tokenUserId !== GUEST_USER_ID ? tokenUserId : undefined)
 
     const lessonInfo = await getLessonById(params.lessonId, userId)
@@ -42,12 +44,25 @@ export async function POST(
       )
     }
 
-    const duration = durationSeconds || lessonInfo.lesson.durationSeconds || 600
-
     // Signed-out visitors can watch free previews, but there is no account to save progress to
     if (!userId) {
       return NextResponse.json({ success: true, saved: false, lessonId: params.lessonId, isCompleted: false })
     }
+
+    const hasAccess =
+      !lessonInfo.course.isPaid ||
+      lessonInfo.course.enrolled ||
+      lessonInfo.module.isPreview ||
+      lessonInfo.lesson.isFreePreview
+
+    if (!hasAccess) {
+      return NextResponse.json(
+        { success: false, error: 'Course enrollment required to record progress' },
+        { status: 403 },
+      )
+    }
+
+    const duration = lessonInfo.lesson.durationSeconds || durationSeconds || 600
 
     const result = await updateLessonProgress(
       userId,

@@ -9,7 +9,7 @@ export async function POST(req: NextRequest) {
 
   try {
     const { body, journalId } = await req.json()
-    if (!body || body.trim().length < 5) {
+    if (typeof body !== 'string' || body.trim().length < 5) {
       return NextResponse.json({ error: 'Write a longer entry to generate an AI reflection.' }, { status: 400 })
     }
 
@@ -26,6 +26,7 @@ export async function POST(req: NextRequest) {
             client_id: session.user.id,
             session_notes: [{ key_themes: body, practices: 'Reflection trigger' }],
           }),
+          signal: AbortSignal.timeout(10_000),
         })
 
         if (response.ok) {

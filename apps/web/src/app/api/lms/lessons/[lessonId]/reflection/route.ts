@@ -45,29 +45,13 @@ export async function POST(
 
     // Fetch lesson metadata for rich journal categorization
     const lessonInfo = await getLessonById(lessonId, userId)
-    const lessonTitle = lessonInfo?.lesson?.title || 'Course Lesson Reflection'
-    const courseTitle = lessonInfo?.course?.title || 'Aumveda Academy'
-
-    // 1. Direct write to user's Journal table in packages/db
-    let journalId: number | null = null
-    try {
-      const journalEntry = await prisma.journal.create({
-        data: {
-          userId,
-          title: `LMS Reflection: ${lessonTitle}`,
-          body: reflectionText,
-          mood: mood ?? 3,
-          tags: ['lms', 'reflection', courseTitle],
-          practitionerVisible: true,
-          isDeleted: false,
-        },
-      })
-      journalId = journalEntry.id
-    } catch (journalErr) {
-      console.warn('[Journal Direct Create Warning]:', (journalErr as any)?.message)
+    if (!lessonInfo) {
+      return NextResponse.json({ success: false, error: 'Lesson not found' }, { status: 404 })
     }
+    const lessonTitle = lessonInfo.lesson.title || 'Course Lesson Reflection'
+    const courseTitle = lessonInfo.course.title || 'Aumveda Academy'
 
-    // 2. Persist in LessonReflection and cache
+    // Persist in LessonReflection, Journal, and cache (avoiding duplicate Journal rows)
     await saveLessonReflection(
       userId,
       lessonId,
@@ -79,7 +63,6 @@ export async function POST(
 
     return NextResponse.json({
       success: true,
-      journalId,
       lessonId,
       message: 'In-lesson micro-journal reflection saved directly to your Sacred Journal.',
       savedAt: new Date().toISOString(),

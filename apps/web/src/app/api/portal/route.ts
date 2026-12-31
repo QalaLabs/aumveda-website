@@ -154,34 +154,63 @@ export async function POST(req: NextRequest) {
     const { sessionId, portalData } = parsed.data
     let userId = parsed.data.userId ?? null
 
-    // Step 6 email-capture branch: upsert the user by email (idempotent for
-    // duplicate portal runs) and stamp the birth-chart fields on `users`.
+    const { getServerSession } = await import('next-auth')
+    const { authOptions } = await import('@/lib/auth')
+    const session = await getServerSession(authOptions)
+    const isAdmin = session?.user?.role === 'admin' || session?.user?.role === 'super_admin'
+
+    if (userId && (!session?.user?.id || (session.user.id !== userId && !isAdmin))) {
+      return NextResponse.json(
+        { ok: false, error: session?.user?.id ? 'Forbidden' : 'Authentication required' },
+        { status: session?.user?.id ? 403 : 401 },
+      )
+    }
+
+    // Step 6 email-capture branch: create new lead or update own authenticated user
     if (portalData.email) {
-      const user = await prisma.user.upsert({
-        where: { email: portalData.email.toLowerCase() },
-        update: {
-          dob: portalData.dob ? new Date(portalData.dob) : undefined,
-          birthLat: portalData.birthLat ?? undefined,
-          birthLng: portalData.birthLng ?? undefined,
-          placeOfBirth: portalData.placeOfBirth ?? undefined,
-          timeOfBirth: portalData.timeOfBirth ?? undefined,
-          sunSign: portalData.sunSign ?? undefined,
-          moonSign: portalData.moonSign ?? undefined,
-          risingSign: portalData.risingSign ?? undefined,
-        },
-        create: {
-          email: portalData.email.toLowerCase(),
-          dob: portalData.dob ? new Date(portalData.dob) : null,
-          birthLat: portalData.birthLat ?? null,
-          birthLng: portalData.birthLng ?? null,
-          placeOfBirth: portalData.placeOfBirth ?? null,
-          timeOfBirth: portalData.timeOfBirth ?? null,
-          sunSign: portalData.sunSign ?? null,
-          moonSign: portalData.moonSign ?? null,
-          risingSign: portalData.risingSign ?? null,
-        },
+      const normalizedEmail = portalData.email.toLowerCase()
+      const existingUser = await prisma.user.findUnique({
+        where: { email: normalizedEmail },
+        select: { id: true },
       })
-      userId = user.id
+
+      if (existingUser) {
+        if (!session?.user?.id || (session.user.id !== existingUser.id && !isAdmin)) {
+          return NextResponse.json(
+            { ok: false, error: session?.user?.id ? 'Forbidden' : 'Authentication required to update existing account' },
+            { status: session?.user?.id ? 403 : 401 },
+          )
+        }
+        const user = await prisma.user.update({
+          where: { id: existingUser.id },
+          data: {
+            dob: portalData.dob ? new Date(portalData.dob) : undefined,
+            birthLat: portalData.birthLat ?? undefined,
+            birthLng: portalData.birthLng ?? undefined,
+            placeOfBirth: portalData.placeOfBirth ?? undefined,
+            timeOfBirth: portalData.timeOfBirth ?? undefined,
+            sunSign: portalData.sunSign ?? undefined,
+            moonSign: portalData.moonSign ?? undefined,
+            risingSign: portalData.risingSign ?? undefined,
+          },
+        })
+        userId = user.id
+      } else {
+        const user = await prisma.user.create({
+          data: {
+            email: normalizedEmail,
+            dob: portalData.dob ? new Date(portalData.dob) : null,
+            birthLat: portalData.birthLat ?? null,
+            birthLng: portalData.birthLng ?? null,
+            placeOfBirth: portalData.placeOfBirth ?? null,
+            timeOfBirth: portalData.timeOfBirth ?? null,
+            sunSign: portalData.sunSign ?? null,
+            moonSign: portalData.moonSign ?? null,
+            risingSign: portalData.risingSign ?? null,
+          },
+        })
+        userId = user.id
+      }
     }
 
     if (!userId) {
@@ -198,14 +227,6 @@ export async function POST(req: NextRequest) {
 
     if (!targetUser) {
       return NextResponse.json({ ok: false, error: 'User not found' }, { status: 404 })
-    }
-
-    // If caller has an active session, ensure they are not mutating another user's portal data
-    const { getServerSession } = await import('next-auth')
-    const { authOptions } = await import('@/lib/auth')
-    const session = await getServerSession(authOptions)
-    if (session?.user?.id && session.user.id !== userId && session.user.role !== 'admin' && session.user.role !== 'super_admin') {
-      return NextResponse.json({ ok: false, error: 'Forbidden' }, { status: 403 })
     }
 
     const updateData = projectPortalData(portalData)

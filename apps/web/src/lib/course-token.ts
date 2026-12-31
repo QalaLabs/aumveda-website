@@ -10,11 +10,20 @@ function b64url(data: string): string {
  * Compact HMAC-signed token (payload.signature), self-contained and
  * verifiable without extra deps. Signed with COURSE_JWT_SECRET.
  */
+function getCourseTokenSecret(): string {
+  const secret = process.env.COURSE_JWT_SECRET || process.env.NEXTAUTH_SECRET
+  if (secret) return secret
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error('COURSE_JWT_SECRET or NEXTAUTH_SECRET must be set in production')
+  }
+  return 'aumveda-course-dev-only-key'
+}
+
 export function signCourseToken(
   payload: Record<string, unknown>,
   ttlSec = 3600,
 ): string {
-  const secret = process.env.COURSE_JWT_SECRET || ''
+  const secret = getCourseTokenSecret()
   const now = Math.floor(Date.now() / 1000)
   const body = JSON.stringify({ ...payload, iat: now, exp: now + ttlSec })
   const data = b64url(body)
@@ -30,7 +39,7 @@ export function verifyCourseToken(token: string): Record<string, unknown> | null
     const sig = token.slice(idx + 1)
     if (!data || !sig) return null
 
-    const secret = process.env.COURSE_JWT_SECRET || ''
+    const secret = getCourseTokenSecret()
     const expected = createHmac('sha256', secret).update(data).digest('base64url')
     const expectedBuf = Buffer.from(expected)
     const sigBuf = Buffer.from(sig)

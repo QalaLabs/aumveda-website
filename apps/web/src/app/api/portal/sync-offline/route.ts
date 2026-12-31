@@ -11,7 +11,7 @@ const offlineStepSchema = z.object({
 })
 
 const syncPayloadSchema = z.object({
-  steps: z.array(offlineStepSchema).min(1),
+  steps: z.array(offlineStepSchema).min(1).max(50),
 })
 
 export async function POST(req: NextRequest) {
@@ -52,20 +52,29 @@ export async function POST(req: NextRequest) {
         }
       }
 
-      // If an email exists, link to User and upsert UserPortalData
+      // If an email exists, link to User and upsert UserPortalData (only if new user or authenticated owner)
       if (userEmail) {
-        try {
-          const user = await prisma.user.upsert({
-            where: { email: userEmail },
-            create: {
-              email: userEmail,
-              role: 'client',
-              profile: { create: {} },
-            },
-            update: {},
-          })
+        const { getServerSession } = await import('next-auth')
+        const { authOptions } = await import('@/lib/auth')
+        const session = await getServerSession(authOptions)
+        const existingUser = await prisma.user.findUnique({
+          where: { email: userEmail },
+          select: { id: true },
+        })
 
-          await prisma.userPortalData.upsert({
+        if (existingUser && (!session?.user?.id || (session.user.id !== existingUser.id && session.user.role !== 'admin' && session.user.role !== 'super_admin'))) {
+          continue
+        }
+
+        const user = existingUser ?? await prisma.user.create({
+          data: {
+            email: userEmail,
+            role: 'client',
+            profile: { create: {} },
+          },
+        })
+
+        await prisma.userPortalData.upsert({
             where: { userId: user.id },
             create: {
               userId: user.id,
@@ -113,9 +122,6 @@ export async function POST(req: NextRequest) {
               portalCompletedAt: mergedData.portalCompletedAt ? new Date(mergedData.portalCompletedAt as string) : undefined,
             },
           })
-        } catch (dbErr) {
-          console.warn('Offline sync DB upsert skipped/failed:', dbErr)
-        }
       }
 
       syncedCount += sessionSteps.length

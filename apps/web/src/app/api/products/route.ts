@@ -11,13 +11,19 @@ export async function GET(request: NextRequest) {
     const { searchParams } = new URL(request.url)
 
     if (session?.user?.id) {
-      const query = productListQuerySchema.parse({
+      const parsedQuery = productListQuerySchema.safeParse({
         search: searchParams.get('search') ?? undefined,
         category: searchParams.get('category') ?? undefined,
         page: searchParams.get('page') ?? '1',
         limit: searchParams.get('limit') ?? '50',
       })
-      const result = await listProducts(query)
+      if (!parsedQuery.success) {
+        return NextResponse.json(
+          { error: parsedQuery.error.issues[0]?.message ?? 'Invalid query parameters' },
+          { status: 400 },
+        )
+      }
+      const result = await listProducts(parsedQuery.data)
       return NextResponse.json({ success: true, products: result.products, total: result.total })
     }
 

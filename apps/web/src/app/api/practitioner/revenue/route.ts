@@ -39,16 +39,20 @@ export async function GET() {
         },
         _sum: { amountPaid: true },
       }),
-      prisma.package.aggregate({
-        where: { purchasedAt: { gte: monthStart, lt: nextMonthStart } },
-        _sum: { amountPaid: true },
-        _count: { id: true },
-      }),
-      prisma.subscription.aggregate({
-        where: { status: 'active' },
-        _sum: { amount: true },
-        _count: { id: true },
-      }),
+      isClinicWide
+        ? prisma.package.aggregate({
+            where: { purchasedAt: { gte: monthStart, lt: nextMonthStart } },
+            _sum: { amountPaid: true },
+            _count: { id: true },
+          })
+        : Promise.resolve({ _sum: { amountPaid: null }, _count: { id: 0 } }),
+      isClinicWide
+        ? prisma.subscription.aggregate({
+            where: { status: 'active' },
+            _sum: { amount: true },
+            _count: { id: true },
+          })
+        : Promise.resolve({ _sum: { amount: null }, _count: { id: 0 } }),
       isClinicWide
         ? prisma.booking.groupBy({
             by: ['practitioner'],

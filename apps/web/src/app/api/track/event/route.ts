@@ -145,21 +145,28 @@ export async function POST(req: NextRequest) {
       location: geoLocation,
     }
 
-    const eventRecord = await prisma.event.create({
-      data: {
-        eventId,
-        userId: userId ?? undefined,
-        anonymousId,
-        sessionId,
-        pagePath,
-        eventName: finalEventName,
-        payload: JSON.parse(JSON.stringify(enrichedPayload)),
-        source: 'client',
-        ipAddress: clientIp,
-        userAgent,
-        forwarded: false,
-      },
-    })
+    let eventRecord: { eventId: string; id: number }
+    try {
+      eventRecord = await prisma.event.create({
+        data: {
+          eventId,
+          userId: userId ?? undefined,
+          anonymousId,
+          sessionId,
+          pagePath,
+          eventName: finalEventName,
+          payload: JSON.parse(JSON.stringify(enrichedPayload)),
+          source: 'client',
+          ipAddress: clientIp,
+          userAgent,
+          forwarded: false,
+        },
+        select: { id: true, eventId: true },
+      })
+    } catch (dbErr) {
+      console.warn('[Track Event API] Database unavailable, skipping persistence:', dbErr)
+      return NextResponse.json({ success: true, eventId, skippedDb: true, degraded: true }, { status: 202 })
+    }
 
     // Upsert visitor session & page view in MySQL
     if (sessionId && anonymousId) {

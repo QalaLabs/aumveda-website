@@ -36,41 +36,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Missing transaction identifier (txnid/easepayid)' }, { status: 400 })
     }
 
-    // ── 1. WEBHOOK EVENT LOG IDEMPOTENCY GUARD ────────────────────────
-    try {
-      const existingLog = await prisma.webhookEventLog.findUnique({
-        where: { eventId },
-      })
-
-      if (existingLog && existingLog.status === 'PROCESSED') {
-        console.log(`[Easebuzz Webhook] Idempotent skip: Event ${eventId} already processed.`)
-        return NextResponse.json({
-          ok: true,
-          status: 'ignored_duplicate',
-          message: 'Webhook already processed idempotently',
-          gatewayOrderId: txnid,
-          easebuzzTxnId: easepayid,
-        })
-      }
-
-      if (!existingLog) {
-        await prisma.webhookEventLog.create({
-          data: {
-            gateway: (payload.key as string)?.includes('sec') ? 'EASEBUZZ_SECONDARY' : 'EASEBUZZ_PRIMARY',
-            eventId,
-            eventType: (payload.status as string) === 'success' ? 'payment.success' : 'payment.failed',
-            payload: JSON.parse(JSON.stringify(payload)),
-            status: 'PROCESSING',
-          },
-        }).catch(err => {
-          console.warn('[Easebuzz Webhook] Warning creating WebhookEventLog:', err)
-        })
-      }
-    } catch (dbErr) {
-      console.warn('[Easebuzz Webhook] DB idempotency check warning:', dbErr)
-    }
-
-    // ── 2. STRICT SIGNATURE & HMAC-SHA512 CHECKSUM VERIFICATION ──────
+    // ── 1. STRICT SIGNATURE & HMAC-SHA512 CHECKSUM VERIFICATION ──────
     const hmacHeader = req.headers.get('x-easebuzz-signature') || req.headers.get('x-webhook-signature') || undefined
     const paymentProvider = getPaymentProvider()
 
@@ -81,9 +47,55 @@ export async function POST(req: NextRequest) {
     } catch (verifyErr: unknown) {
       console.error('[Easebuzz Webhook] Verification failed:', verifyErr)
       return NextResponse.json(
-        { error: 'Webhook signature verification failed', details: verifyErr instanceof Error ? verifyErr.message : String(verifyErr) },
+        { error: 'Webhook signature verification failed' },
         { status: 400 }
       )
+    }
+
+    // ── 2. WEBHOOK EVENT LOG IDEMPOTENCY GUARD ────────────────────────
+    try {
+      const existingLog = await prisma.webhookEventLog.findUnique({
+        where: { eventId },
+      })
+
+      if (existingLog && (existingLog.status === 'PROCESSED' || existingLog.status === 'PROCESSING')) {
+        console.log(`[Easebuzz Webhook] Idempotent skip: Event ${eventId} already ${existingLog.status}.`)
+        return NextResponse.json({
+          ok: true,
+          status: 'ignored_duplicate',
+          message: 'Webhook already processed idempotently',
+          gatewayOrderId: txnid,
+          easebuzzTxnId: easepayid,
+        })
+      }
+
+      if (!existingLog) {
+        try {
+          await prisma.webhookEventLog.create({
+            data: {
+              gateway: (payload.key as string)?.includes('sec') ? 'EASEBUZZ_SECONDARY' : 'EASEBUZZ_PRIMARY',
+              eventId,
+              eventType: (payload.status as string) === 'success' ? 'payment.success' : 'payment.failed',
+              payload: JSON.parse(JSON.stringify(payload)),
+              status: 'PROCESSING',
+            },
+          })
+        } catch (createErr: any) {
+          if (createErr?.code === 'P2002') {
+            console.log(`[Easebuzz Webhook] Concurrent duplicate skip for event ${eventId}.`)
+            return NextResponse.json({
+              ok: true,
+              status: 'ignored_duplicate',
+              message: 'Concurrent webhook already being processed',
+              gatewayOrderId: txnid,
+              easebuzzTxnId: easepayid,
+            })
+          }
+          console.warn('[Easebuzz Webhook] Warning creating WebhookEventLog:', createErr)
+        }
+      }
+    } catch (dbErr) {
+      console.warn('[Easebuzz Webhook] DB idempotency check warning:', dbErr)
     }
 
     if (!webhookResult) {
@@ -170,23 +182,55 @@ export async function POST(req: NextRequest) {
           )
         }
 
-        // Update Order to PAID with transaction identifiers
-        await prisma.order.update({
-          where: { id: order.id },
-          data: {
-            status: 'PAID',
-            paymentStatus: 'PAID',
-            paidAt: new Date(),
-            easebuzzPaymentId: easepayid,
-            gatewayPaymentId: easepayid,
+        // Atomically transition Order to PAID and decrement physical product inventory
+        const transitioned = await prisma.$transaction(async (tx) => {
+          const updated = await tx.order.updateMany({
+            where: {
+              id: order.id,
+              paymentStatus: { not: 'PAID' },
+            },
+            data: {
+              status: 'PAID',
+              paymentStatus: 'PAID',
+              paidAt: new Date(),
+              easebuzzPaymentId: easepayid,
+              gatewayPaymentId: easepayid,
+              gatewayOrderId: txnid,
+              easebuzzOrderId: txnid,
+              paymentGateway: gateway.includes('SECONDARY') ? 'EASEBUZZ_SECONDARY' : 'EASEBUZZ_PRIMARY',
+              gateway,
+              activationGuideSent: true,
+              paymentMeta: JSON.parse(JSON.stringify(payload)),
+            },
+          })
+
+          if (updated.count === 0) {
+            return false
+          }
+
+          for (const item of order.items || []) {
+            if (item.productId && item.itemType === 'PRODUCT') {
+              await tx.product.updateMany({
+                where: { id: item.productId, inventoryCount: { gte: item.quantity } },
+                data: { inventoryCount: { decrement: item.quantity } },
+              })
+            }
+          }
+
+          return true
+        })
+
+        if (!transitioned) {
+          console.log(`[Easebuzz Webhook] Order ${order.id} already transitioned to PAID by concurrent worker.`)
+          return NextResponse.json({
+            ok: true,
+            status: 'ignored_duplicate_order',
+            message: 'Order already fulfilled and paid idempotently',
+            orderId: order.id,
             gatewayOrderId: txnid,
-            easebuzzOrderId: txnid,
-            paymentGateway: gateway.includes('SECONDARY') ? 'EASEBUZZ_SECONDARY' : 'EASEBUZZ_PRIMARY',
-            gateway,
-            activationGuideSent: true,
-            paymentMeta: JSON.parse(JSON.stringify(payload)),
-          },
-        }).catch(err => console.error('[Easebuzz Webhook] Failed to update order to PAID:', err))
+            easebuzzTxnId: easepayid,
+          })
+        }
 
         // Check for 1:1 Consultation / Service Booking items in Order
         const serviceItems = order.items.filter(
@@ -228,7 +272,7 @@ export async function POST(req: NextRequest) {
             const serviceBooking = await prisma.serviceBooking.create({
               data: {
                 bookingReference: `BK-${order.orderNumber || order.id}-${Date.now().toString().slice(-4)}`,
-                userId: order.userId || 'guest_user',
+                userId: order.userId ?? null,
                 practitionerName,
                 serviceType: serviceType as any,
                 status: 'SCHEDULED',

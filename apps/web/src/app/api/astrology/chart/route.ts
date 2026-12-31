@@ -27,6 +27,7 @@ async function getProkeralaToken(): Promise<string | null> {
       client_id: clientId,
       client_secret: clientSecret,
     }),
+    signal: AbortSignal.timeout(10_000),
   })
 
   if (!res.ok) throw new Error(`Prokerala token request failed: ${res.status}`)
@@ -56,6 +57,7 @@ async function fetchFromProkerala(body: ChartRequestBody): Promise<VedicChartRes
     {
       headers: { Authorization: `Bearer ${token}` },
       next: { revalidate: 60 * 60 * 24 * 30 },
+      signal: AbortSignal.timeout(10_000),
     }
   )
 

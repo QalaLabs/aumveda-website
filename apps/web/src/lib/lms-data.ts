@@ -38,8 +38,8 @@ export interface LMSQuizQuestion {
   id: string
   question: string
   options: string[]
-  correctIndex: number
-  explanation: string
+  correctIndex?: number
+  explanation?: string
 }
 
 export interface LMSQuizData {
@@ -777,7 +777,14 @@ export function toClientCourse(course: LMSCourseData): LMSCourseData {
       return {
         ...m,
         lessons: m.lessons.map((l) => (unlocked || l.isFreePreview ? l : { ...l, youtubeVideoId: '' })),
-        quizzes: unlocked ? m.quizzes : m.quizzes.map((q) => ({ ...q, questions: [] })),
+        quizzes: unlocked
+          ? m.quizzes.map((q) => ({
+              ...q,
+              questions: q.userSubmission?.isPassed
+                ? q.questions
+                : q.questions.map(({ correctIndex: _c, explanation: _e, ...rest }) => rest),
+            }))
+          : m.quizzes.map((q) => ({ ...q, questions: [] })),
       }
     }),
   }
@@ -947,9 +954,10 @@ export async function submitModuleQuiz(
   const explanations: Record<string, string> = {}
 
   for (const q of foundQuiz.questions) {
-    correctAnswers[q.id] = q.correctIndex
-    explanations[q.id] = q.explanation
-    if (answers[q.id] === q.correctIndex) {
+    const expectedIndex = q.correctIndex ?? 0
+    correctAnswers[q.id] = expectedIndex
+    explanations[q.id] = q.explanation ?? ''
+    if (answers[q.id] === expectedIndex) {
       correctCount++
     }
   }

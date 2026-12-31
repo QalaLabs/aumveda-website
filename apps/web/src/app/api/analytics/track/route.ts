@@ -27,14 +27,21 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
 
-    const event = await prisma.event.create({
-      data: {
-        userId: session?.user?.id ?? undefined,
-        eventName,
-        payload: payload || {},
-        source,
-      },
-    })
+    let eventId = `evt_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`
+    try {
+      const event = await prisma.event.create({
+        data: {
+          userId: session?.user?.id ?? undefined,
+          eventName,
+          payload: payload || {},
+          source,
+        },
+      })
+      eventId = event.eventId
+    } catch (dbErr) {
+      console.warn('ANALYTICS TRACK API DB DEGRADED:', dbErr)
+      return NextResponse.json({ ok: true, eventId, degraded: true }, { status: 202 })
+    }
 
     // Task 5.3: n8n WhatsApp re-engagement for drop-offs at Steps 2-5.
     // Dispatch only when the webhook is configured — never log lead emails.
@@ -61,7 +68,7 @@ export async function POST(req: NextRequest) {
     const { dispatchServerEvent } = await import('@/lib/tracking/gtm-server')
     dispatchServerEvent({
       eventName,
-      eventId: event.eventId,
+      eventId,
       user: {
         userId: session?.user?.id ?? null,
         email: session?.user?.email ?? payload?.email ?? null,
@@ -71,7 +78,7 @@ export async function POST(req: NextRequest) {
       customData: payload || {},
     }).catch(() => {})
 
-    return NextResponse.json({ ok: true, eventId: event.eventId })
+    return NextResponse.json({ ok: true, eventId })
   } catch (error: any) {
     console.error('ANALYTICS TRACK API ERROR:', error)
     return NextResponse.json({ error: 'Failed to record tracking event' }, { status: 500 })

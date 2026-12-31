@@ -404,6 +404,7 @@ export async function getUserLtvReport(
     { productId: number; sku: string; title: string; category: string; totalQuantity: number; totalSpentINR: number; ordersCount: number; lastPurchasedAt: Date }
   >()
   for (const item of orderItems) {
+    if (item.productId == null || !item.product) continue
     const lineINR = item.totalPriceINR != null ? toNumber(item.totalPriceINR) : (item.priceCents * item.quantity) / 100
     const purchasedAt = item.order.paidAt ?? item.order.createdAt
     const existing = productMap.get(item.productId)

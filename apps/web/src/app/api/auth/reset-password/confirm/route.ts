@@ -66,7 +66,7 @@ export async function POST(req: NextRequest) {
         await prisma.user.update({
           where: { id: user.id },
           data: {
-            otpAttempts: attempts,
+            otpAttempts: { increment: 1 },
             otpLockedUntil: attempts >= 5 ? new Date(Date.now() + 15 * 60 * 1000) : null,
           },
         })

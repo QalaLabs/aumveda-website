@@ -76,14 +76,57 @@ export async function POST(req: NextRequest, ctx: Ctx) {
 
     const previousDatetime = booking.bookingDatetime
     const sequence = (await nextIcsSequence(booking.id)) + 1
+    const durationMs = (booking.durationMinutes ?? 60) * 60_000
+    const slotEnd = new Date(when.getTime() + durationMs)
 
-    const updated = await prisma.booking.update({
-      where: { id: booking.id },
-      data: {
-        bookingDatetime: when,
-        status: booking.status === 'pending' ? 'confirmed' : booking.status,
-      },
+    const updated = await prisma.$transaction(async (tx) => {
+      const candidates = await tx.booking.findMany({
+        where: {
+          id: { not: booking.id },
+          practitioner: booking.practitioner,
+          status: { in: [...ACTIVE_BOOKING_STATUSES] },
+          bookingDatetime: {
+            gte: new Date(when.getTime() - 4 * 60 * 60_000),
+            lt: slotEnd,
+          },
+        },
+        select: { id: true, bookingDatetime: true, durationMinutes: true },
+      })
+
+      const hasOverlap = candidates.some((c) => {
+        const cStart = c.bookingDatetime.getTime()
+        const cEnd = cStart + (c.durationMinutes ?? 60) * 60_000
+        return cStart < slotEnd.getTime() && cEnd > when.getTime()
+      })
+
+      if (hasOverlap) {
+        return null
+      }
+
+      const claimed = await tx.booking.updateMany({
+        where: {
+          id: booking.id,
+          status: { in: [...ACTIVE_BOOKING_STATUSES] },
+        },
+        data: {
+          bookingDatetime: when,
+          status: booking.status === 'pending' ? 'confirmed' : booking.status,
+        },
+      })
+
+      if (claimed.count === 0) {
+        return null
+      }
+
+      return tx.booking.findUnique({ where: { id: booking.id } })
     })
+
+    if (!updated) {
+      return NextResponse.json(
+        { error: 'Selected time slot is no longer available or booking was modified.' },
+        { status: 409 }
+      )
+    }
 
     await recordLifecycleEvent({
       userId: booking.userId,
